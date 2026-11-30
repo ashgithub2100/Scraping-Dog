@@ -1,252 +1,254 @@
-const updates = [
-  {
-    title: "Maintenance announced",
-    time: "07:30",
-    status: "Scheduled",
-    state: "scheduled",
-    verification: "Schedule confirmed in demo",
-    area: "Malviya Nagar, Sectors 2 and 3",
-    guidance: "Check the scheduled service window before planning water use.",
-    source: "Sample maintenance notice",
-    excerpt: "Water service work is scheduled for Sectors 2 and 3 from 09:00 to 13:00.",
-    sectors: ["Scheduled", "Scheduled"]
-  },
-  {
-    title: "Disruption confirmed",
-    time: "09:15",
-    status: "Disrupted",
-    state: "disrupted",
-    verification: "Interruption confirmed in demo",
-    area: "Malviya Nagar, Sectors 2 and 3",
-    guidance: "Check for a follow-up notice before relying on the estimated end of maintenance.",
-    source: "Sample service update",
-    excerpt: "Water supply is interrupted in Sectors 2 and 3 while maintenance is underway.",
-    sectors: ["Disrupted", "Disrupted"]
-  },
-  {
-    title: "Partial restoration reported",
-    time: "12:20",
-    status: "Partially restored",
-    state: "disrupted",
-    verification: "Partial restoration confirmed in demo",
-    area: "Sector 3 remains affected",
-    guidance: "Residents in Sector 3 should check the next service update for restoration.",
-    source: "Sample restoration notice",
-    excerpt: "Water supply has resumed in Sector 2. Work continues in Sector 3 and a restoration time is unavailable.",
-    sectors: ["Restored", "Disrupted"]
-  }
-];
+"use strict";
 
-const concepts = {
-  bulletin: ["Resident bulletin", "See what’s affected and what residents should do."],
-  operations: ["Evidence Desk", "Trace each service update to the notice that supports it."],
-  neighborhood: ["Jaipur Area Board", "Select a sector to read its water supply advisory."]
-};
-const requestedView = new URLSearchParams(window.location.search).get("view");
-const view = Object.hasOwn(concepts, requestedView) ? requestedView : "bulletin";
-const [title, description] = concepts[view];
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const views = {bulletin: "Resident bulletin", neighborhood: "Jaipur Area Board", operations: "Evidence Desk"};
+const view = Object.hasOwn(views, params.get("view")) ? params.get("view") : "bulletin";
+const category = {water_disruption: "Water supply", electricity_outage: "Power", road_closure: "Road / traffic"};
+const verification = {verified: "Verified", partially_verified: "Partly verified", needs_investigation: "Needs confirmation", conflicting: "Conflicting reports", unverified: "Unverified"};
+const resolution = {resolution_evidence: "Restored (confirmed)", schedule_ended: "Scheduled window ended", expired_unverified: "Expired (no recent reports)"};
+const flagLabels = {partially_restored: "Partly restored", restoration_overdue: "Past expected restoration", contradictory: "Conflicting reports", needs_review: "Conflicting reports", stale: "No recent update", confirmed_by_notice: "Confirmed by a report"};
+const formatter = new Intl.DateTimeFormat("en-IN", {dateStyle:"medium", timeStyle:"short", timeZone:"Asia/Kolkata"});
+const stamp = value => value && Number.isFinite(Date.parse(value)) ? formatter.format(new Date(value)) + " IST" : "Time not reported";
+let meta, areas = [], detail, sources = [], revision = 0, stream;
+let initialId = params.get("incident");
+$("past").checked = params.get("past") === "1";
 document.body.dataset.concept = view;
-document.title = `${title} · CivicPulse`;
-document.getElementById("title").textContent = title;
-document.getElementById("concept-description").textContent = description;
-document.querySelector(`[data-view="${view}"]`).setAttribute("aria-current", "page");
+document.title = views[view] + " · CivicPulse";
+$("title").textContent = views[view];
+document.querySelector('[data-view="' + view + '"]').setAttribute("aria-current", "page");
 
-const sectors = [document.getElementById("sector-2"), document.getElementById("sector-3")];
-const diagramBranches = document.querySelectorAll("#service-flow .flow-branch");
-const bulletin = view === "bulletin";
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let updateEffects = [];
-let current = updates.length - 1;
-let selectedSector = 1;
-let playback = null;
-const byId = id => document.getElementById(id);
-const headlines = ["Water maintenance scheduled", "Water supply interrupted", "Water returns to Sector 2"];
-const navLinks = document.querySelectorAll(".comparison a");
-const lensButtons = document.querySelectorAll("#sector-lens button");
-let evidenceSector = bulletin ? selectedSector : 0;
-const residentButtons = document.querySelectorAll("#resident-selector button");
-residentButtons.forEach((button, index) => {
-  button.onclick = () => {
-    stopReplay();
-    selectedSector = evidenceSector = index;
-    selectUpdate(updates[current]);
-  };
-});
-byId("resident-source").onclick = () => {
-  stopReplay();
-  evidenceSector = selectedSector;
-  showEvidence();
-  byId("timeline-panel").open = true;
-  lensButtons[selectedSector].focus();
-};
-function showEvidence() {
-  const update = updates[current];
-  const phrases = update.excerpt.match(/[^.!?]+[.!?]?/g).map(part => part.trim());
-  const selectedPhrase = phrases.length === 1 ? 0 : evidenceSector;
-  fields.excerpt.replaceChildren();
-  phrases.forEach((phrase, index) => {
-    if (index === selectedPhrase) {
-      const mark = document.createElement("mark");
-      mark.textContent = phrase;
-      fields.excerpt.append(mark);
-    } else fields.excerpt.append(phrase);
-    fields.excerpt.append(" ");
-  });
-  const status = update.sectors[evidenceSector];
-  const previous = updates[current - 1]?.sectors[evidenceSector];
-  const change = previous === status ? "still " + status.toLowerCase() :
-    previous ? previous + " → " + status : status;
-  byId("change-summary").textContent = "Sector " + (evidenceSector + 2) + " · " + change;
-  lensButtons.forEach((btn, index) => btn.setAttribute("aria-pressed", String(evidenceSector === index)));
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
-lensButtons.forEach((btn, index) => {
-  btn.onclick = () => {
-    stopReplay();
-    evidenceSector = index;
-    showEvidence();
-  };
-});
-function stopReplay() {
-  clearInterval(playback);
-  playback = null;
-  byId("play").textContent = current === updates.length - 1 ? "Replay this incident" : "Continue replay";
+function link(url, text) {
+  if (!url || !URL.canParse(url) || !["https:", "http:"].includes(new URL(url).protocol)) return element("span", "Source link unavailable");
+  const a = element("a", text);
+  a.href = url;
+  return a;
 }
-byId("play").onclick = () => {
-  if (playback !== null) return stopReplay();
-  if (current === updates.length - 1) selectUpdate(updates[0]);
-  byId("play").textContent = "Pause replay";
-  playback = setInterval(() => {
-    selectUpdate(updates[current + 1]);
-    if (current === updates.length - 1) stopReplay();
-  }, 3800);
-};
-byId("latest").onclick = () => {
-  stopReplay();
-  selectUpdate(updates.at(-1));
-  byId("play").focus();
-};
-sectors.forEach((sector, index) => {
-  sector.querySelector("button").onclick = () => {
-    selectedSector = index;
-    evidenceSector = index;
-    selectUpdate(updates[current]);
-  };
-});
-const fields = Object.fromEntries(
-  ["status", "verification", "area", "checked", "guidance", "source", "excerpt"]
-    .map(id => [id, document.getElementById(id)])
-);
-const list = document.getElementById("updates");
-const buttons = updates.map(update => {
-  const item = document.createElement("li");
-  const button = document.createElement("button");
-  const time = document.createElement("time");
-  button.type = "button";
-  time.dateTime = update.time;
-  time.textContent = update.time;
-  button.append(update.title, time);
-  item.append(button);
-  list.append(item);
-  button.addEventListener("click", () => {
-    stopReplay();
-    if (button.getAttribute("aria-pressed") !== "true") selectUpdate(update);
-  });
-  return button;
-});
-
-function selectUpdate(update) {
-  const previousStatus = byId("resident-state").dataset.status;
-  current = updates.indexOf(update);
-  document.querySelectorAll(".replay-track i").forEach((step, index) => {
-    step.classList.toggle("reached", index <= current);
-  });
-  byId("story-position").textContent = "Notice " + (current + 1) + " of " + updates.length + " · " + update.time + " IST";
-  if (playback === null) byId("play").textContent = current === updates.length - 1 ? "Replay this incident" : "Continue replay";
-  byId("history").hidden = current === updates.length - 1;
-  navLinks.forEach(link => {
-    const params = new URLSearchParams({ view: link.dataset.view, notice: String(current + 1) });
-    if (new URLSearchParams(location.search).get("dataset") === "sample") params.set("dataset", "sample");
-    link.href = "?" + params.toString();
-  });
-  byId("clock").textContent = update.time + " IST";
-  byId("claim").textContent = update.sectors.map((state, i) => "Sector " + (i + 2) + " · " + state).join("  /  ");
-  byId("incident-title").textContent = view === "neighborhood" ? "Sector " + (selectedSector + 2) : headlines[current];
-  for (const key of ["status", "verification", "area", "guidance", "source", "excerpt"]) {
-    fields[key].textContent = update[key];
+function panel(title, subtitle, open = false) {
+  const box = element("details", null, "card");
+  box.open = open;
+  const summary = element("summary");
+  summary.append(element("strong", title), element("span", subtitle));
+  box.append(summary);
+  $("board").append(box);
+  return box;
+}
+function table(headers, rows) {
+  if (!rows.length) return element("p", "No records available.");
+  const wrap = element("div", null, "table-wrap");
+  const t = element("table");
+  const head = t.createTHead().insertRow();
+  headers.forEach(h => head.append(element("th", h)));
+  const body = t.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const value of row) tr.insertCell().append(value instanceof Node ? value : String(value ?? "—"));
   }
-  fields.status.dataset.state = update.state;
-  fields.checked.textContent = `${update.time} IST`;
+  wrap.append(t);
+  return wrap;
+}
+async function get(path) {
+  const r = await fetch(path + (path.includes("?") ? "&" : "?") + "mode=demo", {cache:"no-store"});
+  if (!r.ok) throw Error("Request failed (" + r.status + ")");
+  return r.json();
+}
+function clearBoard() {
+  detail = null;
+  $("story-position").textContent = "";
+  $("board").replaceChildren();
+}
+function navigation() {
+  document.querySelectorAll("[data-view]").forEach(a => {
+    const query = new URLSearchParams({view:a.dataset.view});
+    if (detail) query.set("incident", detail.id);
+    if ($("past").checked) query.set("past", "1");
+    a.href = "?" + query;
+  });
+}
+async function refresh() {
+  const request = ++revision;
+  clearBoard();
+  $("incident").replaceChildren();
+  $("incident").disabled = true;
+  $("message").textContent = "Loading incidents…";
+  try {
+    const [metadata, list, locations] = await Promise.all([
+      get("/api/meta"), get("/api/incidents" + ($("past").checked ? "?when=all&include_resolved=true" : "")),
+      view === "neighborhood" ? get("/api/localities") : Promise.resolve([])
+    ]);
+    if (request !== revision) return;
+    meta = metadata; areas = locations;
+    $("badge").textContent = meta.badge;
+    $("badge").hidden = !meta.badge;
+    $("city").textContent = meta.city;
+    for (const i of list.incidents) $("incident").add(new Option([i.title, category[i.category], verification[i.verification.status]].filter(Boolean).join(" · "), i.id));
+    if (list.incidents.some(i => i.id === initialId)) $("incident").value = initialId;
+    initialId = null;
+    $("incident").disabled = !list.incidents.length;
+    if (list.incidents.length) await selectIncident();
+    else { $("message").textContent = "No incidents in this view. Run a demo scan to check."; navigation(); }
+  } catch (error) { if (request === revision) $("message").textContent = error.message; }
+}
+async function selectIncident() {
+  const request = ++revision;
+  clearBoard();
+  $("message").textContent = "Loading incident…";
+  try {
+    const result = await get("/api/incidents/" + encodeURIComponent($("incident").value));
+    if (request !== revision) return;
+    detail = result;
+    sources = [...detail.evidence_chain.sources].sort((a,b) => (Date.parse(a.published_at) || 0) - (Date.parse(b.published_at) || 0));
+    $("message").textContent = "";
+    navigation();
+    render();
+  } catch (error) { if (request === revision) $("message").textContent = error.message; }
+}
+function areaStatus(area) {
+  if (detail.lifecycle === "RESOLVED") return ["Resolved", resolution[detail.resolution_reason]].filter(Boolean).join(" · ");
+  if (area.status === "restored") return "Restored" + (area.status_at ? " · " + stamp(area.status_at) : "");
+  if (detail.kind === "planned") return Date.parse(meta.now) < Date.parse(detail.event_start) ? "Scheduled" : "Planned shutdown in effect";
+  return "Disrupted";
+}
+function renderAreas() {
+  const local = detail.localities;
+  const box = panel(view === "neighborhood" ? "Affected areas" : "Your area", local.map(a=>a.name_en).join(" · ") || "Area not reported", true);
+  if (!local.length) return;
+  const group = element("div", null, "area-buttons");
+  const output = element("div", null, "area-output");
+  output.setAttribute("aria-live","polite");
+  const choices = local.map(a => {
+    const b = element("button", a.name_en);
+    b.onclick = () => choose(a);
+    group.append(b);
+    return b;
+  });
+  function choose(area) {
+    choices.forEach((b,i) => b.setAttribute("aria-pressed", String(local[i] === area)));
+    const end = detail.expected_end ? "Expected back by " + stamp(detail.expected_end) :
+      detail.kind === "planned" && detail.event_end ? "Scheduled to end " + stamp(detail.event_end) : "Restoration time not reported";
+    const url = area.status === "restored" ? area.status_source_url : sources.at(-1)?.url;
+    output.replaceChildren(element("h3", areaStatus(area)), element("p", end), link(url,"Read notice"));
+  }
   if (view === "neighborhood") {
-    const status = update.sectors[selectedSector];
-    fields.status.textContent = status;
-    fields.status.dataset.state = status.toLowerCase();
-    fields.area.textContent = "Malviya Nagar · Sector " + (selectedSector + 2);
-    if (status === "Restored") fields.guidance.textContent = "The selected notice confirms water supply has resumed here.";
-  }
-  byId("incident-summary").textContent = fields.area.textContent + " · " + fields.status.textContent;
-  byId("map-summary").textContent = update.sectors.map((status, i) => "Sector " + (i + 2) + " · " + status).join(" / ");
-  byId("timeline-summary").textContent = update.time + " IST · " + update.title;
-  byId("guidance-basis").textContent = update.source + " (" + update.time + " IST): “" + update.excerpt + "”";
-  sectors.forEach((sector, index) => {
-    const status = update.sectors[index];
-    sector.dataset.state = status.toLowerCase();
-    sector.querySelector("button").setAttribute("aria-pressed", String(selectedSector === index));
-    sector.querySelector("strong").textContent = status;
-    if (bulletin) {
-      const branch = diagramBranches[index];
-      branch.dataset.state = status.toLowerCase();
-      branch.querySelector("strong").textContent = status;
+    const coords = areas.filter(a=>Number.isFinite(a.lat) && Number.isFinite(a.lng));
+    const pins = local.filter(a=>Number.isFinite(a.lat) && Number.isFinite(a.lng));
+    const map = element("div", null, "coordinate-map");
+    if (coords.length && pins.length) {
+      const lats = coords.concat(pins).map(a=>a.lat), lngs = coords.concat(pins).map(a=>a.lng);
+      const fraction = (x, values) => (x-Math.min(...values))/(Math.max(...values)-Math.min(...values) || 1);
+      pins.forEach(a => {
+        const pin = element("button", a.id === detail.locality?.id ? "◆" : "●");
+        pin.title = a.name_en; pin.setAttribute("aria-label", a.name_en);
+        pin.style.left = (5+90*fraction(a.lng,lngs))+"%";
+        pin.style.top = (95-90*fraction(a.lat,lats))+"%";
+        pin.onclick = () => choose(a); map.append(pin);
+      });
+      box.append(map);
     }
-  });
-  showEvidence();
-  buttons.forEach((button, index) => {
-    button.setAttribute("aria-pressed", String(updates[index] === update));
-  });
-  if (bulletin) {
-    const state = update.sectors[selectedSector];
-    const stateLabel = byId("resident-state");
-    stateLabel.textContent = current === 2 && state === "Disrupted" ? "Still disrupted" : state;
-    stateLabel.dataset.status = state;
-    byId("resident-note").textContent = current === 2
-      ? (state === "Restored" ? "Water supply has resumed." : "Restoration time is unknown.")
-      : (current === 0 ? "Maintenance window: 09:00–13:00 IST." : "The interruption is confirmed in both sectors.");
-    byId("resident-source").textContent = "Read " + update.time + " notice";
-    residentButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === selectedSector)));
-    if (previousStatus && previousStatus !== state) animateBulletinUpdate();
+    choices.forEach((b,i) => b.textContent += " · " + areaStatus(local[i]));
   }
-  if (view === "operations" && !reducedMotion.matches) {
-    updateEffects.forEach(effect => effect.cancel());
-    updateEffects = [byId("connector").animate(
-      [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 420, easing: "ease-out" }
-    )];
-  }
+  box.append(group, output);
+  choose(local.find(a=>a.id===detail.locality?.id) || local[0]);
 }
-
-function animateBulletinUpdate() {
-  updateEffects.forEach(effect => effect.cancel());
-  updateEffects = [];
-  if (reducedMotion.matches) return;
-
-  const resting = { opacity: 1, transform: "translateY(0)" };
-  updateEffects = [byId("resident-state")].map(element =>
-    element.animate([{ opacity: 0.55, transform: "translateY(4px)" }, resting], {
-      duration: 200,
-      easing: "ease-out"
-    })
-  );
-  const restored = [...diagramBranches].find(branch => branch.dataset.state === "restored");
-  if (restored) {
-    updateEffects.push(restored.querySelector(".flow-pipe").animate(
-      [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0 0" }],
-      { duration: 900, easing: "ease-out" }
-    ));
-  }
+function quote(source) {
+  const q = element("blockquote", source.quote || "No excerpt available.");
+  if (source.language) q.lang = source.language;
+  return q;
 }
-
-reducedMotion.addEventListener("change", () => {
-  if (reducedMotion.matches) updateEffects.forEach(effect => effect.cancel());
-});
-
-const requestedNotice = Number(new URLSearchParams(location.search).get("notice"));
-byId({ bulletin: "incident-panel", neighborhood: "map-panel", operations: "timeline-panel" }[view]).open = true;
-selectUpdate(updates[requestedNotice - 1] || updates.at(-1));
+function stance(s) { return ({supports:"Supports",origin:"Supports",contradicts:"Contradicts"})[s.stance] || s.stance || "Stance not reported"; }
+function attribution(s) { return !s.independent || s.syndicated_of ? "Copy of another article" : ""; }
+function notices() {
+  const box = panel("Notices", sources.length + " sources", true);
+  if (!sources.length) {box.append(element("p","No source notices available."));return;}
+  let index = sources.length - 1;
+  const previous = element("button","Previous"), next = element("button","Next"), position = element("span");
+  const controls = element("div",null,"notice-controls"), content = element("div");
+  function show() {
+    const s = sources[index];
+    position.textContent = "Notice " + (index+1) + " of " + sources.length + " · " + stamp(s.published_at);
+    $("story-position").textContent = position.textContent;
+    previous.disabled = index === 0; next.disabled = index === sources.length-1;
+    content.replaceChildren(element("h3",s.title || "Untitled notice"), element("p",[s.domain,s.source_class,s.weight,stance(s),attribution(s)].filter(v=>v!=="" && v!=null).join(" · ")),quote(s),link(s.url,"Original source"));
+  }
+  previous.onclick = () => {index--;show();}; next.onclick = () => {index++;show();};
+  controls.append(previous,position,next); box.append(controls,content); show();
+}
+function render() {
+  const chain = detail.evidence_chain;
+  if (view !== "operations") renderAreas();
+  const status = verification[detail.verification.status] || "Verification not reported";
+  const info = panel("Incident overview", detail.title, true);
+  info.append(element("p",category[detail.category],"label"),element("h2",detail.title),element("p",detail.description),
+    element("p",status + " · " + (detail.verification.score ?? "Score unavailable")),
+    element("p","Severity · " + (detail.severity.band || "Unreported") + " · " + (detail.severity.score ?? "Score unavailable")));
+  if (detail.verification.status === "needs_investigation" && chain.explanation?.[1]) info.append(element("p",chain.explanation[1]));
+  if (resolution[detail.resolution_reason]) info.append(element("p",resolution[detail.resolution_reason]));
+  const flags = new Set(Object.keys(flagLabels).filter(k=>detail.flags[k]).map(k=>flagLabels[k]));
+  for (const label of flags) info.append(element("span",label,"flag"));
+  notices();
+  const recs = chain.recommendations;
+  const guidance = panel("Guidance", recs.length ? recs.length + " recommendations" : "No confirmed instructions yet. We only show guidance a source states.");
+  for (const r of recs) {
+    guidance.append(element("h3",r.action), element("p", [r.type==="precaution"?"General advice":"Instruction",r.audience,r.reason].filter(Boolean).join(" · ")));
+    if (r.type === "instruction") guidance.append(link(r.source_url,"Source"));
+  }
+  if (view !== "operations") return;
+  panel("Sources",sources.length + " records").append(table(["Outlet","Class / weight","Stance","Origin","Published","Excerpt","Link"],sources.map(s=>[s.domain,[s.source_class,s.weight].join(" / "),stance(s),[s.origin,attribution(s)].filter(Boolean).join(" · "),stamp(s.published_at),quote(s),link(s.url,s.title || "Read source")])));
+  for (const [title, factors] of [["Verification factors",chain.verification_factors],["Severity factors",chain.severity_factors]]) {
+    panel(title,"Score contributions").append(table(["Factor","Value","Weight","Contribution","Explanation"],factors.map(f=>[f.factor,f.value,f.weight,f.contribution,f.explanation])));
+  }
+  panel("History", chain.timeline.length + " updates").append(table(["Time","Lifecycle","Verification","Trigger"],chain.timeline.map(t=>[stamp(t.ts),t.lifecycle,verification[t.verification_status] || t.verification_status,t.trigger])));
+  panel("Agent trail",chain.agent_events.length + " events").append(table(["Agent","Step","Payload"],chain.agent_events.map(e=>[e.agent,e.step,JSON.stringify(e.payload)])));
+  panel("Freshness", detail.checks.last_success_at ? "Last checked " + stamp(detail.checks.last_success_at) : "No successful check recorded").append(element("p",detail.checks.last_error || "No check error reported."));
+}
+const feedSteps = {
+  discovery: ["queries","search_done","search_failed","page_fetched","fetch_failed","extract_skipped","quote_not_found","candidate","invalid_items_dropped","done"],
+  verification: ["start","search_done","search_failed","no_new_sources","quote_not_found","stance","stance_skipped","invalid_items_dropped","scored"],
+  recommendation: ["start","instruction_dropped","instructions_skipped","saved"],
+  orchestrator: ["scan_started","incident_created","incident_attached","budget_reached","deadline_reached","scan_finished","scan_failed"],
+  risk: ["signal"]
+};
+async function runScan() {
+  $("play").disabled = true;
+  $("scan-status").textContent = "Starting demo scan…";
+  try {
+    const response = await fetch("/api/scans?mode=demo", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:"demo"})});
+    if (!response.ok && response.status !== 409) throw Error("Scan request failed (" + response.status + ")");
+    const scan = await response.json();
+    const url = new URL(scan.stream_url, location.origin);
+    if (url.origin !== location.origin || url.searchParams.get("mode") !== "demo") throw Error("Another scan is active outside demo mode.");
+    $("events").replaceChildren(); $("feed").hidden = false; $("feed").open = true;
+    $("scan-status").textContent = response.status === 409 ? "Joined running scan" : "Scan running";
+    stream = new EventSource(url);
+    let last = 0;
+    function line(event) {
+      const e = JSON.parse(event.data);
+      if (e.seq <= last) return;
+      last = e.seq;
+      $("events").append(element("li",[stamp(e.ts), e.agent, e.step, e.incident_id].filter(Boolean).join(" · ")));
+    }
+    for (const [agent, steps] of Object.entries(feedSteps)) for (const step of steps) stream.addEventListener(agent+"."+step,line);
+    stream.onopen = () => { $("scan-status").textContent = "Scan feed connected"; };
+    stream.onerror = () => {
+      if (stream.readyState === EventSource.CLOSED) { $("scan-status").textContent = "Scan feed closed. Run scan to reconnect."; $("play").disabled = false; }
+      else $("scan-status").textContent = "Reconnecting to scan feed…";
+    };
+    stream.addEventListener("end", async event => {
+      stream.close();
+      $("scan-status").textContent = "Scan " + JSON.parse(event.data).status;
+      initialId = null;
+      await refresh();
+      $("play").disabled = false;
+    });
+  } catch (error) { $("scan-status").textContent = error.message; $("play").disabled = false; }
+}
+$("incident").onchange = selectIncident;
+$("past").onchange = refresh;
+$("play").onclick = runScan;
+refresh();

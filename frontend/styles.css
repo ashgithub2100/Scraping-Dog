@@ -281,3 +281,20 @@ details.card > summary span { max-width: 78ch; }
   .intro .cityscape { width: min(64%, 265px); margin-top: -.35rem; }
   .intro .intro-copy { padding-bottom: .65rem; }
 }
+
+.picker, .area-buttons, .notice-controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin: 1rem 0; }
+.picker select { min-width: 0; max-width: 100%; padding: .6rem; flex: 1 1 18rem; font: inherit; }
+.area-buttons button, .notice-controls button { width: auto; min-height: 40px; }
+.area-output { padding: .95rem; background: #e1efe6; border-radius: 12px; color: #163e37; }
+[data-concept="operations"] .area-output { background: #13212e; color: white; }
+#board a { color: inherit; text-underline-offset: .2em; }
+#board .card { min-width: 0; overflow-wrap: anywhere; }
+#board .card > :is(h3,p,blockquote) { margin-block: .65rem; }
+#board .flag { display: inline-block; border: 1px solid currentColor; border-radius: 100px; padding: .15rem .6rem; margin: .3rem; }
+.table-wrap { overflow: auto; }
+.table-wrap table { border-collapse: collapse; font-size: .95rem; }
+.table-wrap :is(td,th) { padding: .5rem; border-bottom: 1px solid #84959b66; text-align: start; vertical-align: top; }
+.coordinate-map { position: relative; height: 240px; border: 1px solid #bac9da; border-radius: 12px; background: repeating-linear-gradient(90deg,transparent 0 32px,#bccada55 33px),repeating-linear-gradient(0deg,#edf3f6 0 32px,#bccada55 33px); }
+.coordinate-map button { position:absolute; width:auto; color:#223e70; transform:translate(-50%,-50%); padding:.2rem; }
+#events { max-height: 14rem; overflow:auto; font-size:.9rem; }
+button:disabled { opacity:.55; cursor:default; }
