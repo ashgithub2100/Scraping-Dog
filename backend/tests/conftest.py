@@ -12,6 +12,8 @@ os.environ["DEMO_STEP_DELAY_MS"] = "0"
 os.environ["CIVICPULSE_MODE"] = "demo"
 os.environ["DEMO_SCENARIO"] = "jaipur-synthetic"  # golden tests pin their scenario; test_real_demo overrides
 os.environ["SCRAPINGDOG_API_KEY"] = ""
+for _k in ("SCRAPINGDOG_API_KEY_2", "SCRAPINGDOG_API_KEY_3", "SCRAPINGDOG_API_KEY_4"):
+    os.environ[_k] = ""  # tests never use real keys
 os.environ["GEMINI_API_KEY"] = ""
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

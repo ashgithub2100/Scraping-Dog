@@ -11,3 +11,4 @@ __pycache__/
 node_modules/
 collector.lock
 backend/data/
+!.env.shared

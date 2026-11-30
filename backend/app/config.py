@@ -20,7 +20,9 @@ Mode = Literal["live", "demo", "record"]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+    # .env.shared (committed: team Scrapingdog keys) is read first; the untracked .env overrides it.
+    model_config = SettingsConfigDict(env_file=(BACKEND_DIR / ".env.shared", BACKEND_DIR / ".env"),
+                                      env_file_encoding="utf-8", extra="ignore")
 
     civicpulse_mode: Mode = "live"  # the API is live-only; demo/record are test + tooling paths
     city: str = "Jaipur"
