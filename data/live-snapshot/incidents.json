@@ -1,0 +1,2569 @@
+{
+ "faridabad": [
+  {
+   "id": "CIV-20261130-029",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "A planned power outage will occur in the Atali area due to maintenance work at the 33kV substation.",
+   "description": "A planned power outage will occur in the Atali area due to maintenance work at the 33kV substation.",
+   "locality": {
+    "id": null,
+    "name": "अटाली, गेरखेरा, श्रीराम कास्टिंग, वाटर सप्लाई",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-28T11:00:00+05:30",
+   "event_end": "2026-11-28T14:00:00+05:30",
+   "expected_end": "2026-11-28T14:00:00+05:30",
+   "first_detected_at": "2026-11-30T23:10:39.657827+05:30",
+   "last_updated_at": "2026-11-30T23:10:39.657827+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://alivenews.co.in/residents-of-the-atali-area-will-face-inconvenience-due-to-a-power-cut-the-supply-will-remain-off-for-three-hours/",
+     "domain": "alivenews.co.in",
+     "title": "बिजली कटौती से अटाली क्षेत्र के लोगों को होगी परेशानी, तीन घंटे बंद रहेगी ...",
+     "published_at": "2026-11-27T19:46:24+05:30",
+     "stance": "origin",
+     "quote": "इसके चलते सुबह 11 बजे से दोपहर 2 बजे तक बिजली सप्लाई बंद रहेगी।",
+     "language": "hi",
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  }
+ ],
+ "gaya": [
+  {
+   "id": "CIV-20261130-027",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic diversions, entry-exit restrictions, and no-vehicle zones have been announced in the Walled City and other areas",
+   "description": "Traffic diversions, entry-exit restrictions, and no-vehicle zones have been announced in the Walled City and other areas of Jaipur from November 6 to November 9 for Diwali.",
+   "locality": {
+    "id": "maps-gaya-chand-chaura",
+    "name": "Chand Chaura",
+    "lat": 24.77819,
+    "lng": 85.00645
+   },
+   "localities": [
+    {
+     "id": "maps-gaya-chand-chaura",
+     "role": "primary",
+     "name_en": "Chand Chaura",
+     "name_hi": "चांदपोल",
+     "lat": 24.77819,
+     "lng": 85.00645,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "maps-gaya-98557506",
+     "role": "affected",
+     "name_en": "Gaya",
+     "name_hi": "संजय सर्किल",
+     "lat": 24.79143,
+     "lng": 85.00025,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-06T00:00:00+05:30",
+   "event_end": "2026-11-09T23:59:59+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T22:50:19.217330+05:30",
+   "last_updated_at": "2026-11-30T22:50:19.217330+05:30",
+   "verification": {
+    "score": 32.5,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": 57.25,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T22:50:19.217330+05:30",
+    "last_success_at": "2026-11-30T22:50:19.217330+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.booking.com/hotel/in/shanker-bhawan.html",
+     "domain": "booking.com",
+     "title": "Shanker Bhawan Homestay, Gaya (updated prices 2027)",
+     "published_at": null,
+     "stance": "fetch_failed",
+     "quote": "",
+     "language": null,
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://www.justdial.com/Gaya/Pandits-for-Pitru-Paksha-Tarpanam/nct-10351915-att-poo41",
+     "domain": "justdial.com",
+     "title": "Best Pandits For Pitru Paksha Tarpanam near me - Gaya - Justdial",
+     "published_at": null,
+     "stance": "fetch_failed",
+     "quote": "",
+     "language": null,
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://www.etvbharat.com/hi/state/traffic-police-special-arrangements-in-jaipur-for-diwali-separate-entry-and-exit-points-designated-for-the-walled-city-area-rjs26110305400",
+     "domain": "etvbharat.com",
+     "title": "दीपावली पर परकोटे में एंट्री-एग्जिट के अलग इंतजाम...जानिए कहां डायवर्जन ...",
+     "published_at": "2026-11-03T17:44:06+05:30",
+     "stance": "origin",
+     "quote": "यह व्यवस्था धनतेरस 6 नवंबर से गोवर्धन पूजा 9 नवंबर तक प्रभावी रहेगी।",
+     "language": "hi",
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  }
+ ],
+ "jaipur": [
+  {
+   "id": "CIV-20261130-001",
+   "category": "water_disruption",
+   "kind": "planned",
+   "title": "Drinking water supply will be disrupted in Jaipur city due to leakage in the Bisalpur pipeline, with supply expected to ",
+   "description": "Drinking water supply will be disrupted in Jaipur city due to leakage in the Bisalpur pipeline, with supply expected to resume on the evening of January 19.",
+   "locality": {
+    "id": null,
+    "name": "जयपुर शहर, पृथ्वीराज नगर",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2024-01-18T00:00:00+05:30",
+   "event_end": null,
+   "expected_end": "2024-01-19T18:00:00+05:30",
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T16:48:34.232789+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": 525000
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/there-will-be-no-drinking-water-in-jaipur-city-tomorrow-132456884.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर शहर में आज नहीं आएगा पीने का पानी: बीसलपुर लाइन में हुए लीकेज के ...",
+     "published_at": "2024-01-17T18:59:08+05:30",
+     "stance": "origin",
+     "quote": "बीसलपुर पाइपलाइन में हुए लीकेज को ठीक करने के लिए ये शटडाउन लिया जा",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-002",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will be shut down in around 30 colonies of Jaipur for 4 to 5 hours on Tuesday due to maintenance work",
+   "description": "Electricity supply will be shut down in around 30 colonies of Jaipur for 4 to 5 hours on Tuesday due to maintenance work by the power company.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "pratap-nagar",
+     "role": "affected",
+     "name_en": "Pratap Nagar",
+     "name_hi": "प्रताप नगर",
+     "lat": 26.8,
+     "lng": 75.82,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "kanakpura",
+     "role": "affected",
+     "name_en": "Kanakpura",
+     "name_hi": "कनकपुरा",
+     "lat": 26.942,
+     "lng": 75.717,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "jawahar-nagar",
+     "role": "affected",
+     "name_en": "Jawahar Nagar",
+     "name_hi": "जवाहर नगर",
+     "lat": 26.895,
+     "lng": 75.835,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2024-06-11T08:00:00+05:30",
+   "event_end": "2024-06-11T14:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T16:48:34.232789+05:30",
+   "verification": {
+    "score": 59.0,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 53.5,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": true,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T16:48:34.232789+05:30",
+    "last_success_at": "2026-11-30T16:48:34.232789+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/electricity-will-be-shut-down-in-jaipur-tomorrow-due-to-maintenance-133149571.html",
+     "domain": "bhaskar.com",
+     "title": "मेंटेनेंस के कारण जयपुर में कल बिजली बंद: शहर की लगभग 30 कॉलोनियों में ...",
+     "published_at": "2024-06-10T18:40:55+05:30",
+     "stance": "origin",
+     "quote": "राजधानी जयपुर के कई इलाकों में मंगलवार को बिजली बंद रहेगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 ...",
+     "published_at": "2026-10-11T18:39:56+05:30",
+     "stance": "supports",
+     "quote": "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।",
+     "language": null,
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://bansalnews.com/madhya-pradesh/bhopal/bhopal-power-cut-schedule-19-november-2026-wks-12821162",
+     "domain": "bansalnews.com",
+     "title": "Bhopal Power Cut: भोपाल के 76 से ज्यादा इलाकों में बिजली कटौती, MLA ...",
+     "published_at": "2026-11-18T20:18:39+05:30",
+     "stance": "contradicts",
+     "quote": "भोपाल शहर (Bhopal) के नए और पुराने 76 से ज्यादा इलाकों में गुरुवार, 19 नवंबर 2026 के लिए बिजली कटौती का शेड्यूल (Power Cut) जारी किया गया है।",
+     "language": null,
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-003",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will be suspended for four hours in more than 10 areas of Jaipur due to maintenance work.",
+   "description": "Electricity supply will be suspended for four hours in more than 10 areas of Jaipur due to maintenance work.",
+   "locality": {
+    "id": null,
+    "name": "जयसिंहपुरा खोर, जेडीए A Block, जेडीए B Block, जेडीए C Block, कुंड रोड, नंद वाटिका, नायला रोड, बड़ी का बास, 2 नंबर बस स्टैंड, पंचवटी, रोहित नगर, केशव नगर, द्वारकापुरी",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-04-21T09:00:00+05:30",
+   "event_end": "2026-04-21T13:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T16:48:34.232789+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-areas-affected-137744569.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के 10 से ज्यादा इलाकों में बिजली कटौती कल: मेंटेनेंस के चलते 4 घंटे ...",
+     "published_at": "2026-04-20T18:47:14+05:30",
+     "stance": "origin",
+     "quote": "कटौती सुबह 9 बजे से दोपहर 1 बजे तक की जाएगी, जिससे शहर के 10 से ज्यादा इलाके प्रभावित होंगे",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-004",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will remain shut in Bagdon ka Bar, Saypura, Shikarpura Road, Goshala, Bhairo ki Dhani, Anand Vihar, a",
+   "description": "Electricity supply will remain shut in Bagdon ka Bar, Saypura, Shikarpura Road, Goshala, Bhairo ki Dhani, Anand Vihar, and Tripura Nagar areas of Sanganer due to maintenance work.",
+   "locality": {
+    "id": null,
+    "name": "बागडों का बढ़, सायपुरा, शिकारपुरा रोड, गोशाला, भैरों की ढाणी, आनंद विहार, त्रिपुरा नगर",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-06-09T10:00:00+05:30",
+   "event_end": null,
+   "expected_end": "2026-06-09T14:00:00+05:30",
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T16:48:34.232789+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/electricity-will-remain-off-in-these-areas-in-sanganer-area-today-dbp-138143327.html",
+     "domain": "bhaskar.com",
+     "title": "सांगानेर क्षेत्र में आज इन इलाकों में बिजली रहेगी बंद - दैनिक भास्कर",
+     "published_at": "2026-06-09T05:30:00+05:30",
+     "stance": "origin",
+     "quote": "मरम्मत कार्यों के चलते मंगलवार को सांगानेर में सुबह 10 से दोपहर 2 बजे तक बागडों का बढ़, सायपुरा, शिकारपुरा रोड, गोशाला, भैरों की ढाणी, आनंद विहार व त्रिपुरा नगर",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-005",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will be shut down for maintenance in around 35 areas of Jaipur in two shifts between 10 AM and 6 PM.",
+   "description": "Electricity supply will be shut down for maintenance in around 35 areas of Jaipur in two shifts between 10 AM and 6 PM.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "hasanpura",
+     "role": "affected",
+     "name_en": "Hasanpura",
+     "name_hi": "हसनपुरा",
+     "lat": 26.918,
+     "lng": 75.78,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-10-08T10:00:00+05:30",
+   "event_end": "2026-10-08T18:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T16:48:34.232789+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 54.75,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T16:48:34.232789+05:30",
+    "last_success_at": "2026-11-30T16:48:34.232789+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-affected-areas-schedule-139281334.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में 35 इलाकों में कल बिजली कटौती: मेंटेनेंस के चलते चार घंटे तक बंद ...",
+     "published_at": "2026-10-07T22:02:31+05:30",
+     "stance": "origin",
+     "quote": "जयपुर में गुरुवार को बिजली लाइनों के मेंटेनेंस के चलते करीब 35 इलाकों में बिजली बंद रहेगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 ...",
+     "published_at": "2026-10-11T18:39:56+05:30",
+     "stance": "supports",
+     "quote": "वैशाली नगर, जयसिंहपुरा, कनकपुरा जैसे कई बड़े इलाके प्रभावित होंगे।",
+     "language": null,
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-006",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Power supply will be shut down in around 30 areas of Jaipur due to maintenance work in different shifts from 10 am to 6 ",
+   "description": "Power supply will be shut down in around 30 areas of Jaipur due to maintenance work in different shifts from 10 am to 6 pm.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "kanakpura",
+     "role": "affected",
+     "name_en": "Kanakpura",
+     "name_hi": "कनकपुरा",
+     "lat": 26.942,
+     "lng": 75.717,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "gandhi-path",
+     "role": "affected",
+     "name_en": "Gandhi Path",
+     "name_hi": "गांधी पथ",
+     "lat": 26.906,
+     "lng": 75.733,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-10-12T10:00:00+05:30",
+   "event_end": "2026-10-12T18:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T16:48:34.232789+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 54.75,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T16:48:34.232789+05:30",
+    "last_success_at": "2026-11-30T16:48:34.232789+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 ...",
+     "published_at": "2026-10-11T18:39:56+05:30",
+     "stance": "origin",
+     "quote": "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-007",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Jaipur Traffic Police has announced special traffic arrangements, road diversions, no-vehicle zones, and parking restric",
+   "description": "Jaipur Traffic Police has announced special traffic arrangements, road diversions, no-vehicle zones, and parking restrictions across the Walled City and major commercial areas for Diwali 2026.",
+   "locality": {
+    "id": "walled-city",
+    "name": "Walled City",
+    "lat": 26.924,
+    "lng": 75.823
+   },
+   "localities": [
+    {
+     "id": "walled-city",
+     "role": "primary",
+     "name_en": "Walled City",
+     "name_hi": "परकोटा",
+     "lat": 26.924,
+     "lng": 75.823,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "johari-bazaar",
+     "role": "affected",
+     "name_en": "Johari Bazaar",
+     "name_hi": "जौहरी बाजार",
+     "lat": 26.92,
+     "lng": 75.827,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "chandpole",
+     "role": "affected",
+     "name_en": "Chandpole",
+     "name_hi": "चांदपोल",
+     "lat": 26.925,
+     "lng": 75.815,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "malviya-nagar",
+     "role": "affected",
+     "name_en": "Malviya Nagar",
+     "name_hi": "मालवीय नगर",
+     "lat": 26.853,
+     "lng": 75.805,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "raja-park",
+     "role": "affected",
+     "name_en": "Raja Park",
+     "name_hi": "राजा पार्क",
+     "lat": 26.8964,
+     "lng": 75.8299,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "vaishali-nagar",
+     "role": "affected",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "mansarovar",
+     "role": "affected",
+     "name_en": "Mansarovar",
+     "name_hi": "मानसरोवर",
+     "lat": 26.8681,
+     "lng": 75.7616,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "mi-road",
+     "role": "affected",
+     "name_en": "MI Road",
+     "name_hi": "एमआई रोड",
+     "lat": 26.917,
+     "lng": 75.803,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-06T00:00:00+05:30",
+   "event_end": "2026-11-09T23:59:59+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": 71.75,
+    "status": "partially_verified"
+   },
+   "severity": {
+    "score": 64.0,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_success_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-diwali-traffic-no-vehicle-zone-drone-challan-rules-139572079.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में दिवाली पर परकोटा में शाम को ट्रैफिक बंद: मानसरोवर-मालवीय नगर ...",
+     "published_at": "2026-11-02T20:28:32+05:30",
+     "stance": "supports",
+     "quote": "परकोटा क्षेत्र में कई रास्तों पर 6 से 9 नवंबर तक शाम 6 बजे से ट्रैफिक बंद रहेगा।",
+     "language": null,
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://ilovejaipur.city/jaipur-diwali-2026-traffic-advisory-road-diversions-no-vehicle-zones-parking-and-metro-arrangements-from-november-69/",
+     "domain": "ilovejaipur.city",
+     "title": "Jaipur Diwali 2026: Traffic, Parking & Metro Guide",
+     "published_at": "2026-11-03T13:22:46+05:30",
+     "stance": "origin",
+     "quote": "The special arrangements will remain in effect from November 6 to November 9, 2026, with major evening traffic restrictions beginning at 6:00 PM.",
+     "language": "en",
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://www.etvbharat.com/hi/state/jaipur-diwali-traffic-diversion-separate-arrangements-fo-entry-and-exit-in-parkota-rjs26110604408",
+     "domain": "etvbharat.com",
+     "title": "दीपोत्सव पर जयपुर में ट्रैफिक पुलिस का मास्टर प्लान, QR कोड बताएगा ...",
+     "published_at": "2026-11-06T17:02:07+05:30",
+     "stance": "supports",
+     "quote": "यह व्यवस्था धनतेरस 6 नवंबर से गोवर्धन पूजा 9 नवंबर तक लागू रहेगी.",
+     "language": "hi",
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/traffic-plan-falls-flat-on-day-1-600-addl-personnel-deployed/articleshow/135644921.cms",
+     "domain": "timesofindia.indiatimes.com",
+     "title": "Traffic plan falls flat on Day 1, 600 addl personnel deployed | Jaipur ...",
+     "published_at": "2026-11-08T00:04:00+05:30",
+     "stance": "supports",
+     "quote": "The traffic diversion plan, introduced Friday, appeared to fall short after 9pm, with traffic jams reported across several parts of the Walled City.",
+     "language": null,
+     "source_class": "established_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-008",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic routes including JLN Marg, Malviya Nagar, and Sindhi Camp will be diverted and heavy vehicles restricted due to ",
+   "description": "Traffic routes including JLN Marg, Malviya Nagar, and Sindhi Camp will be diverted and heavy vehicles restricted due to the Pink City Half Marathon.",
+   "locality": {
+    "id": "malviya-nagar",
+    "name": "Malviya Nagar",
+    "lat": 26.853,
+    "lng": 75.805
+   },
+   "localities": [
+    {
+     "id": "malviya-nagar",
+     "role": "primary",
+     "name_en": "Malviya Nagar",
+     "name_hi": "मालवीय नगर",
+     "lat": 26.853,
+     "lng": 75.805,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "sindhi-camp",
+     "role": "affected",
+     "name_en": "Sindhi Camp",
+     "name_hi": "सिंधी कैंप",
+     "lat": 26.923,
+     "lng": 75.799,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "delhi-road",
+     "role": "affected",
+     "name_en": "Delhi Road",
+     "name_hi": "दिल्ली रोड",
+     "lat": 26.96,
+     "lng": 75.84,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "mi-road",
+     "role": "affected",
+     "name_en": "MI Road",
+     "name_hi": "एमआई रोड",
+     "lat": 26.917,
+     "lng": 75.803,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-29T04:00:00+05:30",
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T16:48:34.232789+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 54.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 48.5,
+    "band": "low"
+   },
+   "lifecycle": "MONITORING",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": null,
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.patrika.com/jaipur-news/pink-city-half-marathon-2026-jaipur-traffic-diversion-route-chart-news-21097266",
+     "domain": "patrika.com",
+     "title": "जयपुर में रविवार को JLN समेत कई रास्ते रहेंगे बंद, पिंक सिटी हाफ मैराथन के ...",
+     "published_at": "2026-11-28T10:39:04+05:30",
+     "stance": "origin",
+     "quote": "इसके तहत रविवार सुबह 4 बजे से ही मैराथन वाले रास्तों पर सभी बड़े और भारी वाहनों की एंट्री पूरी तरह रोक दी जाएगी.",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-009",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will remain suspended in more than 20 areas of Jaipur due to maintenance work.",
+   "description": "Electricity supply will remain suspended in more than 20 areas of Jaipur due to maintenance work.",
+   "locality": {
+    "id": "jhotwara",
+    "name": "Jhotwara",
+    "lat": 26.95,
+    "lng": 75.74
+   },
+   "localities": [
+    {
+     "id": "jhotwara",
+     "role": "primary",
+     "name_en": "Jhotwara",
+     "name_hi": "झोटवाड़ा",
+     "lat": 26.95,
+     "lng": 75.74,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "khatipura",
+     "role": "affected",
+     "name_en": "Khatipura",
+     "name_hi": "खातीपुरा",
+     "lat": 26.925,
+     "lng": 75.745,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2023-12-05T10:00:00+05:30",
+   "event_end": "2023-12-05T14:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 49.75,
+    "band": "low"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://dewasiexpert.in/electrician-jhotwara.html",
+     "domain": "dewasiexpert.in",
+     "title": "Jhotwara & Niwaru Road Electrician Repair & Installation",
+     "published_at": null,
+     "stance": "fetch_failed",
+     "quote": "",
+     "language": null,
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://www.justdial.com/Jaipur/Solar-Panel-Dealers-in-Jhotwara/nct-10444071",
+     "domain": "justdial.com",
+     "title": "Top Solar Panel Dealers in Jhotwara, Jaipur - Justdial",
+     "published_at": null,
+     "stance": "fetch_failed",
+     "quote": "",
+     "language": null,
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/electricity-will-remain-closed-tomorrow-in-many-areas-of-jaipur-132236931.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के कई इलाकों में कल बंद रहेगी बिजली: मेंटेनेंस के कारण शहर के 20 से ...",
+     "published_at": "2023-12-04T17:43:05+05:30",
+     "stance": "origin",
+     "quote": "बिजली कंपनी के अनुसार झोटवाड़ा, लाजपत नगर, आर के पुरम समेत 20 से अधिक इलाकों में मेंटेनेंस होगा।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-010",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will be shut down in about 30 colonies of Jaipur for 4 to 5 hours on Tuesday due to maintenance work ",
+   "description": "Electricity supply will be shut down in about 30 colonies of Jaipur for 4 to 5 hours on Tuesday due to maintenance work by the power company.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "pratap-nagar",
+     "role": "affected",
+     "name_en": "Pratap Nagar",
+     "name_hi": "प्रताप नगर",
+     "lat": 26.8,
+     "lng": 75.82,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "kanakpura",
+     "role": "affected",
+     "name_en": "Kanakpura",
+     "name_hi": "कनकपुरा",
+     "lat": 26.942,
+     "lng": 75.717,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "jawahar-nagar",
+     "role": "affected",
+     "name_en": "Jawahar Nagar",
+     "name_hi": "जवाहर नगर",
+     "lat": 26.895,
+     "lng": 75.835,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2024-06-11T08:00:00+05:30",
+   "event_end": "2024-06-11T14:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 53.5,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/electricity-will-be-shut-down-in-jaipur-tomorrow-due-to-maintenance-133149571.html",
+     "domain": "bhaskar.com",
+     "title": "मेंटेनेंस के कारण जयपुर में कल बिजली बंद: शहर की लगभग 30 कॉलोनियों में ...",
+     "published_at": "2024-06-10T18:40:55+05:30",
+     "stance": "origin",
+     "quote": "राजधानी जयपुर के कई इलाकों में मंगलवार को बिजली बंद रहेगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-011",
+   "category": "water_disruption",
+   "kind": "planned",
+   "title": "PHED contractors in Jaipur are halting water supply in phases starting today due to unresolved pending payments and dema",
+   "description": "PHED contractors in Jaipur are halting water supply in phases starting today due to unresolved pending payments and demands.",
+   "locality": {
+    "id": null,
+    "name": "जयपुर",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-09-09T00:00:00+05:30",
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/phed-contractors-to-halt-water-supply-in-phases-from-today-to-go-on-complete-strike-from-12th-dbp-138973884.html",
+     "domain": "bhaskar.com",
+     "title": "पीएचईडी ठेकेदार आज से चरणबद्ध ठप करेंगे जलापूर्ति, 12 से पूर्ण हड़ताल ...",
+     "published_at": "2026-09-09T05:30:00+05:30",
+     "stance": "origin",
+     "quote": "ऑल राजस्थान PHED कॉन्ट्रैक्टर्स एसोसिएशन ने 9 सितंबर से प्रदेशभर में जलापूर्ति और संचालन-रखरखाव के काम चरणबद्ध रूप से बंद करने का ऐलान क",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-012",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will remain suspended for four hours in about 35 areas of Jaipur due to maintenance work on Thursday.",
+   "description": "Electricity supply will remain suspended for four hours in about 35 areas of Jaipur due to maintenance work on Thursday.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-10-08T10:00:00+05:30",
+   "event_end": "2026-10-08T18:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 51.0,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-affected-areas-schedule-139281334.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में 35 इलाकों में कल बिजली कटौती: मेंटेनेंस के चलते चार घंटे तक बंद ...",
+     "published_at": "2026-10-07T22:02:31+05:30",
+     "stance": "origin",
+     "quote": "जयपुर में गुरुवार को बिजली लाइनों के मेंटेनेंस के चलते करीब 35 इलाकों में बिजली बंद रहेगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-013",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will remain suspended in around 30 areas of Jaipur due to maintenance work in separate shifts from 10",
+   "description": "Electricity supply will remain suspended in around 30 areas of Jaipur due to maintenance work in separate shifts from 10 AM to 6 PM tomorrow.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "kanakpura",
+     "role": "affected",
+     "name_en": "Kanakpura",
+     "name_hi": "कनकपुरा",
+     "lat": 26.942,
+     "lng": 75.717,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "gandhi-path",
+     "role": "affected",
+     "name_en": "Gandhi Path",
+     "name_hi": "गांधी पथ",
+     "lat": 26.906,
+     "lng": 75.733,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-10-12T10:00:00+05:30",
+   "event_end": null,
+   "expected_end": "2026-10-12T18:00:00+05:30",
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 54.75,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 ...",
+     "published_at": "2026-10-11T18:39:56+05:30",
+     "stance": "origin",
+     "quote": "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-014",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic in the Walled City (Parkota) area will remain closed in the evenings from November 6 to November 9 due to Diwali",
+   "description": "Traffic in the Walled City (Parkota) area will remain closed in the evenings from November 6 to November 9 due to Diwali shopping crowds.",
+   "locality": {
+    "id": "walled-city",
+    "name": "Walled City",
+    "lat": 26.924,
+    "lng": 75.823
+   },
+   "localities": [
+    {
+     "id": "walled-city",
+     "role": "primary",
+     "name_en": "Walled City",
+     "name_hi": "परकोटा",
+     "lat": 26.924,
+     "lng": 75.823,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-06T18:00:00+05:30",
+   "event_end": "2026-11-09T18:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 53.5,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-roadways-bus-route-change-diwali-traffic-update-139570366.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में सिंधी कैंप से ही चलेंगी रोडवेज बसें: ट्रैफिक पुलिस ने 7 दिन बंद की ...",
+     "published_at": "2026-11-02T17:42:27+05:30",
+     "stance": "origin",
+     "quote": "परकोटा क्षेत्र में कई रास्तों पर 6 से 9 नवंबर तक शाम 6 बजे से ट्रैफिक बंद रहेगा।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-diwali-traffic-no-vehicle-zone-drone-challan-rules-139572079.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में दिवाली पर परकोटा में शाम को ट्रैफिक बंद: मानसरोवर-मालवीय नगर ...",
+     "published_at": "2026-11-02T20:28:32+05:30",
+     "stance": "supports",
+     "quote": "परकोटा क्षेत्र में कई रास्तों पर 6 से 9 नवंबर तक शाम 6 बजे से ट्रैफिक बंद रहेगा।",
+     "language": null,
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-015",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic diversion and route changes are planned around Gurudwara Mod and Trimurti Circle in Jaipur due to Guru Nanak Jay",
+   "description": "Traffic diversion and route changes are planned around Gurudwara Mod and Trimurti Circle in Jaipur due to Guru Nanak Jayanti celebrations on November 24.",
+   "locality": {
+    "id": null,
+    "name": "राजापार्क, गुरुद्वारा मोड़, त्रिमूर्ति सर्किल",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-24T00:00:00+05:30",
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-guru-nanak-jayanti-rajapark-route-update-139778235.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में गुरु नानक जयंती पर ट्रैफिक प्लान बदला: गुरुद्वारा मोड़-त्रिमूर्ति ...",
+     "published_at": "2026-11-23T20:15:00+05:30",
+     "stance": "origin",
+     "quote": "जयपुर में गुरु नानक जयंती के अवसर पर यातायात व्यवस्था में बदलाव किया गया है।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-016",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic diversions will be implemented around Gurudwara Mod and Trimurti Circle in Rajapark on November 24 for Guru Nana",
+   "description": "Traffic diversions will be implemented around Gurudwara Mod and Trimurti Circle in Rajapark on November 24 for Guru Nanak Jayanti events.",
+   "locality": {
+    "id": "raja-park",
+    "name": "Raja Park",
+    "lat": 26.8964,
+    "lng": 75.8299
+   },
+   "localities": [
+    {
+     "id": "raja-park",
+     "role": "primary",
+     "name_en": "Raja Park",
+     "name_hi": "राजा पार्क",
+     "lat": 26.8964,
+     "lng": 75.8299,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-24T00:00:00+05:30",
+   "event_end": "2026-11-24T23:59:59+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T17:07:21.897734+05:30",
+   "last_updated_at": "2026-11-30T17:07:21.897734+05:30",
+   "verification": {
+    "score": 32.5,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": 49.75,
+    "band": "low"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_success_at": "2026-11-30T17:07:21.897734+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://urbanacres.in/jaipur-traffic-diversions-set-for-guru-nanak-jayanti-events-ua8433594243b73685/",
+     "domain": "urbanacres.in",
+     "title": "Jaipur Traffic Diversions Set for Guru Nanak Jayanti Events",
+     "published_at": "2026-11-23T22:41:00+05:30",
+     "stance": "origin",
+     "quote": "Jaipur traffic diversions will be implemented around Gurudwara Mod and Trimurti Circle on November 24 for Guru Nanak Jayanti programmes in Rajapark, according to a report citing the Jaipur traffic police.",
+     "language": "en",
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-017",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will be shut down in about 30 colonies of Jaipur on Tuesday due to maintenance work.",
+   "description": "Electricity supply will be shut down in about 30 colonies of Jaipur on Tuesday due to maintenance work.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "pratap-nagar",
+     "role": "affected",
+     "name_en": "Pratap Nagar",
+     "name_hi": "प्रताप नगर",
+     "lat": 26.8,
+     "lng": 75.82,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "kanakpura",
+     "role": "affected",
+     "name_en": "Kanakpura",
+     "name_hi": "कनकपुरा",
+     "lat": 26.942,
+     "lng": 75.717,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "jawahar-nagar",
+     "role": "affected",
+     "name_en": "Jawahar Nagar",
+     "name_hi": "जवाहर नगर",
+     "lat": 26.895,
+     "lng": 75.835,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2024-06-11T08:00:00+05:30",
+   "event_end": "2024-06-11T14:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 53.5,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_success_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/electricity-will-be-shut-down-in-jaipur-tomorrow-due-to-maintenance-133149571.html",
+     "domain": "bhaskar.com",
+     "title": "मेंटेनेंस के कारण जयपुर में कल बिजली बंद: शहर की लगभग 30 कॉलोनियों में ...",
+     "published_at": "2024-06-10T18:40:55+05:30",
+     "stance": "origin",
+     "quote": "राजधानी जयपुर के कई इलाकों में मंगलवार को बिजली बंद रहेगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-018",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "An electricity outage is scheduled in Mansarovar, Sanganer, and Pratap Nagar areas of Jaipur due to maintenance work by ",
+   "description": "An electricity outage is scheduled in Mansarovar, Sanganer, and Pratap Nagar areas of Jaipur due to maintenance work by Jaipur Discom.",
+   "locality": {
+    "id": "mansarovar",
+    "name": "Mansarovar",
+    "lat": 26.8681,
+    "lng": 75.7616
+   },
+   "localities": [
+    {
+     "id": "mansarovar",
+     "role": "primary",
+     "name_en": "Mansarovar",
+     "name_hi": "मानसरोवर",
+     "lat": 26.8681,
+     "lng": 75.7616,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "sanganer",
+     "role": "affected",
+     "name_en": "Sanganer",
+     "name_hi": "सांगानेर",
+     "lat": 26.8183,
+     "lng": 75.788,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "pratap-nagar",
+     "role": "affected",
+     "name_en": "Pratap Nagar",
+     "name_hi": "प्रताप नगर",
+     "lat": 26.8,
+     "lng": 75.82,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2025-09-15T10:00:00+05:30",
+   "event_end": null,
+   "expected_end": "2025-09-15T14:00:00+05:30",
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": 59.0,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 49.75,
+    "band": "low"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_success_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/power-cut-in-mansarovar-sanganer-and-pratap-nagar-135882642.html",
+     "domain": "bhaskar.com",
+     "title": "मानसरोवर, सांगानेर और प्रताप नगर में बिजली कटौती - दैनिक भास्कर",
+     "published_at": "2025-09-10T04:05:35+05:30",
+     "stance": "supports",
+     "quote": "बिजली मेंटेनेंस के कारण मानसरोवर, सांगानेर और प्रताप नगर की 20 से अधिक कॉलोनियों में बुधवार को सुबह 10 से शाम 6 बजे तक बिजली सप्लाई बाधित रहेगी।",
+     "language": null,
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/there-is-a-power-cut-here-today-135922120.html",
+     "domain": "bhaskar.com",
+     "title": "आज यहां बिजली कटौती - There is a power cut here today - दैनिक भास्कर",
+     "published_at": "2025-09-15T04:00:00+05:30",
+     "stance": "origin",
+     "quote": "शहर में जयपुर डिस्कॉम की ओर से मरम्मत कार्य के चलते सोमवार को कई इलाकों में बिजली कटौती की जाएगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/power-cut-for-4-hours-in-mansarovar-sanganer-and-pratap-nagar-today-dbp-138700690.html",
+     "domain": "bhaskar.com",
+     "title": "मानसरोवर, सांगानेर और प्रताप नगर में आज 4 घंटे बिजली बंद - दैनिक भास्कर",
+     "published_at": "2026-08-12T05:30:00+05:30",
+     "stance": "supports",
+     "quote": "जयपुर विद्युत वितरण निगम लिमिटेड सांगानेर कार्यालय (सुधार-VI) के अनुसार आवश्यक रखरखाव कार्य के कारण बुधवार को सुबह 10 से 2 बजे तक बिजली बंद रहेगी।",
+     "language": null,
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-019",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Power supply will be cut off for four hours in Sanganer, Mansarovar, and Pratap Nagar areas of Jaipur due to maintenance",
+   "description": "Power supply will be cut off for four hours in Sanganer, Mansarovar, and Pratap Nagar areas of Jaipur due to maintenance work by the discom on Tuesday.",
+   "locality": {
+    "id": "sanganer",
+    "name": "Sanganer",
+    "lat": 26.8183,
+    "lng": 75.788
+   },
+   "localities": [
+    {
+     "id": "sanganer",
+     "role": "primary",
+     "name_en": "Sanganer",
+     "name_hi": "सांगानेर",
+     "lat": 26.8183,
+     "lng": 75.788,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "mansarovar",
+     "role": "affected",
+     "name_en": "Mansarovar",
+     "name_hi": "मानसरोवर",
+     "lat": 26.8681,
+     "lng": 75.7616,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "pratap-nagar",
+     "role": "affected",
+     "name_en": "Pratap Nagar",
+     "name_hi": "प्रताप नगर",
+     "lat": 26.8,
+     "lng": 75.82,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-02-10T10:00:00+05:30",
+   "event_end": null,
+   "expected_end": "2026-02-10T14:00:00+05:30",
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": 59.0,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 49.75,
+    "band": "low"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_success_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/today-power-supply-was-cut-off-for-four-hours-in-three-areas-137167315.html",
+     "domain": "bhaskar.com",
+     "title": "आज 3 इलाकों में 4 घंटे बिजली बंद - दैनिक भास्कर",
+     "published_at": "2026-02-10T04:12:30+05:30",
+     "stance": "origin",
+     "quote": "डिस्कॉम की ओर से बिजली लाइनों के रखरखाव को लेकर मंगलवार को सांगानेर, मानसरोवर व प्रताप नगर के कई क्षेत्रों में 4 घंटे सुबह 10 से दोपहर 2 बजे तक बिजली कटौती की जाएगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/electricity-will-remain-off-in-these-areas-in-sanganer-area-today-dbp-138143327.html",
+     "domain": "bhaskar.com",
+     "title": "सांगानेर क्षेत्र में आज इन इलाकों में बिजली रहेगी बंद - दैनिक भास्कर",
+     "published_at": "2026-06-09T05:30:00+05:30",
+     "stance": "supports",
+     "quote": "मरम्मत कार्यों के चलते मंगलवार को सांगानेर में सुबह 10 से दोपहर 2 बजे तक बागडों का बढ़, सायपुरा, शिकारपुरा रोड, गोशाला, भैरों की ढाणी, आनंद विहार व त्रिपुरा नगर और सुबह 10 से दोपहर 4 बजे तक ढाणी कुमावतन, अशोक विहार व टूटी पुलिया क्षेत्र में बि",
+     "language": null,
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-020",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "An 8-hour scheduled electricity outage is planned in Shrikishanpura and surrounding areas in Jaipur due to maintenance w",
+   "description": "An 8-hour scheduled electricity outage is planned in Shrikishanpura and surrounding areas in Jaipur due to maintenance work on September 25.",
+   "locality": {
+    "id": null,
+    "name": "श्रीकिशनपुरा, आशादीप ग्रीन एवेन्यू बिल्डिंग, आशियाना दक्ष बिल्डिंग, केंद्रीय विहार बिल्डिंग, ओके प्लस बिल्डिंग, स्वाक्ष, पार्थ एम्पायर बिल्डिंग, किंग्स कोर्ट कॉलोनी, श्रीराम विहार कॉलोनियां, अक्षय पात्र, सेंट्रल स्पाइन बी ब्लॉक, रघुनंदन विहार कॉलोनियां, रामनगरिया साउथ, बजरंगदीप, जीरोता गांव के आसपास के इलाके, कुलिश स्कूल, मोजिका",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-09-25T10:00:00+05:30",
+   "event_end": null,
+   "expected_end": "2026-09-25T18:00:00+05:30",
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/sitapura/news/shrikishanpura-jaipur-power-cut-maintenance-update-139134238.html",
+     "domain": "bhaskar.com",
+     "title": "श्रीकिशनपुरा से जुड़े इलाकों में 8 घंटे बिजली कटौती: 25 सितंबर को सुबह 10 ...",
+     "published_at": "2026-09-24T17:04:30+05:30",
+     "stance": "origin",
+     "quote": "श्रीकिशनपुरा सब-स्टेशन से जुड़े कई इलाकों में शुक्रवार, 25 सितंबर को 8 घंटे बिजली कटौती होगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-021",
+   "category": "electricity_outage",
+   "kind": "planned",
+   "title": "Electricity supply will be shut down in around 35 areas of Jaipur due to maintenance work in two shifts from morning to ",
+   "description": "Electricity supply will be shut down in around 35 areas of Jaipur due to maintenance work in two shifts from morning to evening.",
+   "locality": {
+    "id": "vaishali-nagar",
+    "name": "Vaishali Nagar",
+    "lat": 26.9116,
+    "lng": 75.7432
+   },
+   "localities": [
+    {
+     "id": "vaishali-nagar",
+     "role": "primary",
+     "name_en": "Vaishali Nagar",
+     "name_hi": "वैशाली नगर",
+     "lat": 26.9116,
+     "lng": 75.7432,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "hasanpura",
+     "role": "affected",
+     "name_en": "Hasanpura",
+     "name_hi": "हसनपुरा",
+     "lat": 26.918,
+     "lng": 75.78,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-10-08T10:00:00+05:30",
+   "event_end": "2026-10-08T18:00:00+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": 46.5,
+    "status": "needs_investigation"
+   },
+   "severity": {
+    "score": 54.75,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_success_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-affected-areas-schedule-139281334.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में 35 इलाकों में कल बिजली कटौती: मेंटेनेंस के चलते चार घंटे तक बंद ...",
+     "published_at": "2026-10-07T22:02:31+05:30",
+     "stance": "origin",
+     "quote": "जयपुर में गुरुवार को बिजली लाइनों के मेंटेनेंस के चलते करीब 35 इलाकों में बिजली बंद रहेगी।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 ...",
+     "published_at": "2026-10-11T18:39:56+05:30",
+     "stance": "supports",
+     "quote": "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।",
+     "language": null,
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-022",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic will be restricted in the Walled City (Parkota) area from November 6 to November 9 between 6 PM and midnight to ",
+   "description": "Traffic will be restricted in the Walled City (Parkota) area from November 6 to November 9 between 6 PM and midnight to manage Diwali crowds.",
+   "locality": {
+    "id": "walled-city",
+    "name": "Walled City",
+    "lat": 26.924,
+    "lng": 75.823
+   },
+   "localities": [
+    {
+     "id": "walled-city",
+     "role": "primary",
+     "name_en": "Walled City",
+     "name_hi": "परकोटा",
+     "lat": 26.924,
+     "lng": 75.823,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-06T18:00:00+05:30",
+   "event_end": "2026-11-09T23:59:59+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": 64.25,
+    "status": "partially_verified"
+   },
+   "severity": {
+    "score": 53.5,
+    "band": "medium"
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "schedule_ended",
+   "checks": {
+    "last_attempt_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_success_at": "2026-11-30T18:01:56.785463+05:30",
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-diwali-traffic-no-vehicle-zone-drone-challan-rules-139572079.html",
+     "domain": "bhaskar.com",
+     "title": "जयपुर में दिवाली पर परकोटा में शाम को ट्रैफिक बंद: मानसरोवर-मालवीय नगर ...",
+     "published_at": "2026-11-02T20:28:32+05:30",
+     "stance": "origin",
+     "quote": "परकोटा क्षेत्र में कई रास्तों पर 6 से 9 नवंबर तक शाम 6 बजे से ट्रैफिक बंद रहेगा।",
+     "language": "hi",
+     "source_class": "local_news"
+    },
+    {
+     "url": "https://ilovejaipur.city/jaipur-diwali-2026-traffic-advisory-road-diversions-no-vehicle-zones-parking-and-metro-arrangements-from-november-69/",
+     "domain": "ilovejaipur.city",
+     "title": "Jaipur Diwali 2026: Traffic, Parking & Metro Guide",
+     "published_at": "2026-11-03T13:22:46+05:30",
+     "stance": "supports",
+     "quote": "The special arrangements will remain in effect from November 6 to November 9, 2026, with major evening traffic restrictions beginning at 6:00 PM.",
+     "language": null,
+     "source_class": "unverified"
+    },
+    {
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/traffic-plan-falls-flat-on-day-1-600-addl-personnel-deployed/articleshow/135644921.cms",
+     "domain": "timesofindia.indiatimes.com",
+     "title": "Traffic plan falls flat on Day 1, 600 addl personnel deployed | Jaipur ...",
+     "published_at": "2026-11-08T00:04:00+05:30",
+     "stance": "supports",
+     "quote": "The rush of Diwali shoppers put the Walled City’s traffic arrangements to the test on the very first day.",
+     "language": null,
+     "source_class": "established_news"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-023",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Heavy vehicles are prohibited from entering the Walled City area of Jaipur from Dhanteras (November 6) to Govardhan Puja",
+   "description": "Heavy vehicles are prohibited from entering the Walled City area of Jaipur from Dhanteras (November 6) to Govardhan Puja (November 9) to manage festive traffic.",
+   "locality": {
+    "id": "walled-city",
+    "name": "Walled City",
+    "lat": 26.924,
+    "lng": 75.823
+   },
+   "localities": [
+    {
+     "id": "walled-city",
+     "role": "primary",
+     "name_en": "Walled City",
+     "name_hi": "परकोटा",
+     "lat": 26.924,
+     "lng": 75.823,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "mi-road",
+     "role": "affected",
+     "name_en": "MI Road",
+     "name_hi": "एमआई रोड",
+     "lat": 26.917,
+     "lng": 75.803,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-06T00:00:00+05:30",
+   "event_end": "2026-11-09T23:59:59+05:30",
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.etvbharat.com/hi/state/traffic-police-special-arrangements-in-jaipur-for-diwali-separate-entry-and-exit-points-designated-for-the-walled-city-area-rjs26110305400",
+     "domain": "etvbharat.com",
+     "title": "दीपावली पर परकोटे में एंट्री-एग्जिट के अलग इंतजाम...जानिए कहां डायवर्जन ...",
+     "published_at": "2026-11-03T17:44:06+05:30",
+     "stance": "origin",
+     "quote": "परकोटे में बड़े वाहनों का प्रवेश भी चार दिन के लिए प्रतिबंधित किया गया है.",
+     "language": "hi",
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-024",
+   "category": "water_disruption",
+   "kind": "reported",
+   "title": "Drinking water supply was disrupted in Jaipur due to a leakage in the air valve of the Bisalpur line.",
+   "description": "Drinking water supply was disrupted in Jaipur due to a leakage in the air valve of the Bisalpur line.",
+   "locality": {
+    "id": null,
+    "name": "जयपुर",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "ongoing",
+   "event_start": null,
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://x.com/1stIndiaNews/status/2121072640253423756/video/1",
+     "domain": "x.com",
+     "title": "बीसलपुर लाइन के एयरवॉल्व में लीकेज के चलते जयपुर में पेयजल सप्लाई हुई ...",
+     "published_at": "2026-11-13T08:18:19+05:30",
+     "stance": "origin",
+     "quote": "बीसलपुर लाइन के एयरवॉल्व में लीकेज के चलते जयपुर में पेयजल सप्लाई हुई बाधित",
+     "language": "hi",
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-025",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic diversions are in place in Raja Park and surrounding areas in Jaipur due to Guru Nanak Jayanti celebrations.",
+   "description": "Traffic diversions are in place in Raja Park and surrounding areas in Jaipur due to Guru Nanak Jayanti celebrations.",
+   "locality": {
+    "id": "raja-park",
+    "name": "Raja Park",
+    "lat": 26.8964,
+    "lng": 75.8299
+   },
+   "localities": [
+    {
+     "id": "raja-park",
+     "role": "primary",
+     "name_en": "Raja Park",
+     "name_hi": "राजा पार्क",
+     "lat": 26.8964,
+     "lng": 75.8299,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    },
+    {
+     "id": "adarsh-nagar",
+     "role": "affected",
+     "name_en": "Adarsh Nagar",
+     "name_hi": "आदर्श नगर",
+     "lat": 26.9,
+     "lng": 75.83,
+     "status": "affected",
+     "status_at": null,
+     "status_source_url": null
+    }
+   ],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-24T00:00:00+05:30",
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": false,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-diversions-on-guru-nanak-jayanti-know-alternative-routes-2026-11-24",
+     "domain": "amarujala.com",
+     "title": "जयपुर: आज गुरु नानक जयंती पर ट्रैफिक डायवर्ट, राजा पार्क गुरुद्वारे जाने से पहले जान लें वैकल्पिक रास्ते",
+     "published_at": "2026-11-24T07:25:44+05:30",
+     "stance": "origin",
+     "quote": "गुरु नानक जयंती पर जयपुर के राजा पार्क गुरुद्वारे में कार्यक्रमों के चलते 24 नवंबर को ट्रैफिक डायवर्ट रहेगा।",
+     "language": "hi",
+     "source_class": "unverified"
+    }
+   ],
+   "recommendations": []
+  },
+  {
+   "id": "CIV-20261130-026",
+   "category": "road_closure",
+   "kind": "planned",
+   "title": "Traffic police have implemented route diversions and road closures in the Raja Park area of Jaipur due to Guru Nanak Jay",
+   "description": "Traffic police have implemented route diversions and road closures in the Raja Park area of Jaipur due to Guru Nanak Jayanti celebrations.",
+   "locality": {
+    "id": null,
+    "name": "राजापार्क, त्रिमूर्ति सर्कल, गुरुद्वारा मोड़",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "scheduled",
+   "event_start": "2026-11-24T00:00:00+05:30",
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T18:01:56.785463+05:30",
+   "last_updated_at": "2026-11-30T18:01:56.785463+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-diversion-today-guru-nanak-jayanti-rajapark-gurudwara-route-plan-21081407",
+     "domain": "patrika.com",
+     "title": "Guru Nanak Jayanti: राजापार्क और JLN मार्ग पर रहेगा भारी दबाव, पुलिस ने बदला रूट; जानें कौन-कौनसे रास्ते बंद?",
+     "published_at": "2026-11-24T10:02:49+05:30",
+     "stance": "origin",
+     "quote": "गुरुनानक जयंती पर आज जयपुर के राजापार्क स्थित गुरुद्वारे में कार्यक्रमों के चलते ट्रैफिक पुलिस ने रूट डायवर्जन लागू किया है।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  }
+ ],
+ "panaji": [
+  {
+   "id": "CIV-20261130-028",
+   "category": "electricity_outage",
+   "kind": "reported",
+   "title": "Residents in Chandwaji are facing unannounced power cuts, receiving electricity for only about 6 hours out of 12 despite",
+   "description": "Residents in Chandwaji are facing unannounced power cuts, receiving electricity for only about 6 hours out of 12 despite maintenance work.",
+   "locality": {
+    "id": null,
+    "name": "चंदवाजी, Chandwaji",
+    "lat": null,
+    "lng": null
+   },
+   "localities": [],
+   "status_claim": "ongoing",
+   "event_start": null,
+   "event_end": null,
+   "expected_end": null,
+   "first_detected_at": "2026-11-30T22:57:56.305874+05:30",
+   "last_updated_at": "2026-11-30T22:57:56.305874+05:30",
+   "verification": {
+    "score": null,
+    "status": "unverified"
+   },
+   "severity": {
+    "score": null,
+    "band": null
+   },
+   "lifecycle": "RESOLVED",
+   "flags": {
+    "needs_review": false,
+    "stale": true,
+    "contradictory": false,
+    "confirmed_by_notice": false,
+    "requires_human_review": false,
+    "location_unconfirmed": true,
+    "partially_restored": false,
+    "restoration_overdue": false
+   },
+   "resolution_reason": "expired_unverified",
+   "checks": {
+    "last_attempt_at": null,
+    "last_success_at": null,
+    "last_error": null
+   },
+   "impact": {
+    "people": null,
+    "households": null
+   },
+   "sources": [
+    {
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/chandwaji/news/unannounced-power-cuts-in-chandwaji-electricity-is-available-for-only-6-hours-out-of-12-dbp-139679691.html",
+     "domain": "bhaskar.com",
+     "title": "चंदवाजी में अघोषित कटौती, 12 में से 6 घंटे ही मिल रही बिजली - दैनिक भास्कर",
+     "published_at": "2026-11-14T05:30:00+05:30",
+     "stance": "origin",
+     "quote": "उपभोक्ताओं के मुताबिक 12 घंटे में करीब 6 घंटे ही बिजली मिल रही है।",
+     "language": "hi",
+     "source_class": "local_news"
+    }
+   ],
+   "recommendations": []
+  }
+ ]
+}

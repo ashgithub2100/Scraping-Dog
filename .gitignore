@@ -12,3 +12,4 @@ node_modules/
 collector.lock
 backend/data/
 !.env.shared
+!data/live-snapshot/civicpulse.db

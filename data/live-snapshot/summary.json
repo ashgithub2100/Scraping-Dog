@@ -1,0 +1,272 @@
+{
+ "ahmedabad": {
+  "city": "Ahmedabad",
+  "state": "Gujarat",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:09:01.079803+05:30"
+ },
+ "amaravati": {
+  "city": "Amaravati",
+  "state": "Andhra Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T22:49:08.388477+05:30"
+ },
+ "bengaluru": {
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:26:35.348911+05:30"
+ },
+ "bhopal": {
+  "city": "Bhopal",
+  "state": "Madhya Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:35:18.410956+05:30"
+ },
+ "faridabad": {
+  "city": "Faridabad",
+  "state": "Haryana",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 1,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:17:54.392079+05:30"
+ },
+ "gandhinagar": {
+  "city": "Gandhinagar",
+  "state": "Gujarat",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:17:11.371776+05:30"
+ },
+ "gaya": {
+  "city": "Gaya",
+  "state": "Bihar",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 1,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:00:46.378980+05:30"
+ },
+ "gurugram": {
+  "city": "Gurugram",
+  "state": "Haryana",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:15:44.399287+05:30"
+ },
+ "guwahati": {
+  "city": "Guwahati",
+  "state": "Assam",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:00:02.771438+05:30"
+ },
+ "gwalior": {
+  "city": "Gwalior",
+  "state": "Madhya Pradesh",
+  "scans": 1,
+  "finished_scans": 0,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": null
+ },
+ "indore": {
+  "city": "Indore",
+  "state": "Madhya Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:41:42.828236+05:30"
+ },
+ "itanagar": {
+  "city": "Itanagar",
+  "state": "Arunachal Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T22:49:00.732697+05:30"
+ },
+ "jabalpur": {
+  "city": "Jabalpur",
+  "state": "Madhya Pradesh",
+  "scans": 1,
+  "finished_scans": 0,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": null
+ },
+ "jaipur": {
+  "city": "Jaipur",
+  "state": "Rajasthan",
+  "scans": 6,
+  "finished_scans": 5,
+  "incidents": 26,
+  "open": 1,
+  "last_scan_at": "2026-11-30T18:16:56.850069+05:30"
+ },
+ "jamshedpur": {
+  "city": "Jamshedpur",
+  "state": "Jharkhand",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:26:37.479506+05:30"
+ },
+ "kochi": {
+  "city": "Kochi",
+  "state": "Kerala",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:35:47.156429+05:30"
+ },
+ "mumbai": {
+  "city": "Mumbai",
+  "state": "Maharashtra",
+  "scans": 1,
+  "finished_scans": 0,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": null
+ },
+ "mysuru": {
+  "city": "Mysuru",
+  "state": "Karnataka",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:31:37.205221+05:30"
+ },
+ "panaji": {
+  "city": "Panaji",
+  "state": "Goa",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 1,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:06:49.810645+05:30"
+ },
+ "patna": {
+  "city": "Patna",
+  "state": "Bihar",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T22:57:56.297749+05:30"
+ },
+ "pune": {
+  "city": "Pune",
+  "state": "Maharashtra",
+  "scans": 1,
+  "finished_scans": 0,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": null
+ },
+ "raipur": {
+  "city": "Raipur",
+  "state": "Chhattisgarh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:01:52.719136+05:30"
+ },
+ "rajkot": {
+  "city": "Rajkot",
+  "state": "Gujarat",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:15:19.723232+05:30"
+ },
+ "ranchi": {
+  "city": "Ranchi",
+  "state": "Jharkhand",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:24:03.009370+05:30"
+ },
+ "shimla": {
+  "city": "Shimla",
+  "state": "Himachal Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:23:32.341883+05:30"
+ },
+ "surat": {
+  "city": "Surat",
+  "state": "Gujarat",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:08:16.453073+05:30"
+ },
+ "thiruvananthapuram": {
+  "city": "Thiruvananthapuram",
+  "state": "Kerala",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:33:37.506334+05:30"
+ },
+ "vadodara": {
+  "city": "Vadodara",
+  "state": "Gujarat",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T23:10:39.649929+05:30"
+ },
+ "vijayawada": {
+  "city": "Vijayawada",
+  "state": "Andhra Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T22:51:25.493431+05:30"
+ },
+ "visakhapatnam": {
+  "city": "Visakhapatnam",
+  "state": "Andhra Pradesh",
+  "scans": 1,
+  "finished_scans": 1,
+  "incidents": 0,
+  "open": 0,
+  "last_scan_at": "2026-11-30T22:50:19.208506+05:30"
+ }
+}
