@@ -2,7 +2,7 @@
 
 Multi-agent civic incident intelligence for Jaipur. It **discovers** water, electricity and road disruptions on the live web through Scrapingdog. It **verifies** them against independent sources, scoring the evidence in code. Then it **recommends** what affected people should do. Every decision is traceable through the Evidence Chain.
 
-The frontend is built separately and talks to this backend through the contract in [docs/API.md](docs/API.md).
+The home page serves the Resident Bulletin, an interactive frontend demo with fictional Jaipur notices. The backend API is documented in [docs/API.md](docs/API.md).
 
 ## Run (Windows, PowerShell)
 
@@ -14,7 +14,7 @@ copy .env.example .env
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
-Then open http://localhost:8000/debug (minimal test page) or http://localhost:8000/docs.
+Open http://localhost:8000/ for the Resident Bulletin. The diagnostics page is at http://localhost:8000/debug and API documentation is at http://localhost:8000/docs.
 
 Demo mode needs no API keys. Live mode needs `SCRAPINGDOG_API_KEY`, `GEMINI_API_KEY` and `ADMIN_TOKEN` in `.env`. Run the server with a single worker: the app allows only one scan at a time.
 

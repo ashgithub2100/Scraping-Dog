@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CivicPulse Jaipur incident dashboard prototype">
+  <title>CivicPulse · Jaipur</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script src="cityscape.js" defer></script>
+</head>
+<body data-concept="bulletin">
+  <header class="top"><div class="wrap top-inner"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">✦</span> CivicPulse</a><span class="city">Jaipur, Rajasthan</span></div></header>
+  <div class="workspace">
+  <nav class="comparison wrap" aria-label="CivicPulse boards">
+    <a href="?view=bulletin" data-view="bulletin">Resident bulletin</a>
+    <a href="?view=neighborhood" data-view="neighborhood">Jaipur Area Board</a>
+    <a href="?view=operations" data-view="operations">Evidence Desk</a>
+  </nav>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+      <span class="demo">Demo data</span>
+      <h1 id="title">Resident bulletin</h1>
+      <p id="concept-description">See what’s affected and what residents should do.</p>
+      <div class="story-controls">
+        <button id="play" type="button">Replay this incident</button>
+        <span id="story-position"></span>
+      </div>
+      <div class="replay-track" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="history" id="history" hidden><span>Historical update</span><button id="latest">Return to latest</button></div>
+      </div>
+      <canvas class="cityscape" width="530" height="190" aria-hidden="true"></canvas>
+    </section>
+    <section class="resident-advisory" aria-labelledby="your-sector">
+      <div><h2 id="your-sector">Your sector</h2>
+        <div id="resident-selector" role="group" aria-label="Choose your sector">
+          <button type="button">Sector 2</button><button type="button">Sector 3</button>
+        </div>
+      </div>
+      <div aria-live="polite"><strong id="resident-state"></strong><p id="resident-note"></p></div>
+      <button id="resident-source" type="button">Read notice</button>
+    </section>
+    <div class="grid">
+      <details class="card neighborhoods" id="map-panel">
+        <summary><strong>Sector map</strong><span id="map-summary"></span></summary>
+        <p>Illustrative area view · schematic</p>
+        <ul class="sector-grid" aria-label="Select a sector">
+          <li id="sector-2"><button type="button"><span>Sector 2</span><strong></strong></button></li>
+          <li id="sector-3"><button type="button"><span>Sector 3</span><strong></strong></button></li>
+        </ul>
+      </details>
+      <details class="card incident" id="incident-panel">
+        <summary><strong>Incident overview</strong><span id="incident-summary"></span></summary>
+        <p class="label">Water supply</p>
+        <h2 id="incident-title">Malviya Nagar disruption</h2>
+        <p id="incident-location">Malviya Nagar · Jaipur local time (IST)</p>
+        <dl class="facts" aria-live="polite">
+          <div><dt>Service status</dt><dd><span id="status" class="status"></span></dd></div>
+          <div><dt>Evidence</dt><dd id="verification"></dd></div>
+          <div><dt>Affected area</dt><dd id="area"></dd></div>
+          <div><dt>Notice time</dt><dd id="checked"></dd></div>
+        </dl>
+        <figure class="service-graphic" id="service-graphic" aria-labelledby="service-graphic-title">
+          <figcaption id="service-graphic-title">Water service by sector</figcaption>
+          <div class="service-flow" id="service-flow" aria-live="polite">
+            <div class="flow-branch"><span class="flow-pipe" aria-hidden="true"></span><span>Sector 2</span><strong></strong></div>
+            <div class="flow-branch"><span class="flow-pipe" aria-hidden="true"></span><span>Sector 3</span><strong></strong></div>
+          </div>
+        </figure>
+      </details>
+      <details class="card guidance-panel">
+        <summary><strong>Resident guidance</strong><span id="guidance"></span></summary>
+        <div class="advice"><h3>Basis for this guidance</h3><p id="guidance-basis"></p></div>
+      </details>
+      <details class="card timeline" id="timeline-panel">
+        <summary><strong>Evidence timeline</strong><span id="timeline-summary"></span></summary>
+        <p>Select an update to replay the incident.</p>
+        <div class="desk-controls"><output id="clock" aria-label="Selected notice time"></output></div>
+        <ol id="updates"></ol>
+        <div class="excerpt">
+          <h3 id="source"></h3>
+          <div id="sector-lens" role="group" aria-label="Highlight evidence for a sector">
+            <button type="button" data-sector="0">Sector 2</button>
+            <button type="button" data-sector="1">Sector 3</button>
+          </div>
+          <blockquote id="excerpt"></blockquote>
+          <p id="change-summary" aria-live="polite"></p>
+          <div class="evidence-link"><span id="connector" aria-hidden="true"></span><strong id="claim"></strong></div>
+        </div>
+      </details>
+    </div>
+    <footer>Sample notices and service updates are fictional.</footer>
+  </main>
+  </div>
+</body>
+</html>
