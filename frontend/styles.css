@@ -294,7 +294,8 @@ details.card > summary span { max-width: 78ch; }
 .table-wrap { overflow: auto; }
 .table-wrap table { border-collapse: collapse; font-size: .95rem; }
 .table-wrap :is(td,th) { padding: .5rem; border-bottom: 1px solid #84959b66; text-align: start; vertical-align: top; }
-.coordinate-map { position: relative; height: 240px; border: 1px solid #bac9da; border-radius: 12px; background: repeating-linear-gradient(90deg,transparent 0 32px,#bccada55 33px),repeating-linear-gradient(0deg,#edf3f6 0 32px,#bccada55 33px); }
-.coordinate-map button { position:absolute; width:auto; color:#223e70; transform:translate(-50%,-50%); padding:.2rem; }
+.area-map { height: clamp(280px, 42vh, 460px); border: 1px solid #bac9da; border-radius: 12px; isolation: isolate; }
+.area-pin { background: #293e7a; border: 3px solid white; border-radius: 50%; box-shadow: 0 1px 5px #17274399; }
+.area-pin.selected-pin { background: #09644e; outline: 3px solid #133e37; }
 #events { max-height: 14rem; overflow:auto; font-size:.9rem; }
 button:disabled { opacity:.55; cursor:default; }

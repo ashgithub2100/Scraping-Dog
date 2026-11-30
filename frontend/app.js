@@ -59,6 +59,7 @@ async function get(path) {
   return r.json();
 }
 function clearBoard() {
+  removeAreaMap();
   detail = null;
   $("story-position").textContent = "";
   $("board").replaceChildren();
@@ -115,12 +116,19 @@ function areaStatus(area) {
   if (detail.kind === "planned") return Date.parse(meta.now) < Date.parse(detail.event_start) ? "Scheduled" : "Planned shutdown in effect";
   return "Disrupted";
 }
+let areaMap, mapObserver;
+function removeAreaMap() {
+  mapObserver?.disconnect();
+  areaMap?.remove();
+  areaMap = null;
+}
 function renderAreas() {
   const local = detail.localities;
   const box = panel(view === "neighborhood" ? "Affected areas" : "Your area", local.map(a=>a.name_en).join(" · ") || "Area not reported", true);
   if (!local.length) return;
   const group = element("div", null, "area-buttons");
   const output = element("div", null, "area-output");
+  const markers = new Map();
   output.setAttribute("aria-live","polite");
   const choices = local.map(a => {
     const b = element("button", a.name_en);
@@ -130,27 +138,45 @@ function renderAreas() {
   });
   function choose(area) {
     choices.forEach((b,i) => b.setAttribute("aria-pressed", String(local[i] === area)));
+    markers.forEach((marker,id) => marker.getElement()?.classList.toggle("selected-pin", id === area.id));
+    const selected = markers.get(area.id);
+    if (selected && !areaMap.getBounds().contains(selected.getLatLng())) areaMap.panTo(selected.getLatLng(), {animate:false});
     const end = detail.expected_end ? "Expected back by " + stamp(detail.expected_end) :
       detail.kind === "planned" && detail.event_end ? "Scheduled to end " + stamp(detail.event_end) : "Restoration time not reported";
     const url = area.status === "restored" ? area.status_source_url : sources.at(-1)?.url;
     output.replaceChildren(element("h3", areaStatus(area)), element("p", end), link(url,"Read notice"));
   }
   if (view === "neighborhood") {
-    const coords = areas.filter(a=>Number.isFinite(a.lat) && Number.isFinite(a.lng));
-    const pins = local.filter(a=>Number.isFinite(a.lat) && Number.isFinite(a.lng));
-    const map = element("div", null, "coordinate-map");
-    if (coords.length && pins.length) {
-      const lats = coords.concat(pins).map(a=>a.lat), lngs = coords.concat(pins).map(a=>a.lng);
-      const fraction = (x, values) => (x-Math.min(...values))/(Math.max(...values)-Math.min(...values) || 1);
-      pins.forEach(a => {
-        const pin = element("button", a.id === detail.locality?.id ? "◆" : "●");
-        pin.title = a.name_en; pin.setAttribute("aria-label", a.name_en);
-        pin.style.left = (5+90*fraction(a.lng,lngs))+"%";
-        pin.style.top = (95-90*fraction(a.lat,lats))+"%";
-        pin.onclick = () => choose(a); map.append(pin);
+    const points = local.map(a => {
+      const coord = Number.isFinite(a.lat) && Number.isFinite(a.lng) ? a : areas.find(loc=>loc.id===a.id);
+      return {area:a, coord};
+    }).filter(p=>Number.isFinite(p.coord?.lat) && Number.isFinite(p.coord?.lng));
+    if (points.length) {
+      const canvas = element("div", null, "area-map");
+      canvas.setAttribute("aria-label","Satellite map of affected areas");
+      const warning = element("p", "Some map imagery could not load. Area controls are available below.");
+      warning.hidden = true;
+      box.append(canvas, warning);
+      areaMap = L.map(canvas, {scrollWheelZoom:false, zoomAnimation:false, fadeAnimation:false, markerZoomAnimation:false});
+      const tiles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom:19, attribution:'Imagery &copy; <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri and its imagery providers</a>'
       });
-      box.append(map);
-    }
+      tiles.on("tileerror", () => { warning.hidden = false; });
+      tiles.on("loading", () => { warning.hidden = true; });
+      tiles.addTo(areaMap);
+      const bounds = L.latLngBounds(points.map(({coord}) => [coord.lat, coord.lng]));
+      areaMap.fitBounds(bounds, {padding:[35,35],maxZoom:14});
+      for (const {area,coord} of points) {
+        const icon = L.divIcon({className:"area-pin",iconSize:[22,22],iconAnchor:[11,11]});
+        const marker = L.marker([coord.lat,coord.lng], {icon,title:area.name_en,alt:area.name_en}).addTo(areaMap);
+        marker.getElement().setAttribute("aria-label",area.name_en);
+        marker.bindTooltip(element("span",area.name_en));
+        marker.on("click",()=>choose(area));
+        markers.set(area.id,marker);
+      }
+      mapObserver = new ResizeObserver(() => { if (canvas.clientWidth) areaMap?.invalidateSize({pan:false}); });
+      mapObserver.observe(canvas);
+    } else box.append(element("p","No map coordinates reported."));
     choices.forEach((b,i) => b.textContent += " · " + areaStatus(local[i]));
   }
   box.append(group, output);
