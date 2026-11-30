@@ -7,7 +7,6 @@ Credits: search 5, scrape 1, dynamic rendering +5.
 from __future__ import annotations
 
 import asyncio
-import html
 import re
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -38,48 +37,58 @@ def is_google_redirect(url: str) -> bool:
     return bool(_GOOGLE_HOST.search((p.hostname or "").lower())) and p.path == "/url"
 
 
-_REFRESH = re.compile(r'content="(\d+);\s*url=([^"]+)"', re.I)
-MAX_REDIRECT_WAIT_S = 60.0
+GOTO_CONCURRENCY = 3  # account concurrency limit is 5; leave room for the scan's own calls
+MAX_GOTO_WAIT_S = 75.0  # rank 10 is released after ~70 s
 
 
-async def resolve_redirect(client: httpx.AsyncClient, url: str, wait_s: float = 0) -> str | None:
+async def resolve_redirect(client: httpx.AsyncClient, url: str, goto: str | None = None) -> str | None:
     """Scrapingdog returns most organic links as Google redirects (google.com/url?...). The real
-    article URL is in the q/url parameter or in Google's 302 Location. Google only releases each link
-    after the result's retry_after_seconds (before that it serves a "wait N s" refresh page to
-    /goto?...), so wait that long first. Costs no credits. None = unresolved (result dropped)."""
+    article URL is in the q/url parameter, or Scrapingdog's google_goto endpoint returns it
+    ({"url": ...}, 0 credits). Every request goes through Scrapingdog: never fetch google.com
+    directly. None = unresolved (the result is dropped: its publisher is unknown)."""
     qs = parse_qs(urlparse(url).query)
     for k in ("q", "url"):
         v = (qs.get(k) or [""])[0]
         if v.startswith("http") and not is_google_redirect(v):
             return v
-    if wait_s > 0:
-        await asyncio.sleep(min(wait_s, MAX_REDIRECT_WAIT_S))
-    target = url
-    for _ in range(3):
+    if not goto:
+        return None
+    waited = 0.0
+    for _ in range(6):
+        wait = 3.0
         try:
-            resp = await client.get(target, follow_redirects=False, headers={"User-Agent": "Mozilla/5.0"})
-        except httpx.HTTPError:
+            resp = await client.get(goto, follow_redirects=False)
+            body = resp.json() if resp.status_code == 200 else {}
+        except (httpx.HTTPError, ValueError):
+            body = {}
+        real = (body or {}).get("url") or ""
+        if real.startswith("http") and not is_google_redirect(real):
+            return real
+        # Each link is released after a staggered delay; Scrapingdog says how long is left.
+        if (body or {}).get("remaining_seconds") is not None:
+            wait = float(body["remaining_seconds"]) + 0.5
+        if waited + wait > MAX_GOTO_WAIT_S:
             return None
-        loc = resp.headers.get("location", "")
-        if resp.is_redirect and loc.startswith("http"):
-            return None if is_google_redirect(loc) else loc
-        m = _REFRESH.search(resp.text or "")
-        if not m:
-            return None
-        await asyncio.sleep(min(float(m.group(1)), MAX_REDIRECT_WAIT_S))
-        nxt = html.unescape(m.group(2))
-        target = "https://www.google.com" + nxt if nxt.startswith("/") else nxt
+        await asyncio.sleep(wait)
+        waited += wait
     return None
 
 
-async def resolve_links(results: list[dict[str, Any]], timeout_s: float = 20) -> list[dict[str, Any]]:
-    """Resolve redirect links in parallel, each after its own wait. Drops internal fields."""
+async def resolve_links(results: list[dict[str, Any]], timeout_s: float = 30) -> list[dict[str, Any]]:
+    """Resolve redirect links in parallel through Scrapingdog. Drops internal fields (the
+    google_goto link embeds the API key and must never be stored or recorded)."""
     clean = lambda r: {k: v for k, v in r.items() if not k.startswith("_")}  # noqa: E731
     todo = [r for r in results if is_google_redirect(r["url"])]
     if not todo:
         return [clean(r) for r in results]
+    sem = asyncio.Semaphore(GOTO_CONCURRENCY)
+
+    async def one(client: httpx.AsyncClient, r: dict) -> str | None:
+        async with sem:
+            return await resolve_redirect(client, r["url"], r.get("_goto"))
+
     async with httpx.AsyncClient(timeout=timeout_s) as client:
-        real = await asyncio.gather(*(resolve_redirect(client, r["url"], float(r.get("_wait") or 0)) for r in todo))
+        real = await asyncio.gather(*(one(client, r) for r in todo))
     fixed = dict(zip((id(r) for r in todo), real))
     out = []
     for r in results:
@@ -111,7 +120,7 @@ def normalize_search(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "snippet": (item.get("snippet") or item.get("description") or "").strip(),
             "date": item.get("date") or item.get("published_date"),
             "domain": domain_of(url),
-            "_wait": item.get("retry_after_seconds") or 0,
+            "_goto": item.get("google_goto_link"),  # Scrapingdog resolver; embeds the key, stripped later
         })
     return out
 

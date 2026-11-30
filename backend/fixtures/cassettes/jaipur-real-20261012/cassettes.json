@@ -1,4 +1,20 @@
 {
+ "0884099de780e079c8eaef718e4be8be": {
+  "key_parts": {
+   "dynamic": false,
+   "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
+  },
+  "op": "scrape",
+  "prompt_version": null,
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "content_type": "text/html",
+   "published_at": "2026-10-10T14:16:43+05:30",
+   "text": "जयपुर में टूरिस्ट सीजन के दौरान आमेर फोर्ट और चारदीवारी घूमने का प्लान बना रहे हैं, तो घर से निकलने से पहले ट्रैफिक का नया रूट जरूर जान लें। 10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों, धार्मिक स्थलों और बाजारों के आसपास यातायात व्यवस्था बदली रहेगी। इस दौरान कई रास्तों पर ट्रैफिक बंद रहेगा, जबकि कुछ रूट से ही वाहनों को आने-जाने की अनुमति मिलेगी। आमेर से आने वाले वाहन आमेर तिराहा, दिल्ली रोड, गलता गेट चौराहा और ट्रांसपोर्ट नगर चौराहा होते हुए शहर में प्रवेश कर सकेंगे।",
+   "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
+  },
+  "service": "scrapingdog.scrape"
+ },
  "0885ab4e4eb9bfec34e49031632304c9": {
   "key_parts": {
    "dynamic": false,
@@ -14,6 +30,43 @@
    "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/there-will-be-power-cut-for-7-hours-in-jaipur-today-131981299.html"
   },
   "service": "scrapingdog.scrape"
+ },
+ "0cd15abe69c8ad63c565e13e9fd82262": {
+  "key_parts": {
+   "input_hash": "33be105a70d36838",
+   "step": "extract"
+  },
+  "op": "extract",
+  "prompt_version": "extract-v4",
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "json": {
+    "incidents": [
+     {
+      "category": "road_closure",
+      "claim_source": "authority",
+      "description": "Jaipur traffic police special traffic plan for the walled city and Amer on 10 and 11 October; Jaigarh T-point to Ramgarh Mod closed.",
+      "event_end": "2026-10-11T23:59:00+05:30",
+      "event_start": "2026-10-10T00:00:00+05:30",
+      "impact": {
+       "households": null,
+       "people": null
+      },
+      "is_planned": true,
+      "language": "hi",
+      "localities": [
+       "आमेर",
+       "चारदीवारी"
+      ],
+      "published_at": "2026-10-10T11:06:07+05:30",
+      "quote": "जयगढ़ टी-पॉइंट से रामगढ़ मोड़ की ओर ट्रैफिक बंद रहेगा।",
+      "status_claim": "scheduled",
+      "time_text": "10 और 11 अक्टूबर (no clock time given)"
+     }
+    ]
+   }
+  },
+  "service": "llm"
  },
  "0fce372ef64f6f184f5218fc8fb7f29c": {
   "key_parts": {
@@ -32,6 +85,27 @@
      "snippet": "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।",
      "title": "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट",
      "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "patrika.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।",
+     "title": "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद",
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "livehindustan.com",
+     "snippet": "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?",
+     "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
     }
    ]
   },
@@ -68,6 +142,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -90,6 +171,113 @@
      "snippet": "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।",
      "title": "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट",
      "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "patrika.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।",
+     "title": "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद",
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "livehindustan.com",
+     "snippet": "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?",
+     "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
+    }
+   ]
+  },
+  "service": "scrapingdog.search"
+ },
+ "2b9ceff709920440fe31eab79de9bb89": {
+  "key_parts": {
+   "country": "in",
+   "page": 0,
+   "query": "Walled City Jaipur power cut"
+  },
+  "op": "google",
+  "prompt_version": null,
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "results": [
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "राजधानी जयपुर के कई इलाकों में आज बिजली बंद रहेगी।",
+     "title": "जयपुर में आज 7 घंटे तक बिजली कटौती होगी: मानसरोवर, सांगानेर समेत 130 से ज्यादा इलाकों में सप्लाई होगी प्रभावित",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/there-will-be-power-cut-for-7-hours-in-jaipur-today-131981299.html"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 बजे तक अलग-अलग शिफ्ट में होगी कटौती",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html"
+    },
+    {
+     "date": "12 Oct 2026",
+     "domain": "jaipurtimes.org",
+     "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
+     "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
+     "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
+    }
+   ]
+  },
+  "service": "scrapingdog.search"
+ },
+ "2c2bc11e35de70c8eb9871a6c26b3d9d": {
+  "key_parts": {
+   "country": "in",
+   "page": 0,
+   "query": "परकोटा बिजली कटौती"
+  },
+  "op": "google",
+  "prompt_version": null,
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "results": [
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "राजधानी जयपुर के कई इलाकों में आज बिजली बंद रहेगी।",
+     "title": "जयपुर में आज 7 घंटे तक बिजली कटौती होगी: मानसरोवर, सांगानेर समेत 130 से ज्यादा इलाकों में सप्लाई होगी प्रभावित",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/there-will-be-power-cut-for-7-hours-in-jaipur-today-131981299.html"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।",
+     "title": "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 बजे तक अलग-अलग शिफ्ट में होगी कटौती",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html"
+    },
+    {
+     "date": "12 Oct 2026",
+     "domain": "jaipurtimes.org",
+     "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
+     "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
+     "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -126,6 +314,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -162,6 +357,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -226,6 +428,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -289,6 +498,22 @@
   },
   "service": "scrapingdog.scrape"
  },
+ "77c615207d635b252060b07444f2ff23": {
+  "key_parts": {
+   "dynamic": false,
+   "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+  },
+  "op": "scrape",
+  "prompt_version": null,
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "content_type": "text/html",
+   "published_at": "2026-10-09T20:54:29+05:30",
+   "text": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी। पर्यटक स्थलों, धार्मिक स्थलों और बाजारों में वाहनों का दबाव बढ़ने पर ट्रैफिक डायवर्ट किया जाएगा। बड़ी पर्यटक बसों की पार्किंग रामनिवास बाग में रहेगी। वहीं चारदीवारी में लोडिंग वाहनों को रात 11 बजे से सुबह 7 बजे तक ही प्रवेश मिलेगा। ट्रैफिक पुलिस ने लोगों से निर्धारित पार्किंग में वाहन खड़े करने की अपील की है। जयगढ़ टी-पॉइंट से रामगढ़ मोड़: इस तरफ ट्रैफिक बंद रहेगा। आमेर से रामगढ़ मोड़: इस तरफ ट्रैफिक बंद रहेगा। आमेर तिराहा से गांधी चौक: इस रूट पर यातायात नहीं जा सकेगा। आमेर से जयपुर आने वाले वाहन आमेर तिराहा, दिल्ली रोड, गलता गेट चौराहा और ट्रांसपोर्ट नगर चौराहा होते हुए आ सकेंगे।",
+   "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+  },
+  "service": "scrapingdog.scrape"
+ },
  "7a8d3384302831803b88302e7b23b3ac": {
   "key_parts": {
    "country": "in",
@@ -306,10 +531,77 @@
      "snippet": "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।",
      "title": "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट",
      "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "patrika.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।",
+     "title": "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद",
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "livehindustan.com",
+     "snippet": "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?",
+     "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
     }
    ]
   },
   "service": "scrapingdog.search"
+ },
+ "82457447c8ef5235ff0b316ea268207f": {
+  "key_parts": {
+   "input_hash": "f26724c30cecd1cc",
+   "step": "extract"
+  },
+  "op": "extract",
+  "prompt_version": "extract-v4",
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "json": {
+    "incidents": [
+     {
+      "category": "electricity_outage",
+      "claim_source": "authority",
+      "description": "JVVNL pre-Diwali maintenance shutdowns on Tuesday 6 October, 10 am to 2 pm (Sanganer and Pratap Nagar to 4 pm), incl. Vaishali Nagar, Mansarovar, C-Scheme and Tonk Road.",
+      "event_end": "2026-10-06T16:00:00+05:30",
+      "event_start": "2026-10-06T10:00:00+05:30",
+      "impact": {
+       "households": null,
+       "people": null
+      },
+      "is_planned": true,
+      "language": "en",
+      "localities": [
+       "Walled City",
+       "Vaishali Nagar",
+       "Khatipura",
+       "Ajmer Road",
+       "Mansarovar",
+       "C-Scheme",
+       "Tonk Road",
+       "Gandhi Nagar",
+       "Durgapura",
+       "Sanganer",
+       "Pratap Nagar"
+      ],
+      "published_at": "2026-10-05T23:26:00+05:30",
+      "quote": "Consumers may experience temporary power outages in locations where repair and inspection work is underway, though advance information regarding shutdowns will be provided to minimise inconvenience.",
+      "status_claim": "scheduled",
+      "time_text": "Tuesday (6 Oct, the day after PAGE_DATE Mon 5 Oct), 10:00 AM - 2:00 PM; Sanganer, Pratap Nagar until 4:00 PM"
+     }
+    ]
+   }
+  },
+  "service": "llm"
  },
  "8c742a3b660983733947259c8c2fe621": {
   "key_parts": {
@@ -328,10 +620,86 @@
      "snippet": "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।",
      "title": "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट",
      "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "patrika.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।",
+     "title": "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद",
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "livehindustan.com",
+     "snippet": "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?",
+     "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
     }
    ]
   },
   "service": "scrapingdog.search"
+ },
+ "9acd4e5e0dc8a32ae1d17ac5627cae07": {
+  "key_parts": {
+   "input_hash": "1904fe3c1f73f59b",
+   "step": "extract"
+  },
+  "op": "extract",
+  "prompt_version": "extract-v4",
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "json": {
+    "incidents": [
+     {
+      "category": "road_closure",
+      "claim_source": "authority",
+      "description": "Changed traffic arrangements around Amer Fort and the walled city on 10 and 11 October; several roads closed.",
+      "event_end": "2026-10-11T23:59:00+05:30",
+      "event_start": "2026-10-10T00:00:00+05:30",
+      "impact": {
+       "households": null,
+       "people": null
+      },
+      "is_planned": true,
+      "language": "hi",
+      "localities": [
+       "आमेर",
+       "चारदीवारी",
+       "दिल्ली रोड",
+       "गलता गेट"
+      ],
+      "published_at": "2026-10-10T14:16:43+05:30",
+      "quote": "इस दौरान कई रास्तों पर ट्रैफिक बंद रहेगा, जबकि कुछ रूट से ही वाहनों को आने-जाने की अनुमति मिलेगी।",
+      "status_claim": "scheduled",
+      "time_text": "10 और 11 अक्टूबर (no clock time given)"
+     }
+    ]
+   }
+  },
+  "service": "llm"
+ },
+ "9ef71a5f8c722d97c7c770728cb8c605": {
+  "key_parts": {
+   "dynamic": false,
+   "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
+  },
+  "op": "scrape",
+  "prompt_version": null,
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "content_type": "text/html",
+   "published_at": "2026-10-05T23:26:00+05:30",
+   "text": "Jaipur: Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali to ensure reliable electricity supply during the festive season. Senior officials of Jaipur Vidyut Vitran Nigam Ltd (JVVNL) said maintenance work has commenced across its 18 zones covering urban and rural areas under its jurisdiction. Consumers may experience temporary power outages in locations where repair and inspection work is underway, though advance information regarding shutdowns will be provided to minimise inconvenience. Shutdowns on Tuesday 10:00 AM – 2:00 PM: Subhash Chowk, Walled City Area; Sangaripura, Vaishali Nagar, Khatipura, Ajmer Road Bel; Mansarovar Sectors: 4, 5, SFS, 122, 123, 124, and surrounding areas. Central and C-Scheme, Tonk Road, Gandhi Nagar, Durgapura Areas. 10:00 AM – 4:00 PM: Sanganer, Pratap Nagar.",
+   "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
+  },
+  "service": "scrapingdog.scrape"
  },
  "a747c24ec8cfef8cc405ad8ad7854682": {
   "key_parts": {
@@ -364,6 +732,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -400,6 +775,27 @@
      "snippet": "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।",
      "title": "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट",
      "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "patrika.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।",
+     "title": "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद",
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "livehindustan.com",
+     "snippet": "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?",
+     "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
     }
    ]
   },
@@ -436,10 +832,56 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
   "service": "scrapingdog.search"
+ },
+ "befe7372e7d51cab1482749a16621b19": {
+  "key_parts": {
+   "input_hash": "d24ce76206c96953",
+   "step": "extract"
+  },
+  "op": "extract",
+  "prompt_version": "extract-v4",
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "json": {
+    "incidents": [
+     {
+      "category": "road_closure",
+      "claim_source": "authority",
+      "description": "Traffic police diversions around Amer and the walled city on 10 and 11 October for the tourist season; several Amer stretches closed.",
+      "event_end": "2026-10-11T23:59:00+05:30",
+      "event_start": "2026-10-10T00:00:00+05:30",
+      "impact": {
+       "households": null,
+       "people": null
+      },
+      "is_planned": true,
+      "language": "hi",
+      "localities": [
+       "आमेर",
+       "चारदीवारी",
+       "दिल्ली रोड",
+       "गलता गेट"
+      ],
+      "published_at": "2026-10-09T20:54:29+05:30",
+      "quote": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+      "status_claim": "scheduled",
+      "time_text": "10 और 11 अक्टूबर (no clock time given)"
+     }
+    ]
+   }
+  },
+  "service": "llm"
  },
  "c848c8aa66fcd4033d4ecef7eb3d26b0": {
   "key_parts": {
@@ -458,6 +900,27 @@
      "snippet": "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।",
      "title": "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट",
      "url": "https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10"
+    },
+    {
+     "date": null,
+     "domain": "bhaskar.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन",
+     "url": "https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "patrika.com",
+     "snippet": "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।",
+     "title": "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद",
+     "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+    },
+    {
+     "date": "10 Oct 2026",
+     "domain": "livehindustan.com",
+     "snippet": "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।",
+     "title": "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?",
+     "url": "https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html"
     }
    ]
   },
@@ -502,6 +965,22 @@
    }
   },
   "service": "llm"
+ },
+ "d13d76ff14c33dad2802dbbc9d0ec4d3": {
+  "key_parts": {
+   "dynamic": false,
+   "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+  },
+  "op": "scrape",
+  "prompt_version": null,
+  "recorded_at": "2026-10-12T11:00:00+05:30",
+  "response": {
+   "content_type": "text/html",
+   "published_at": "2026-10-10T11:06:07+05:30",
+   "text": "जयपुर. टूरिस्ट सीजन में पर्यटकों की बढ़ती आवाजाही और यातायात के दबाव को देखते हुए जयपुर यातायात पुलिस ने 10 और 11 अक्टूबर को चारदीवारी और आमेर क्षेत्र में विशेष ट्रैफिक प्लान लागू किया है। इसके तहत वाहनों के रूट में बदलाव किया जाएगा। जयगढ़ टी-पॉइंट से रामगढ़ मोड़ की ओर ट्रैफिक बंद रहेगा। जयगढ़ से वाहन केवल आमेर की ओर जा सकेंगे। आमेर से रामगढ़ मोड़ और आमेर तिराहा से आमेर गांधी चौक की तरफ प्रवेश निषेध रहेगा। सुभाष चौक से बड़ी चौपड़ की ओर आने वाले यातायात को चार दरवाजा और घोड़ा निकास रोड होते हुए रामगंज चौपड़ की तरफ डायवर्ट किया जाएगा।",
+   "url": "https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880"
+  },
+  "service": "scrapingdog.scrape"
  },
  "d6ea5e18fd5217df3a5efee3cc733e77": {
   "key_parts": {
@@ -575,6 +1054,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },
@@ -666,6 +1152,13 @@
      "snippet": "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।",
      "title": "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू",
      "url": "https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts"
+    },
+    {
+     "date": "5 Oct 2026",
+     "domain": "timesofindia.indiatimes.com",
+     "snippet": "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali.",
+     "title": "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply",
+     "url": "https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms"
     }
    ]
   },

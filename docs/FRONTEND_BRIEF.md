@@ -164,9 +164,11 @@ The default scenario is `jaipur-real-20261012`: real pages, frozen at 12 Oct 202
   `kind: planned`, `lifecycle: MONITORING`, verification `needs_investigation` 56.5. Its areas
   are Vaishali Nagar, Kanakpura and Gandhi Path (all `affected`), and it runs 10:00 to 18:00.
   It has 2 sources (Dainik Bhaskar and Jaipur Times, both in Hindi) and **no recommendations**.
-- `when=all&include_resolved=true` adds 2 resolved incidents: an Amer / walled-city traffic
-  diversion (`schedule_ended`), and a 2023 power-cut article (`schedule_ended`) that Google
-  still ranks today.
+- `when=all&include_resolved=true` adds 3 resolved incidents (all `schedule_ended`):
+  - an Amer / walled-city traffic diversion, one incident with 4 outlets (Bhaskar, Amar Ujala,
+    Patrika, Live Hindustan), `partially_verified`
+  - the discoms' 6 Oct shutdown list (Times of India, 11 areas)
+  - a 2023 power-cut article that Google still ranks today
 - So the page must look complete with **one** incident, Hindi excerpts, an empty guidance list
   and a "Needs confirmation" status. Don't design only for the 5-incident synthetic demo
   (`DEMO_SCENARIO=jaipur-synthetic`), but do test both.

@@ -39,9 +39,10 @@ All weights and thresholds live in `backend/app/config/scoring.yaml`, and source
 
 Demo scans replay recorded calls through the real pipeline, with the clock frozen at capture time. `DEMO_SCENARIO` in `backend/.env` picks the scenario. `python -m app.demo.build <scenario>` re-records one. The demo database is rebuilt before each demo scan from `app/data/demo_seed.<scenario>.json`, or from `demo_seed.json` if that file doesn't exist.
 
-**`jaipur-real-20261012` (default) uses real data.** It replays 4 real Jaipur pages that Scrapingdog retrieved on 30 Nov 2026 (Dainik Bhaskar, Jaipur Times, Amar Ujala), as of Monday 12 Oct 2026, 11:00 IST. The text is trimmed to the relevant paragraphs, and the dates come from each page's own metadata. The incident fields were labeled by hand from the page text. The demo produces:
+**`jaipur-real-20261012` (default) uses real data.** It replays 8 real Jaipur pages that Scrapingdog retrieved on 30 Nov 2026 (Dainik Bhaskar, Jaipur Times, Amar Ujala, Patrika, Live Hindustan, Times of India), as of Monday 12 Oct 2026, 11:00 IST. The text is trimmed to the relevant paragraphs, and the dates come from each page's own metadata. The incident fields were labeled by hand from the page text. The demo produces:
 - **Discom maintenance shutdown** (Vaishali Nagar, Kanakpura, Gandhi Path, 10 am–6 pm in two shifts): one incident from two outlets. It stays "needs investigation" because both repeat the same discom notice and nobody yet reports the power actually off.
-- **Amer and walled-city traffic diversion:** resolved, because its announced window ended the night before.
+- **Amer and walled-city traffic diversion:** one incident merged from 4 outlets (Bhaskar, Amar Ujala, Patrika, Live Hindustan). It is resolved, because its announced window ended the night before.
+- **Discoms' 6 Oct pre-Diwali shutdown list** (Times of India, 11 areas): resolved, because its window is over.
 - **2023 "power cut today" article that Google still ranks:** dated from its metadata and expired, so it never shows as live.
 
 There is no real history, so this scenario has no early-warning signals.

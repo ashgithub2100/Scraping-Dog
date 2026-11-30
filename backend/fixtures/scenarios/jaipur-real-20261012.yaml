@@ -17,16 +17,17 @@ description: >
   Real Jaipur pages, replayed as of Monday 12 Oct 2026, 11:00 IST. A discom maintenance shutdown
   (10 am to 6 pm in two shifts) reported the evening before by Dainik Bhaskar and that morning by
   Jaipur Times; a police traffic diversion around Amer and the walled city that ended the night
-  before (Amar Ujala); and a 2023 Bhaskar "power cut today" article that Google still ranks for
-  today's searches, dated from its metadata and kept out of the live picture.
+  before (4 outlets: Bhaskar, Amar Ujala, Patrika, Live Hindustan); the discoms' 6 Oct pre-Diwali
+  shutdown list (Times of India), already over; and a 2023 Bhaskar "power cut today" article that
+  Google still ranks for today's searches, dated from its metadata and kept out of the live picture.
 
 # Search rules: a query gets the results of every rule with any term contained in it. Order follows
 # what Scrapingdog returned (the 2023 article ranked first for the Hindi power query).
 searches:
   - terms: ["power", "बिजली"]
-    results: [R4, R1, R2]
+    results: [R4, R1, R2, R8]
   - terms: ["road", "traffic", "ट्रैफिक", "रास्ता"]
-    results: [R3]
+    results: [R3, R5, R6, R7]
 
 pages:
   R1:
@@ -125,9 +126,114 @@ pages:
          quote: "बिजली कंपनी के अनुसार मेंटेनेंस के कारण सुबह 10 बजे से शाम 6 बजे तक 6 से 7 घंटे तक कटौती होगी।",
          language: hi}
 
-# Stance judgments, per claim locality, per page. Missing = unrelated (e.g. the 2023 article is a
-# different day: unrelated to the 12 Oct shutdown).
+  R5:
+    url: https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-traffic-diversion-amer-char-diwari-tourist-season-update-139302834.html
+    title: "जयपुर में टूरिस्ट सीजन में बदलेगी ट्रैफिक व्यवस्था: 10 और 11 अक्टूबर को आमेर और चारदीवारी में रहेगा डायवर्जन"
+    snippet: "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।"
+    date: null
+    published_at: "2026-10-09T20:54:29+05:30"
+    text: >
+      जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।
+      पर्यटक स्थलों, धार्मिक स्थलों और बाजारों में वाहनों का दबाव बढ़ने पर ट्रैफिक डायवर्ट किया जाएगा।
+      बड़ी पर्यटक बसों की पार्किंग रामनिवास बाग में रहेगी। वहीं चारदीवारी में लोडिंग वाहनों को रात 11 बजे से सुबह 7 बजे तक ही
+      प्रवेश मिलेगा। ट्रैफिक पुलिस ने लोगों से निर्धारित पार्किंग में वाहन खड़े करने की अपील की है।
+      जयगढ़ टी-पॉइंट से रामगढ़ मोड़: इस तरफ ट्रैफिक बंद रहेगा। आमेर से रामगढ़ मोड़: इस तरफ ट्रैफिक बंद रहेगा।
+      आमेर तिराहा से गांधी चौक: इस रूट पर यातायात नहीं जा सकेगा।
+      आमेर से जयपुर आने वाले वाहन आमेर तिराहा, दिल्ली रोड, गलता गेट चौराहा और ट्रांसपोर्ट नगर चौराहा होते हुए आ सकेंगे।
+    extract:
+      - {claim_source: authority, category: road_closure, is_planned: true,
+         localities: ["आमेर", "चारदीवारी", "दिल्ली रोड", "गलता गेट"],
+         event_start: "2026-10-10T00:00:00+05:30", event_end: "2026-10-11T23:59:00+05:30",
+         time_text: "10 और 11 अक्टूबर (no clock time given)",
+         published_at: "2026-10-09T20:54:29+05:30", status_claim: scheduled,
+         description: "Traffic police diversions around Amer and the walled city on 10 and 11 October for the tourist season; several Amer stretches closed.",
+         impact: {people: null, households: null},
+         quote: "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।",
+         language: hi}
+  R6:
+    url: https://www.patrika.com/jaipur-news/jaipur-traffic-plan-amer-fort-walled-city-route-diversion-20972880
+    title: "Jaipur Traffic Plan: टूरिस्ट सीजन के बीच बदला ट्रैफिक प्लान, आमेर और चारदीवारी जाने के लिए नए रूट जारी, दो दिन ये रास्ते बंद"
+    snippet: "जयपुर में 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक प्लान लागू किया गया है।"
+    date: "10 Oct 2026"
+    published_at: "2026-10-10T11:06:07+05:30"
+    text: >
+      जयपुर. टूरिस्ट सीजन में पर्यटकों की बढ़ती आवाजाही और यातायात के दबाव को देखते हुए जयपुर यातायात पुलिस ने 10 और 11 अक्टूबर
+      को चारदीवारी और आमेर क्षेत्र में विशेष ट्रैफिक प्लान लागू किया है। इसके तहत वाहनों के रूट में बदलाव किया जाएगा।
+      जयगढ़ टी-पॉइंट से रामगढ़ मोड़ की ओर ट्रैफिक बंद रहेगा। जयगढ़ से वाहन केवल आमेर की ओर जा सकेंगे।
+      आमेर से रामगढ़ मोड़ और आमेर तिराहा से आमेर गांधी चौक की तरफ प्रवेश निषेध रहेगा।
+      सुभाष चौक से बड़ी चौपड़ की ओर आने वाले यातायात को चार दरवाजा और घोड़ा निकास रोड होते हुए रामगंज चौपड़ की तरफ डायवर्ट
+      किया जाएगा।
+    extract:
+      - {claim_source: authority, category: road_closure, is_planned: true,
+         localities: ["आमेर", "चारदीवारी"],
+         event_start: "2026-10-10T00:00:00+05:30", event_end: "2026-10-11T23:59:00+05:30",
+         time_text: "10 और 11 अक्टूबर (no clock time given)",
+         published_at: "2026-10-10T11:06:07+05:30", status_claim: scheduled,
+         description: "Jaipur traffic police special traffic plan for the walled city and Amer on 10 and 11 October; Jaigarh T-point to Ramgarh Mod closed.",
+         impact: {people: null, households: null},
+         quote: "जयगढ़ टी-पॉइंट से रामगढ़ मोड़ की ओर ट्रैफिक बंद रहेगा।",
+         language: hi}
+  R7:
+    url: https://www.livehindustan.com/rajasthan/jaipur/jaipur-traffic-diversion-during-tourist-season-check-road-closures-and-alternate-routes-201791619253198.html
+    title: "जयपुर में टूरिस्ट सीजन में बदलेगा ट्रैफिक; कहीं आपका रास्ता तो बंद नहीं?"
+    snippet: "10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों के आसपास यातायात व्यवस्था बदली रहेगी।"
+    date: "10 Oct 2026"
+    published_at: "2026-10-10T14:16:43+05:30"
+    text: >
+      जयपुर में टूरिस्ट सीजन के दौरान आमेर फोर्ट और चारदीवारी घूमने का प्लान बना रहे हैं, तो घर से निकलने से पहले ट्रैफिक का नया
+      रूट जरूर जान लें। 10 और 11 अक्टूबर को पर्यटकों की बढ़ती भीड़ को देखते हुए शहर के प्रमुख पर्यटन स्थलों, धार्मिक स्थलों और
+      बाजारों के आसपास यातायात व्यवस्था बदली रहेगी। इस दौरान कई रास्तों पर ट्रैफिक बंद रहेगा, जबकि कुछ रूट से ही वाहनों को
+      आने-जाने की अनुमति मिलेगी। आमेर से आने वाले वाहन आमेर तिराहा, दिल्ली रोड, गलता गेट चौराहा और ट्रांसपोर्ट नगर चौराहा
+      होते हुए शहर में प्रवेश कर सकेंगे।
+    extract:
+      - {claim_source: authority, category: road_closure, is_planned: true,
+         localities: ["आमेर", "चारदीवारी", "दिल्ली रोड", "गलता गेट"],
+         event_start: "2026-10-10T00:00:00+05:30", event_end: "2026-10-11T23:59:00+05:30",
+         time_text: "10 और 11 अक्टूबर (no clock time given)",
+         published_at: "2026-10-10T14:16:43+05:30", status_claim: scheduled,
+         description: "Changed traffic arrangements around Amer Fort and the walled city on 10 and 11 October; several roads closed.",
+         impact: {people: null, households: null},
+         quote: "इस दौरान कई रास्तों पर ट्रैफिक बंद रहेगा, जबकि कुछ रूट से ही वाहनों को आने-जाने की अनुमति मिलेगी।",
+         language: hi}
+  R8:
+    url: https://timesofindia.indiatimes.com/city/jaipur/discoms-launch-pre-diwali-maintenance-drive-to-ensure-uninterrupted-supply/articleshow/134714440.cms
+    title: "Discoms launch pre-Diwali maintenance drive to ensure uninterrupted supply"
+    snippet: "Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali."
+    date: "5 Oct 2026"
+    published_at: "2026-10-05T23:26:00+05:30"
+    text: >
+      Jaipur: Power distribution companies (discoms) have launched an extensive maintenance and repair drive ahead of Diwali
+      to ensure reliable electricity supply during the festive season. Senior officials of Jaipur Vidyut Vitran Nigam Ltd (JVVNL)
+      said maintenance work has commenced across its 18 zones covering urban and rural areas under its jurisdiction. Consumers
+      may experience temporary power outages in locations where repair and inspection work is underway, though advance
+      information regarding shutdowns will be provided to minimise inconvenience.
+      Shutdowns on Tuesday
+      10:00 AM – 2:00 PM: Subhash Chowk, Walled City Area; Sangaripura, Vaishali Nagar, Khatipura, Ajmer Road Bel;
+      Mansarovar Sectors: 4, 5, SFS, 122, 123, 124, and surrounding areas. Central and C-Scheme, Tonk Road, Gandhi Nagar,
+      Durgapura Areas.
+      10:00 AM – 4:00 PM: Sanganer, Pratap Nagar.
+    extract:
+      - {claim_source: authority, category: electricity_outage, is_planned: true,
+         localities: ["Walled City", "Vaishali Nagar", "Khatipura", "Ajmer Road", "Mansarovar", "C-Scheme", "Tonk Road",
+                      "Gandhi Nagar", "Durgapura", "Sanganer", "Pratap Nagar"],
+         event_start: "2026-10-06T10:00:00+05:30", event_end: "2026-10-06T16:00:00+05:30",
+         time_text: "Tuesday (6 Oct, the day after PAGE_DATE Mon 5 Oct), 10:00 AM - 2:00 PM; Sanganer, Pratap Nagar until 4:00 PM",
+         published_at: "2026-10-05T23:26:00+05:30", status_claim: scheduled,
+         description: "JVVNL pre-Diwali maintenance shutdowns on Tuesday 6 October, 10 am to 2 pm (Sanganer and Pratap Nagar to 4 pm), incl. Vaishali Nagar, Mansarovar, C-Scheme and Tonk Road.",
+         impact: {people: null, households: null},
+         quote: "Consumers may experience temporary power outages in locations where repair and inspection work is underway, though advance information regarding shutdowns will be provided to minimise inconvenience.",
+         language: en}
+
+# Stance judgments, per claim locality, per page. Missing = unrelated (e.g. the 2023 article and the
+# 6 Oct TOI shutdown list are different days: unrelated to the 12 Oct shutdown).
 stance:
+  amer:
+    R5: {stance: supports, status_claim: scheduled, localities: ["आमेर", "चारदीवारी"], event_time: "2026-10-10T00:00:00+05:30",
+         claim_source: authority, quote: "जयपुर में 10 और 11 अक्टूबर को टूरिस्ट सीजन के चलते आमेर और चारदीवारी क्षेत्र में ट्रैफिक व्यवस्था बदली रहेगी।"}
+    R6: {stance: supports, status_claim: scheduled, localities: ["आमेर", "चारदीवारी"], event_time: "2026-10-10T00:00:00+05:30",
+         claim_source: authority, quote: "जयगढ़ टी-पॉइंट से रामगढ़ मोड़ की ओर ट्रैफिक बंद रहेगा।"}
+    R7: {stance: supports, status_claim: scheduled, localities: ["आमेर", "चारदीवारी"], event_time: "2026-10-10T00:00:00+05:30",
+         claim_source: authority, quote: "इस दौरान कई रास्तों पर ट्रैफिक बंद रहेगा, जबकि कुछ रूट से ही वाहनों को आने-जाने की अनुमति मिलेगी।"}
   vaishali-nagar:
     R2: {stance: supports, status_claim: scheduled, localities: ["गांधी पथ", "कनकपुरा रेलवे स्टेशन"],
          event_time: "2026-10-12T10:00:00+05:30", claim_source: authority,

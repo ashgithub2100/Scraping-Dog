@@ -25,7 +25,7 @@ def test_real_scenario_outcome(real_scenario):
     with Session(get_engine("demo")) as s:
         assert s.get(Scan, scan_id).status == "completed"
         incs = s.exec(select(Incident)).all()
-        assert len(incs) == 3  # no synthetic history in a real scenario
+        assert len(incs) == 4  # no synthetic history in a real scenario
 
         def areas(i):
             return {a.locality_id for a in s.exec(select(IncidentLocality).where(IncidentLocality.incident_id == i.id))}
@@ -41,9 +41,16 @@ def test_real_scenario_outcome(real_scenario):
         assert shut.verification_status == "needs_investigation" and not shut.stale
 
         # The 2023 "power cut today" page Google still ranks is dated from its metadata and expires
-        old = next(i for i in incs if "mansarovar" in areas(i))
-        assert old.event_start.year == 2023 and old.lifecycle == "RESOLVED"
+        old = next(i for i in incs if i.event_start.year == 2023)
+        assert old.lifecycle == "RESOLVED"
+
+        # TOI's 6 Oct pre-Diwali shutdown list: real, but its window is over by 12 Oct
+        toi = next(i for i in incs if i.event_start.day == 6 and i.event_start.year == 2026)
+        assert toi.lifecycle == "RESOLVED" and toi.resolution_reason == "schedule_ended"
 
         # The weekend diversion ended the night before: resolved on its announced window
+        # Four outlets on one police plan -> one incident
         road = next(i for i in incs if i.category == "road_closure")
         assert road.lifecycle == "RESOLVED" and road.resolution_reason == "schedule_ended"
+        assert {x.domain for x in s.exec(select(Source).where(Source.incident_id == road.id))} == {
+            "bhaskar.com", "amarujala.com", "patrika.com", "livehindustan.com"}
