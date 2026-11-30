@@ -1,6 +1,6 @@
 {
  "scenario": "jaipur-synthetic",
  "synthetic": true,
- "description": "Five incidents: a verified power outage (Vaishali Nagar), a water disruption contradicted by the utility (Malviya Nagar), a verified road closure (Tonk Road), a planned shutdown confirmed by a report (Jagatpura, today) and a planned shutdown for tomorrow (Mansarovar and 3 more areas).\n",
+ "description": "Five incidents: a verified power outage (Vaishali Nagar), a water disruption contradicted by the utility (Malviya Nagar), a verified road closure (Tonk Road), a planned shutdown confirmed by a report and then partly restored (Sitapura back early, Jagatpura still off) and a planned shutdown for tomorrow (Mansarovar and 3 more areas).\n",
  "recorded_at": "2026-11-30T09:30:00+05:30"
 }

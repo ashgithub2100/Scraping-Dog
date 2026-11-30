@@ -89,3 +89,40 @@ def test_severity_bands_and_factors():
     big = score_severity(category="water_disruption", impact={"people": 50000}, event_start=start,
                          event_end=start + timedelta(hours=30), n_localities=9, reports_last_window=5)
     assert big.band == "high"
+
+
+# --- regressions from suggestion.md review ---------------------------------------------------
+from app.scoring.verification import origin_key  # noqa: E402
+
+
+def test_articles_relaying_one_authority_count_once():
+    notice = ev("utility.example", 0.95, "origin", 3, cls="utility")
+    notice.origin_key = origin_key("electricity_outage", "first_party", "utility", "utility.example")
+    a = ev("a.example", 0.85, "supports", 2)
+    a.origin_key = origin_key("electricity_outage", "authority", "established_news", "a.example")
+    b = ev("b.example", 0.70, "supports", 1)
+    b.origin_key = origin_key("electricity_outage", "authority", "local_news", "b.example")
+    r = score([notice, a, b])
+    assert r.independent_sources == 1 and r.C == 0.0  # three sources, one origin
+    own = ev("c.example", 0.70, "supports", 1)
+    own.origin_key = origin_key("electricity_outage", "own_reporting", "local_news", "c.example")
+    assert score([notice, a, b, own]).independent_sources == 2
+
+
+def test_first_party_notice_verifies_its_schedule_only():
+    notice = ev("utility.example", 0.95, "origin", 15, cls="utility")
+    notice.claim_source = "first_party"
+    r = score([notice], kind="planned", start=NOW + timedelta(hours=24), end=NOW + timedelta(hours=28))
+    assert r.C == 100.0 and r.status == "verified"
+    assert "not yet confirmed" in r.explanations["C"]
+    report = ev("news.example", 0.70, "supports", 1)
+    report.claim_source = "own_reporting"
+    r2 = score([notice, report], kind="planned", start=NOW - timedelta(hours=1), end=NOW + timedelta(hours=3))
+    assert "confirms the interruption" in r2.explanations["C"]
+    # a reported (not planned) incident gets no first-party shortcut
+    assert score([notice]).C == 0.0
+
+
+def test_restoration_is_not_counted_as_a_dispute():
+    r = score([ev("a.example", 0.85, "origin", 2), ev("u.example", 0.95, "contradicts", 0.5, claim="restored", cls="utility")])
+    assert not r.contradictory and not r.blocking_contradiction

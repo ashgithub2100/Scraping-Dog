@@ -41,6 +41,9 @@ class Candidate:
     impact: dict
     quote: str
     language: str | None
+    claim_source: str | None = None
+    time_text: str | None = None
+    quote_verified: bool = True
 
     @property
     def locality_ids(self) -> set[str]:

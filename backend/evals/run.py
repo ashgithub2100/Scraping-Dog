@@ -1,12 +1,13 @@
 """Run the prompt eval against the real model.
 
-    python -m evals.run                      # call Gemini, score, save evals/results/run-<time>.json
+    python -m evals.run                        # call Gemini, score, save evals/results/run-<time>.json
     python -m evals.run --from <results>.json  # rescore saved predictions, no API calls
-    python -m evals.run --only E05,S02       # subset
+    python -m evals.run --only E05,S02         # subset (unknown ids are rejected)
 
 Uses the production prompt builders (Discovery.extract_prompt, Verification.stance_prompt) and the
-production LLM client, so a pass here means the shipped prompts work. Target: every metric >= 80%.
-Exit code: 0 pass, 1 below target, 2 cannot run (e.g. GEMINI_API_KEY missing).
+production LLM client, so a pass here means the shipped prompts work. Target: every metric >= 80%,
+at least one case scored, and no incomplete case (failed call or missing prediction).
+Exit code: 0 pass, 1 below target or incomplete, 2 cannot run (bad arguments, GEMINI_API_KEY missing).
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ from app.services import llm
 from app.services.budget import ScanBudget
 from app.services.clock import Clock
 from app.services.context import ScanContext
-from app.services.transport import LiveTransport, sha
+from app.services.transport import LiveTransport
 from evals.score import TARGET, Report, score_extraction, score_stance
 
 EVAL_DIR = Path(__file__).resolve().parent
@@ -39,29 +40,41 @@ def load_cases() -> dict:
         return yaml.safe_load(fh)
 
 
+def all_ids(cases: dict) -> set[str]:
+    return {c["id"] for c in cases["extraction"]} | {c["id"] for c in cases["stance"]}
+
+
+def check_only(cases: dict, only: set[str] | None) -> str | None:
+    if only is None:
+        return None
+    unknown = sorted(only - all_ids(cases))
+    if unknown:
+        return f"unknown case id(s): {', '.join(unknown)}"
+    return None
+
+
 async def predict(cases: dict, only: set[str] | None) -> dict:
     ctx = ScanContext(mode="eval", transport=LiveTransport(), clock=Clock(cases["today"] + "T12:00:00+05:30"),
                       budget=ScanBudget(stage_credits={}, daily_left=0, llm_calls_max=1000, enforce=False))
     out: dict = {"extraction": {}, "stance": {}}
 
     async def one_extract(c: dict) -> None:
-        user = extract_prompt(c["url"], c["title"], " ".join(c["text"].split()), c.get("page_date"), cases["today"])
+        user = extract_prompt(c["url"], c["title"], " ".join(c["text"].split()), c.get("page_date"))
         try:
             data = await llm.generate_json(ctx, step="extract", system=prompts.EXTRACT_SYSTEM, prompt=user,
-                                           input_hash=sha(user), prompt_version=prompts.EXTRACT_VERSION)
+                                           prompt_version=prompts.EXTRACT_VERSION)
             out["extraction"][c["id"]] = {"incidents": (data or {}).get("incidents", [])}
-        except Exception as exc:  # noqa: BLE001 - a failed call is a scored miss, not a crash
+        except Exception as exc:  # noqa: BLE001 - recorded as an incomplete case, never a silent pass
             out["extraction"][c["id"]] = {"incidents": [], "error": f"{exc.__class__.__name__}: {exc}"}
 
     async def one_stance(c: dict) -> None:
         user = stance_prompt(c["claim"], [{"id": "s0", "url": f"https://eval.example/{c['id']}", "excerpt": c["source"]}])
         try:
             data = await llm.generate_json(ctx, step="stance", system=prompts.STANCE_SYSTEM, prompt=user,
-                                           input_hash=sha(user), prompt_version=prompts.STANCE_VERSION)
-            js = (data or {}).get("judgments", [])
-            out["stance"][c["id"]] = js[0] if js else {}
+                                           prompt_version=prompts.STANCE_VERSION)
+            out["stance"][c["id"]] = {"judgments": (data or {}).get("judgments", [])}
         except Exception as exc:  # noqa: BLE001
-            out["stance"][c["id"]] = {"error": f"{exc.__class__.__name__}: {exc}"}
+            out["stance"][c["id"]] = {"judgments": [], "error": f"{exc.__class__.__name__}: {exc}"}
 
     tasks = [one_extract(c) for c in cases["extraction"] if not only or c["id"] in only]
     tasks += [one_stance(c) for c in cases["stance"] if not only or c["id"] in only]
@@ -74,14 +87,25 @@ def score(cases: dict, predictions: dict, only: set[str] | None = None) -> Repor
     for c in cases["extraction"]:
         if only and c["id"] not in only:
             continue
-        got = predictions["extraction"].get(c["id"], {})
+        got = predictions.get("extraction", {}).get(c["id"])
+        if got is None:
+            report.incomplete.append(f"{c['id']}: no prediction")
+            continue
         if got.get("error"):
-            report.failures.append(f"{c['id']}: call failed: {got['error'][:160]}")
+            report.incomplete.append(f"{c['id']}: call failed: {got['error'][:160]}")
+            continue
         score_extraction(report, c, [i for i in got.get("incidents", []) if isinstance(i, dict)])
     for c in cases["stance"]:
         if only and c["id"] not in only:
             continue
-        score_stance(report, c, predictions["stance"].get(c["id"]))
+        got = predictions.get("stance", {}).get(c["id"])
+        if got is None:
+            report.incomplete.append(f"{c['id']}: no prediction")
+            continue
+        if got.get("error"):
+            report.incomplete.append(f"{c['id']}: call failed: {got['error'][:160]}")
+            continue
+        score_stance(report, c, got.get("judgments"))
     return report
 
 
@@ -93,21 +117,34 @@ def print_report(report: Report) -> None:
         else:
             flag = "ok" if value >= TARGET else "BELOW"
             print(f"{name:<16}{value:>8.0%}   {flag}")
-    print(f"false positives: {report.false_positives}")
+    agree = report.count_agreement.rate
+    print(f"cases scored: {report.cases_scored}   false positives: {report.false_positives}   missed: {report.missed}"
+          + (f"   count agreement: {agree:.0%}" if agree is not None else ""))
+    if report.incomplete:
+        print("\nincomplete (run cannot pass):")
+        for f in report.incomplete:
+            print("  " + f)
     if report.failures:
         print("\nfailures:")
         for f in report.failures:
             print("  " + f)
-    print("\nRESULT:", "PASS" if report.passed() else "BELOW TARGET")
+    if report.cases_scored == 0:
+        print("\nno case was scored")
+    print("\nRESULT:", "PASS" if report.passed() else ("INCOMPLETE" if report.incomplete or not report.cases_scored
+                                                        else "BELOW TARGET"))
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="from_file")
     ap.add_argument("--only")
-    args = ap.parse_args()
-    only = set(args.only.split(",")) if args.only else None
+    args = ap.parse_args(argv)
+    only = {x.strip() for x in args.only.split(",") if x.strip()} if args.only else None
     cases = load_cases()
+    problem = check_only(cases, only)
+    if problem:
+        print(problem)
+        return 2
 
     if args.from_file:
         saved = json.loads(Path(args.from_file).read_text(encoding="utf-8"))

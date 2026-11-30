@@ -4,7 +4,7 @@ import asyncio
 from sqlmodel import Session, select
 
 from app.agents import orchestrator
-from app.db.models import Incident, Recommendation, RiskSignal, Scan, Source
+from app.db.models import Incident, IncidentLocality, Recommendation, RiskSignal, Scan, Source
 from app.db.session import get_engine
 from app.services.llm import LLMOutputError
 from app.services.transport import ReplayTransport, TransportRequest
@@ -24,7 +24,7 @@ def test_demo_scan_outcome():
     with Session(get_engine("demo")) as s:
         scan = s.get(Scan, scan_id)
         assert scan.status == "completed", scan.summary
-        assert scan.credits_used == 123 and scan.llm_calls == 17
+        assert scan.credits_used == 124 and scan.llm_calls == 19
         today = s.exec(select(Incident).where(Incident.id.startswith("CIV-20261130-"))).all()
         k = by_key(today)
 
@@ -40,12 +40,25 @@ def test_demo_scan_outcome():
         tonk = k[("road_closure", "tonk-road", "reported")]
         assert (tonk.verification_status, tonk.lifecycle, tonk.verification_score) == ("verified", "ACTIONABLE", 87.5)
 
+        # planned shutdown: confirmed by a report, then Sitapura restored early -> partial restoration,
+        # incident stays open for Jagatpura (per-area status)
         jag = k[("electricity_outage", "jagatpura", "planned")]
-        assert jag.confirmed_by_notice and jag.verification_status == "verified" and jag.verification_score == 85.75
+        assert jag.confirmed_by_notice and jag.verification_status == "verified" and jag.verification_score == 98.25
+        assert jag.partially_restored and jag.lifecycle == "ACTIONABLE" and jag.status_claim == "partially_restored"
+        areas = {a.locality_id: a.status for a in s.exec(select(IncidentLocality)
+                                                         .where(IncidentLocality.incident_id == jag.id)).all()}
+        assert areas == {"jagatpura": "affected", "sitapura": "restored"}
+        assert jag.last_check_success_at is not None and jag.last_check_error is None
 
+        # first-party notice verifies the schedule it announces (no report needed for the plan itself)
         mans = k[("electricity_outage", "mansarovar", "planned")]
-        assert mans.verification_status == "partially_verified" and mans.lifecycle == "MONITORING"
-        assert mans.verification_score == 73.25
+        assert mans.verification_status == "verified" and mans.lifecycle == "ACTIONABLE"
+        assert mans.verification_score == 98.25 and not mans.confirmed_by_notice
+
+        # independence by origin: Vaishali's 3 articles = own reporting + discom-attributed + 1 syndicated copy
+        origins = {x.origin_key for x in s.exec(select(Source).where(Source.incident_id == vaishali.id)).all()}
+        assert origins == {"outlet:dainik-sandesh.example", "authority:electricity_outage",
+                           "outlet:pinkcity-times.example"}
 
         unconfirmed = [i for i in today if i.locality_id is None]
         assert sorted(i.locality_raw for i in unconfirmed) == ["Jhalana Doongri", "Shanti Vihar colony"]

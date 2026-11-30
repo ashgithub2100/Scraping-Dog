@@ -15,7 +15,8 @@ from app.services.clock import parse_dt
 from app.services.context import ScanContext
 from app.services.gazetteer import get_gazetteer
 from app.services.sources import classify, search_hint_domains
-from app.services.transport import ExternalCallError, ReplayMiss, sha
+from app.services.transport import ExternalCallError, ReplayMiss
+from app.services.validate import ExtractedIncident, quote_in_text, relevant_excerpt, validate_items
 
 VALID_CATEGORIES = {"water_disruption", "electricity_outage", "road_closure"}
 
@@ -62,26 +63,49 @@ async def fetch_page(ctx: ScanContext, page: Page, stage: str, page_cache: dict[
     return page
 
 
-def extract_prompt(url: str, title: str, text: str, page_date: str | None, today: str) -> str:
-    """The exact user message sent for extraction (shared with evals/run.py)."""
-    return json.dumps({"TODAY": today, "PAGE_DATE": page_date, "url": url, "title": title,
-                       "INPUT": text[:12000]}, ensure_ascii=False)
+def excerpt_terms() -> list[str]:
+    terms: list[str] = []
+    for cat in queries_config()["categories"].values():
+        terms += [k for k in cat["keywords"]]
+    for loc in get_gazetteer().all():
+        terms += [loc.name_en, loc.name_hi]
+    return terms
+
+
+def extract_prompt(url: str, title: str, text: str, page_date: str | None) -> str:
+    """The exact user message sent for extraction (shared with evals/run.py).
+
+    No scan date on purpose: relative dates may only be resolved against the page's own date,
+    so an undated archived notice cannot acquire a new date on every scan."""
+    return json.dumps({"PAGE_DATE": page_date, "url": url, "title": title,
+                       "INPUT": relevant_excerpt(text, excerpt_terms())}, ensure_ascii=False)
 
 
 async def extract(ctx: ScanContext, page: Page) -> list[dict]:
-    user = extract_prompt(page.url, page.title, page.text, page.search_date, ctx.clock.today_str())
+    user = extract_prompt(page.url, page.title, page.text, page.search_date)
     try:
         data = await llm.generate_json(
             ctx, step="extract", system=prompts.EXTRACT_SYSTEM, prompt=user,
-            input_hash=sha(page.url + "\n" + page.text), prompt_version=prompts.EXTRACT_VERSION,
-            meta={"url": page.url},
+            prompt_version=prompts.EXTRACT_VERSION, meta={"url": page.url},
         )
     except (llm.LLMOutputError, llm.LLMUnavailable, ExternalCallError, ReplayMiss) as exc:
         ctx.bump("llm_skipped")
         await ctx.emit("discovery", "extract_skipped", {"url": page.url, "error": str(exc)[:200]})
         return []
     items = (data or {}).get("incidents", []) if isinstance(data, dict) else []
-    return [i for i in items if isinstance(i, dict) and i.get("category") in VALID_CATEGORIES]
+    good, errors = validate_items(ExtractedIncident, items)
+    if errors:
+        ctx.bump("llm_invalid_items", len(errors))
+        await ctx.emit("discovery", "invalid_items_dropped", {"url": page.url, "errors": errors[:5]})
+    out = []
+    for inc in good:
+        item = inc.model_dump()
+        item["quote_verified"] = quote_in_text(item["quote"], page.text) if item["quote"] else False
+        if item["quote"] and not item["quote_verified"]:
+            await ctx.emit("discovery", "quote_not_found", {"url": page.url, "quote": item["quote"][:200]})
+            item["quote"] = ""
+        out.append(item)
+    return out
 
 
 def to_candidate(item: dict, page: Page) -> Candidate:
@@ -105,6 +129,8 @@ def to_candidate(item: dict, page: Page) -> Candidate:
         published_at=published, status_claim=item.get("status_claim") or "unknown",
         description=(item.get("description") or "").strip(), impact=item.get("impact") or {},
         quote=(item.get("quote") or "").strip(), language=item.get("language"),
+        claim_source=item.get("claim_source"), time_text=item.get("time_text"),
+        quote_verified=bool(item.get("quote_verified", True)),
     )
 
 

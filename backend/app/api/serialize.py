@@ -19,7 +19,8 @@ def localities_of(s: Session, incident_id: str) -> list[dict]:
         loc = gz.get(r.locality_id)
         out.append({"id": r.locality_id, "role": r.role, "name_en": loc.name_en if loc else r.locality_id,
                     "name_hi": loc.name_hi if loc else None, "lat": loc.lat if loc else None,
-                    "lng": loc.lng if loc else None})
+                    "lng": loc.lng if loc else None, "status": r.status, "status_at": iso(r.status_at),
+                    "status_source_url": r.status_source_url})
     return out
 
 
@@ -36,8 +37,11 @@ def incident_summary(s: Session, inc: Incident) -> dict:
         "lifecycle": inc.lifecycle,
         "flags": {"needs_review": inc.needs_review, "stale": inc.stale, "contradictory": inc.contradictory,
                   "confirmed_by_notice": inc.confirmed_by_notice, "requires_human_review": inc.requires_human_review,
-                  "location_unconfirmed": inc.locality_id is None},
+                  "location_unconfirmed": inc.locality_id is None, "partially_restored": inc.partially_restored},
         "resolution_reason": inc.resolution_reason,
+        "checks": {"last_attempt_at": iso(inc.last_check_attempt_at),
+                   "last_success_at": iso(inc.last_check_success_at),
+                   "last_error": inc.last_check_error},
     }
 
 
@@ -45,7 +49,9 @@ def source_json(src: Source) -> dict:
     return {
         "id": src.id, "url": src.url, "domain": src.domain, "source_class": src.source_class, "weight": src.weight,
         "title": src.title, "published_at": iso(src.published_at), "event_time": iso(src.event_time),
-        "language": src.language, "locality_id": src.locality_id, "stance": src.stance, "quote": src.quote,
+        "language": src.language, "locality_id": src.locality_id, "area_ids": src.area_ids or [],
+        "stance": src.stance, "quote": src.quote, "quote_verified": src.quote_verified,
+        "claim_source": src.claim_source, "origin": src.origin_key,
         "status_claim": src.status_claim, "independent": src.syndicated_of is None,
         "syndicated_of": src.syndicated_of if src.syndicated_of and src.syndicated_of > 0 else None,
     }

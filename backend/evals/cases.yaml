@@ -1,4 +1,4 @@
-# CivicPulse prompt eval set. All pages are FICTIONAL (.example outlets), written to test the
+# CivicPulse prompt eval set (13 pages). All pages are FICTIONAL (.example outlets), written to test the
 # extraction and stance prompts. Labels use gazetteer locality ids.
 #
 # Extraction label fields (null = not scored for that page):
@@ -19,7 +19,7 @@ extraction:
       सेक्टर 5 से 8 में बिजली आपूर्ति बंद रहेगी। उपभोक्ताओं से सहयोग की अपील की गई है।
     expect:
       - {category: electricity_outage, localities: [mansarovar], event_start: "2026-11-30T10:00:00+05:30",
-         status_claim: scheduled, is_planned: true}
+         status_claim: scheduled, is_planned: true, claim_source: authority}
 
   - id: E02
     note: Hindi, two localities, ongoing water disruption
@@ -72,7 +72,7 @@ extraction:
       मुरलीपुरा, विद्याधर नगर | कारण: 33 केवी लाइन रखरखाव | सहायक अभियंता (पवस)
     expect:
       - {category: electricity_outage, localities: [murlipura, vidhyadhar-nagar], event_start: "2026-12-02T09:00:00+05:30",
-         status_claim: scheduled, is_planned: true}
+         status_claim: scheduled, is_planned: true, claim_source: first_party}
 
   - id: E06
     note: Hindi negative - incident in another city (Jodhpur), must be ignored
@@ -110,7 +110,7 @@ extraction:
       Consumers are requested to store water in advance.  Executive Engineer (City North)
     expect:
       - {category: water_disruption, localities: [bani-park, shastri-nagar, hasanpura], event_start: "2026-12-03T06:00:00+05:30",
-         status_claim: scheduled, is_planned: true}
+         status_claim: scheduled, is_planned: true, claim_source: first_party}
 
   - id: E09
     note: English republished archive story - event keeps its 2024 date
@@ -161,6 +161,18 @@ extraction:
       marathon. Vehicles will be diverted via Sindhi Camp and Station Road, traffic police said.
     expect:
       - {category: road_closure, localities: [mi-road], event_start: "2026-12-06T05:00:00+05:30",
+         status_claim: scheduled, is_planned: true, claim_source: authority}
+
+  - id: E13
+    note: Hindi, undated page with 'कल' - no page date, so the event date must stay null (not the scan date)
+    language: hi
+    url: https://rajdhani-samachar.example/jaipur/shastri-nagar-bijli
+    title: "शास्त्री नगर में बिजली बंद रहेगी"
+    page_date: null
+    text: >
+      रखरखाव कार्य के कारण शास्त्री नगर में कल सुबह 10 बजे से दोपहर 1 बजे तक बिजली आपूर्ति बंद रहेगी।
+    expect:
+      - {category: electricity_outage, localities: [shastri-nagar], event_start: null, event_start_must_be_null: true,
          status_claim: scheduled, is_planned: true}
 
 # Stance cases: one claim, one source; expected stance and status_claim.

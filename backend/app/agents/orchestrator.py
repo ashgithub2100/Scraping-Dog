@@ -24,10 +24,10 @@ from app.db.models import (
 )
 from app.db.session import get_engine, reset_database
 from app.scoring import lifecycle as lc
-from app.scoring.matching import MatchItem, confirms_notice, match_key, same_incident
+from app.scoring.matching import MatchItem, confirms_notice, match_key, restoration_matches, same_incident
 from app.scoring.risk import Report, detect_recurrence, detect_surges
 from app.scoring.severity import score_severity
-from app.scoring.verification import Evidence, score_verification
+from app.scoring.verification import Evidence, origin_key, score_verification
 from app.services.budget import ScanBudget
 from app.services.clock import Clock, from_db, parse_dt, to_naive_utc
 from app.services.context import ScanContext
@@ -183,7 +183,8 @@ class ScanRunner:
     # -- grouping candidates into incidents
     def _add_source(self, s: Session, inc: Incident, page: Page, *, stance: str, cand: Candidate | None = None,
                     quote: str = "", status_claim: str | None = None, locality_id: str | None = None,
-                    event_time: datetime | None = None) -> Source | None:
+                    event_time: datetime | None = None, area_ids: list[str] | None = None,
+                    claim_source: str | None = None, quote_verified: bool = True) -> Source | None:
         exists = s.exec(select(Source).where(Source.incident_id == inc.id, Source.url == page.url)).first()
         if exists:
             return None
@@ -195,12 +196,16 @@ class ScanRunner:
                 # copy of an article attached to nothing yet: still not independent
                 synd_id = -1
         published = (cand.published_at if cand else None) or parse_dt(page.search_date)
+        cs = cand.claim_source if cand else claim_source
         src = Source(
             incident_id=inc.id, url=page.url, domain=page.domain, source_class=page.source_class,
             weight=page.weight, title=page.title, published_at=to_naive_utc(published),
             event_time=to_naive_utc(cand.event_start if cand else event_time),
             language=cand.language if cand else None,
             locality_id=(cand.primary.id if cand and cand.primary else locality_id),
+            area_ids=sorted(cand.locality_ids) if cand else sorted(area_ids or ([locality_id] if locality_id else [])),
+            claim_source=cs, origin_key=origin_key(inc.category, cs, page.source_class, page.domain),
+            quote_verified=cand.quote_verified if cand else quote_verified,
             stance=stance, quote=(cand.quote if cand else quote)[:600],
             status_claim=(cand.status_claim if cand else status_claim), syndicated_of=synd_id,
             content_hash=sha(page.text) if page.text else None, fetched_at=to_naive_utc(self.now),
@@ -257,6 +262,18 @@ class ScanRunner:
                                                Incident.locality_id.is_not(None))).all()
         window = scoring_config()["matching"]["window_hours"]
 
+        if cand.status_claim == "restored":
+            # A restoration report is evidence about an existing incident, never a new incident and
+            # never "support" for the outage. It restores only the areas it names.
+            for inc in active:
+                if restoration_matches(item, self._match_item(s, inc), window):
+                    if self._add_source(s, inc, cand.page, stance="contradicts", cand=cand):
+                        self._snapshot(s, inc, "restoration report attached")
+                    if inc.id not in self.touched:
+                        self.touched.append(inc.id)
+                    return inc.id, "restoration_attached"
+            return "", "restoration_unmatched"
+
         if cand.kind == "planned":
             for inc in active:
                 if inc.kind == "planned" and inc.notice_url == cand.page.url:
@@ -287,7 +304,41 @@ class ScanRunner:
         return [Evidence(url=r.url, domain=r.domain, source_class=r.source_class, weight=r.weight, stance=r.stance,
                          published_at=from_db(r.published_at), event_time=from_db(r.event_time),
                          locality_id=r.locality_id, status_claim=r.status_claim,
-                         syndicated=r.syndicated_of is not None) for r in rows]
+                         syndicated=r.syndicated_of is not None, origin_key=r.origin_key,
+                         claim_source=r.claim_source) for r in rows]
+
+    def _apply_area_restorations(self, s: Session, inc: Incident) -> tuple[bool, bool, bool]:
+        """Per-area status from restoration evidence. Returns (all_restored, some_restored, ambiguous).
+
+        A restoration counts only if it is credible (weight >= resolution_min_weight) and newer than the
+        latest support for that area. It restores the areas it names; one naming no area applies only
+        to a single-area incident (otherwise it is ambiguous and goes to review)."""
+        min_w = scoring_config()["lifecycle"]["resolution_min_weight"]
+        areas = s.exec(select(IncidentLocality).where(IncidentLocality.incident_id == inc.id)).all()
+        rows = s.exec(select(Source).where(Source.incident_id == inc.id)).all()
+        support = [r for r in rows if r.stance in ("origin", "supports") and r.published_at]
+        restores = sorted((r for r in rows if r.stance == "contradicts" and r.status_claim == "restored"
+                           and r.weight >= min_w and r.published_at), key=lambda r: r.published_at)
+        ambiguous = False
+        area_ids = {a.locality_id for a in areas}
+        for r in restores:
+            named = set(r.area_ids or []) & area_ids
+            if not named:
+                if len(area_ids) == 1:
+                    named = set(area_ids)
+                else:
+                    ambiguous = True
+                    continue
+            for a in areas:
+                if a.locality_id not in named:
+                    continue
+                last_support = max((from_db(x.published_at) for x in support
+                                    if a.locality_id in (x.area_ids or []) or not x.area_ids), default=None)
+                if last_support is None or from_db(r.published_at) > last_support:
+                    if a.status != "restored":
+                        a.status, a.status_at, a.status_source_url = "restored", r.published_at, r.url
+        restored = [a for a in areas if a.status == "restored"]
+        return bool(areas) and len(restored) == len(areas), bool(restored), ambiguous
 
     def _save_factors(self, s: Session, inc_id: str, kind: str, values: dict[str, float],
                       weights: dict[str, float], explanations: dict[str, str]) -> None:
@@ -316,16 +367,27 @@ class ScanRunner:
             s.commit()
         await self.emit("verification", "start", {"incident_id": inc_id, "stage": stage,
                                                   "locality": claim.locality_en, "category": claim.category})
-        new = await verification_agent.gather_evidence(self.ctx, claim, attached, self.page_cache,
-                                                       self.known_pages, stage=stage)
+        check = await verification_agent.gather_evidence(self.ctx, claim, attached, self.page_cache,
+                                                         self.known_pages, stage=stage)
         with Session(self.engine, expire_on_commit=False) as s:
             inc = s.get(Incident, inc_id)
-            for ev in new:
+            # freshness: the attempt always counts; success only if a search actually came back
+            inc.last_check_attempt_at = to_naive_utc(self.now)
+            if check.succeeded:
+                inc.last_check_success_at = to_naive_utc(self.now)
+                inc.last_check_error = None
+            else:
+                inc.last_check_error = (check.errors[0] if check.errors else "no search succeeded")[:300]
+            for ev in check.evidence:
                 if ev.stance == "unrelated":
                     continue
+                loc_id = ev.locality_id or (inc.locality_id if ev.stance != "fetch_failed" else None)
                 self._add_source(s, inc, ev.page, stance=ev.stance, quote=ev.quote, status_claim=ev.status_claim,
-                                 locality_id=ev.locality_id or (inc.locality_id if ev.stance != "fetch_failed" else None),
-                                 event_time=parse_dt(ev.event_time))
+                                 locality_id=loc_id, event_time=parse_dt(ev.event_time),
+                                 area_ids=ev.area_ids, claim_source=ev.claim_source,
+                                 quote_verified=ev.quote_verified)
+            s.flush()
+            all_restored, some_restored, ambiguous = self._apply_area_restorations(s, inc)
             s.flush()
             evidence = self._evidence(s, inc)
             result = score_verification(
@@ -342,19 +404,24 @@ class ScanRunner:
             inc.requires_human_review = result.status == "conflicting"
             inc.explanation = [result.explanations.get(k, "") for k in ("S", "C", "T", "L", "decision")]
             change = lc.after_verification(status=result.status, blocking=result.blocking_contradiction,
-                                           contradictory=result.contradictory,
-                                           resolved=result.resolution_evidence is not None)
+                                           contradictory=result.contradictory, resolved=all_restored)
             inc.lifecycle = change.lifecycle
-            inc.needs_review = change.needs_review or inc.requires_human_review
+            inc.partially_restored = some_restored and not all_restored
+            inc.needs_review = change.needs_review or inc.requires_human_review or ambiguous
             if change.resolution_reason:
                 inc.resolution_reason = change.resolution_reason
                 inc.status_claim = "restored"
+            elif inc.partially_restored:
+                inc.status_claim = "partially_restored"
             inc.last_updated_at = to_naive_utc(self.now)
-            self._snapshot(s, inc, change.trigger)
+            trigger = change.trigger + ("; some areas restored" if inc.partially_restored else "") + \
+                ("; restoration names no area (review)" if ambiguous else "")
+            self._snapshot(s, inc, trigger)
 
-            # severity for every located incident (map size), separate from V
+            # severity for every located incident (map size), separate from V; G counts areas still affected
             n_locs = s.exec(select(func.count()).select_from(IncidentLocality)
-                            .where(IncidentLocality.incident_id == inc.id)).one()
+                            .where(IncidentLocality.incident_id == inc.id,
+                                   IncidentLocality.status != "restored")).one()
             window_lo = self.now - timedelta(hours=scoring_config()["risk"]["surge"]["window_hours"])
             recent = {e.domain for e in evidence if e.stance in ("origin", "supports") and not e.syndicated
                       and e.published_at and window_lo <= e.published_at <= self.now}
@@ -365,9 +432,12 @@ class ScanRunner:
                                scoring_config()["severity"]["weights"], sev.explanations)
             inc.severity_score, inc.severity_band = sev.P, sev.band
             s.commit()
+            restored_areas = s.exec(select(IncidentLocality.locality_id).where(
+                IncidentLocality.incident_id == inc.id, IncidentLocality.status == "restored")).all()
             payload = {"incident_id": inc.id, "V": result.V, "status": result.status, "lifecycle": inc.lifecycle,
                        "factors": {"S": result.S, "C": result.C, "T": result.T, "L": result.L},
-                       "explanation": result.explanations.get("decision"), "P": sev.P, "severity": sev.band}
+                       "explanation": result.explanations.get("decision"), "P": sev.P, "severity": sev.band,
+                       "restored_areas": sorted(restored_areas), "check_succeeded": check.succeeded}
         await self.emit("verification", "scored", payload)
         if payload["lifecycle"] == lc.VERIFIED:
             await self.recommend(inc_id)
@@ -472,11 +542,11 @@ class ScanRunner:
                 inc_id, action = self.upsert(s, cand)
                 s.commit()
             await self.emit("orchestrator", "incident_" + action, {
-                "incident_id": inc_id, "url": cand.page.url, "category": cand.category,
+                "incident_id": inc_id or None, "url": cand.page.url, "category": cand.category,
                 "localities": [l.name_en for l in cand.localities] or cand.unresolved_names})
             if action == "unconfirmed":
                 self.unconfirmed.append(inc_id)
-            elif inc_id not in self.touched:
+            elif inc_id and inc_id not in self.touched:
                 self.touched.append(inc_id)
 
         for inc_id in self.touched:

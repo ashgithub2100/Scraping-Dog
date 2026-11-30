@@ -73,6 +73,18 @@ def confirms_notice(report: MatchItem, notice: MatchItem, grace_hours: float = 2
     return notice.event_start - grace <= report.event_start <= end + grace
 
 
+def restoration_matches(restore: MatchItem, incident: MatchItem, window_hours: float = 12) -> bool:
+    """A restoration report belongs to an incident in the same category and area whose event it can
+    end: restored after the incident began and within `window_hours` of its (expected) end.
+    A restoration with no time is not matched (it could refer to any earlier event)."""
+    if restore.category != incident.category or not (restore.locality_ids & incident.locality_ids):
+        return False
+    if restore.event_start is None or incident.event_start is None:
+        return False
+    end = incident.event_end or incident.event_start + timedelta(hours=24)
+    return incident.event_start - timedelta(hours=1) <= restore.event_start <= end + timedelta(hours=window_hours)
+
+
 _WORD = re.compile(r"\w+", re.UNICODE)
 
 

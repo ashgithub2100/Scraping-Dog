@@ -14,7 +14,7 @@ from app import prompts
 from app.services import llm
 from app.services.budget import BudgetExceeded
 from app.services.context import ScanContext
-from app.services.transport import ExternalCallError, ReplayMiss, sha
+from app.services.transport import ExternalCallError, ReplayMiss
 
 PRECAUTIONS: dict[str, list[tuple[str, str, str]]] = {
     "water_disruption": [
@@ -82,11 +82,9 @@ async def recommend(
         return recs
     ev_for_llm = [{"url": e["url"], "quote": e["quote"], "excerpt": e["text"][:1200]} for e in evidence]
     user = json.dumps({"INCIDENT": facts, "EVIDENCE": ev_for_llm}, ensure_ascii=False)
-    input_hash = sha(json.dumps(facts, sort_keys=True, ensure_ascii=False) + "|" +
-                     "|".join(sorted(e["url"] + ":" + sha(e["text"]) for e in evidence)))
     try:
         data = await llm.generate_json(
-            ctx, step="recommend", system=prompts.RECOMMEND_SYSTEM, prompt=user, input_hash=input_hash,
+            ctx, step="recommend", system=prompts.RECOMMEND_SYSTEM, prompt=user,
             prompt_version=prompts.RECOMMEND_VERSION, meta={"key": key},
         )
     except (llm.LLMOutputError, llm.LLMUnavailable, ExternalCallError, ReplayMiss, BudgetExceeded) as exc:

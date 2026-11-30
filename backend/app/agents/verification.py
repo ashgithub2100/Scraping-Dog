@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app import prompts
 from app.agents.common import Page
@@ -19,7 +19,8 @@ from app.services.clock import parse_dt
 from app.services.context import ScanContext
 from app.services.gazetteer import get_gazetteer
 from app.services.sources import classify
-from app.services.transport import ExternalCallError, ReplayMiss, sha
+from app.services.transport import ExternalCallError, ReplayMiss
+from app.services.validate import StanceJudgment, quote_in_text, relevant_excerpt, validate_items
 
 MAX_NEW_SOURCES = 4
 
@@ -43,6 +44,22 @@ class NewEvidence:
     locality_id: str | None
     event_time: str | None
     quote: str
+    area_ids: list[str] = field(default_factory=list)
+    claim_source: str | None = None
+    quote_verified: bool = True
+
+
+@dataclass
+class CheckResult:
+    """What one verification/recheck pass managed to do (freshness: attempt vs success)."""
+    evidence: list[NewEvidence] = field(default_factory=list)
+    searches_ok: int = 0
+    searches_failed: int = 0
+    errors: list[str] = field(default_factory=list)
+
+    @property
+    def succeeded(self) -> bool:
+        return self.searches_ok > 0
 
 
 def corroboration_queries(claim: Claim, revisit: bool = False) -> list[str]:
@@ -79,18 +96,24 @@ async def gather_evidence(
     page_cache: dict[str, dict],
     known_pages: dict[str, Page],
     stage: str = "corroboration",
-) -> list[NewEvidence]:
+) -> CheckResult:
     queries = corroboration_queries(claim, revisit=(stage == "revisit"))
+    result = CheckResult()
 
     async def one(q: str) -> list[dict]:
         try:
             res = await scrapingdog.search(ctx, q, stage=stage)
+            result.searches_ok += 1
             await ctx.emit("verification", "search_done", {"incident_id": claim.incident_id, "query": q, "results": len(res)})
             return res
         except BudgetExceeded as exc:
+            result.searches_failed += 1
+            result.errors.append(str(exc))
             await ctx.emit("orchestrator", "budget_reached", {"stage": stage, "detail": str(exc)})
             return []
         except (ExternalCallError, ReplayMiss) as exc:
+            result.searches_failed += 1
+            result.errors.append(str(exc)[:200])
             await ctx.emit("verification", "search_failed", {"query": q, "error": str(exc)[:200]})
             return []
 
@@ -105,7 +128,7 @@ async def gather_evidence(
     picked = picked[:MAX_NEW_SOURCES]
     if not picked:
         await ctx.emit("verification", "no_new_sources", {"incident_id": claim.incident_id})
-        return []
+        return result
 
     pages: list[Page] = []
     for r in picked:
@@ -129,47 +152,62 @@ async def gather_evidence(
     for p in pages:
         known_pages.setdefault(p.url, p)
 
-    out: list[NewEvidence] = [NewEvidence(p, "fetch_failed", None, None, None, "") for p in pages if p.fetch_failed]
+    result.evidence = [NewEvidence(p, "fetch_failed", None, None, None, "") for p in pages if p.fetch_failed]
     readable = [p for p in pages if not p.fetch_failed and p.text]
     if not readable:
-        return out
+        return result
 
-    sources = [{"id": f"s{i}", "url": p.url, "excerpt": p.text[:1500]} for i, p in enumerate(readable)]
+    terms = [claim.locality_en, claim.locality_hi] + queries_config()["categories"][claim.category]["keywords"]
+    sources = [{"id": f"s{i}", "url": p.url, "excerpt": relevant_excerpt(p.text, terms, limit=1500, window=500)}
+               for i, p in enumerate(readable)]
     claim_json = {
         "category": claim.category, "locality": claim.locality_en, "event_start": claim.event_start,
         "description": claim.description,
     }
     user = stance_prompt(claim_json, sources)
-    input_hash = sha(json.dumps(claim_json, sort_keys=True, ensure_ascii=False) + "|" +
-                     "|".join(sorted(p.url + ":" + sha(p.text) for p in readable)))
     try:
         data = await llm.generate_json(
-            ctx, step="stance", system=prompts.STANCE_SYSTEM, prompt=user, input_hash=input_hash,
+            ctx, step="stance", system=prompts.STANCE_SYSTEM, prompt=user,
             prompt_version=prompts.STANCE_VERSION,
             meta={"claim_locality": claim.locality_id, "sources": [{"id": s["id"], "url": s["url"]} for s in sources]},
         )
     except (llm.LLMOutputError, llm.LLMUnavailable, ExternalCallError, ReplayMiss, BudgetExceeded) as exc:
         ctx.bump("llm_skipped")
         await ctx.emit("verification", "stance_skipped", {"incident_id": claim.incident_id, "error": str(exc)[:200]})
-        return out
+        return result
 
     by_id = {s["id"]: p for s, p in zip(sources, readable)}
     gz = get_gazetteer()
-    for j in (data or {}).get("judgments", []):
-        page = by_id.get(j.get("id"))
-        if page is None:
+    judgments, errors = validate_items(StanceJudgment, (data or {}).get("judgments", []) if isinstance(data, dict) else [])
+    if errors:
+        ctx.bump("llm_invalid_items", len(errors))
+        await ctx.emit("verification", "invalid_items_dropped", {"incident_id": claim.incident_id, "errors": errors[:5]})
+    seen: set[str] = set()
+    for j in judgments:
+        page = by_id.get(j.id)
+        if page is None or j.id in seen:  # unknown or duplicate ids are discarded
             continue
-        stance = j.get("stance") if j.get("stance") in {"supports", "contradicts", "unrelated"} else "unrelated"
-        loc = gz.resolve(j.get("locality")) if j.get("locality") else None
-        ev = NewEvidence(page, stance, j.get("status_claim"), loc.id if loc else None,
-                         j.get("event_time"), (j.get("quote") or "").strip())
-        out.append(ev)
+        seen.add(j.id)
+        areas: list[str] = []
+        for name in j.localities:
+            loc = gz.resolve(name) or next(iter(gz.find_all(name)), None)
+            if loc and loc.id not in areas:
+                areas.append(loc.id)
+        quote = j.quote.strip()
+        verified = quote_in_text(quote, page.text) if quote else False
+        if quote and not verified:
+            await ctx.emit("verification", "quote_not_found", {"incident_id": claim.incident_id, "url": page.url,
+                                                               "quote": quote[:200]})
+            quote = ""
+        ev = NewEvidence(page, j.stance, j.status_claim, areas[0] if areas else None, j.event_time, quote,
+                         area_ids=areas, claim_source=j.claim_source, quote_verified=verified)
+        result.evidence.append(ev)
         await ctx.emit("verification", "stance", {
             "incident_id": claim.incident_id, "url": page.url, "domain": page.domain,
-            "source_class": page.source_class, "stance": stance, "status_claim": ev.status_claim,
-            "quote": ev.quote[:300],
+            "source_class": page.source_class, "stance": j.stance, "status_claim": j.status_claim,
+            "areas": areas, "quote": quote[:300],
         })
-    return out
+    return result
 
 
 def evidence_time(ev: NewEvidence):

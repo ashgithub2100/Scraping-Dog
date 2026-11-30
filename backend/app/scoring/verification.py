@@ -24,6 +24,19 @@ class Evidence:
     locality_id: str | None = None
     status_claim: str | None = None
     syndicated: bool = False
+    origin_key: str | None = None  # who the claim really comes from (see origin_key())
+    claim_source: str | None = None
+
+
+AUTHORITY_CLASSES = {"official_gov", "utility"}
+
+
+def origin_key(category: str, claim_source: str | None, source_class: str, domain: str) -> str:
+    """Sources that relay the same authority share one origin, so three articles quoting the discom
+    count as one confirmation, not three. Everything else is its own outlet."""
+    if claim_source in ("first_party", "authority") or source_class in AUTHORITY_CLASSES:
+        return f"authority:{category}"
+    return f"outlet:{domain}"
 
 
 @dataclass
@@ -79,16 +92,29 @@ def score_verification(
     ex["S"] = (f"Strongest supporting source: {best.domain} ({best.source_class}, weight {best.weight:.2f})"
                if best else "No supporting source")
 
-    # C: independent corroboration (syndicated copies and repeat publishers count once)
-    publishers = {e.domain for e in supporting if not e.syndicated}
-    n_indep = len(publishers)
+    # C: independent corroboration. Syndicated copies don't count; sources relaying the same
+    # authority share one origin. A first-party notice is authoritative for the schedule it announces.
+    origins = {(e.origin_key or f"outlet:{e.domain}") for e in supporting if not e.syndicated}
+    n_indep = len(origins)
     scores = cfg["corroboration_scores"]
     idx = max(0, min(n_indep - 1, len(scores) - 1))
     C = float(scores[idx]) if n_indep else 0.0
     copies = sum(1 for e in supporting if e.syndicated)
-    ex["C"] = (f"{n_indep} independent publisher(s) support the claim"
+    relayed = sum(1 for e in supporting if not e.syndicated and (e.origin_key or "").startswith("authority:")) - \
+        sum(1 for o in origins if o.startswith("authority:"))
+    ex["C"] = (f"{n_indep} independent origin(s) support the claim"
                + (f"; {copies} syndicated cop{'y' if copies == 1 else 'ies'} not counted" if copies else "")
+               + (f"; {relayed} source(s) relaying the same authority counted once" if relayed > 0 else "")
                + f" -> {max(n_indep - 1, 0)} corroborating beyond the first")
+    first_party = next((e for e in supporting if e.claim_source == "first_party"
+                        or e.source_class in AUTHORITY_CLASSES), None)
+    if kind == "planned" and first_party is not None:
+        C = float(scores[-1])
+        observed = any(e is not first_party and e.claim_source != "first_party"
+                       and e.source_class not in AUTHORITY_CLASSES for e in supporting)
+        ex["C"] = (f"First-party notice from {first_party.domain} is authoritative for the schedule it announces; "
+                   + ("a separate report confirms the interruption happened" if observed
+                      else "the actual interruption is not yet confirmed by a separate report"))
 
     # T: time relevance (event time, not publish time). Planned: 100 until the event ends (O9).
     republished = False
@@ -168,7 +194,8 @@ def score_verification(
 
     return VerificationResult(
         S=S, C=C, T=T, L=L, V=V, status=status,
-        blocking_contradiction=blocking, contradictory=bool(contradicting),
+        blocking_contradiction=blocking,
+        contradictory=any(e.status_claim != "restored" for e in contradicting),  # a restoration is not a dispute
         republished=republished, resolution_evidence=resolution,
         independent_sources=n_indep, explanations=ex,
     )

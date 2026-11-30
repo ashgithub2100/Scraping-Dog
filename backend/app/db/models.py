@@ -51,6 +51,11 @@ class Incident(SQLModel, table=True):
     confirmed_notice_id: Optional[str] = None
     requires_human_review: bool = False
     resolution_reason: Optional[str] = None
+    partially_restored: bool = False
+    # freshness: last recheck attempt vs last one that actually retrieved evidence
+    last_check_attempt_at: Optional[datetime] = None
+    last_check_success_at: Optional[datetime] = None
+    last_check_error: Optional[str] = None
     impact: dict = Field(default_factory=dict, sa_column=Column(JSON))
     explanation: list = Field(default_factory=list, sa_column=Column(JSON))
     last_scan_id: Optional[int] = None
@@ -64,6 +69,9 @@ class IncidentLocality(SQLModel, table=True):
     incident_id: str = Field(index=True, foreign_key="incident.id")
     locality_id: str = Field(index=True)
     role: str = "affected"  # primary | affected
+    status: str = "affected"  # affected | restored  (per-area service status)
+    status_at: Optional[datetime] = None
+    status_source_url: Optional[str] = None
 
 
 class Source(SQLModel, table=True):
@@ -79,6 +87,10 @@ class Source(SQLModel, table=True):
     event_time: Optional[datetime] = None
     language: Optional[str] = None
     locality_id: Optional[str] = None  # locality this source names (for the L factor)
+    area_ids: list = Field(default_factory=list, sa_column=Column(JSON))  # every area its statement covers
+    claim_source: Optional[str] = None  # first_party | authority | own_reporting | other_outlet
+    origin_key: Optional[str] = None  # who the claim really comes from; one origin counts once in C
+    quote_verified: bool = True  # quote found verbatim in the retrieved text
     stance: str = "origin"  # origin | supports | contradicts | unrelated | fetch_failed
     quote: str = ""
     status_claim: Optional[str] = None

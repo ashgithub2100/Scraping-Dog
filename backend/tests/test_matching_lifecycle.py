@@ -73,3 +73,12 @@ def test_expiry_and_stale():
 def test_illegal_transition_raises():
     with pytest.raises(lc.IllegalTransition):
         lc.after_recommendations(lc.MONITORING)
+
+
+def test_restoration_matching():
+    from app.scoring.matching import restoration_matches
+    notice = item(kind="planned", locs=("jagatpura", "sitapura"), start=T0, end=T0 + timedelta(hours=4), url="n")
+    assert restoration_matches(item(locs=("sitapura",), start=T0 + timedelta(minutes=30)), notice)
+    assert not restoration_matches(item(locs=("amer",), start=T0 + timedelta(minutes=30)), notice)
+    assert not restoration_matches(item(locs=("sitapura",), start=None), notice)              # undated restoration
+    assert not restoration_matches(item(locs=("sitapura",), start=T0 - timedelta(days=3)), notice)  # before it began

@@ -71,12 +71,14 @@ Event names and payload keys:
 | `discovery.candidate` | url, category, kind, localities[], unresolved[], event_start, status_claim, syndicated_of |
 | `discovery.extract_skipped` | url, error |
 | `discovery.done` | candidates, pages |
-| `orchestrator.incident_created` / `_attached` / `_confirmed_notice` / `_unconfirmed` | incident_id, url, category, localities[] |
+| `orchestrator.incident_created` / `_attached` / `_confirmed_notice` / `_unconfirmed` / `_restoration_attached` / `_restoration_unmatched` | incident_id (null when unmatched), url, category, localities[] |
+| `discovery.invalid_items_dropped` / `verification.invalid_items_dropped` | url or incident_id, errors[] (AI output that failed the schema) |
+| `discovery.quote_not_found` / `verification.quote_not_found` | url, quote (AI quote not present in the page; blanked) |
 | `verification.start` | incident_id, stage, locality, category |
 | `verification.search_done` / `verification.no_new_sources` | incident_id, query, results |
 | `verification.stance` | incident_id, url, domain, source_class, stance, status_claim, quote |
 | `verification.stance_skipped` | incident_id, error |
-| `verification.scored` | incident_id, V, status, lifecycle, factors{S,C,T,L}, explanation, P, severity |
+| `verification.scored` | incident_id, V, status, lifecycle, factors{S,C,T,L}, explanation, P, severity, restored_areas[], check_succeeded |
 | `recommendation.start` / `recommendation.saved` | incident_id / instructions, precautions, lifecycle |
 | `recommendation.instruction_dropped` | incident_id, reason, action |
 | `risk.signal` | kind, category, locality_id, detail |
@@ -99,10 +101,14 @@ Event names and payload keys:
  "severity": {"score": 63.0, "band": "medium"},
  "lifecycle": "ACTIONABLE",
  "flags": {"needs_review": false, "stale": false, "contradictory": false, "confirmed_by_notice": false,
-           "requires_human_review": false, "location_unconfirmed": false},
- "resolution_reason": null
+           "requires_human_review": false, "location_unconfirmed": false, "partially_restored": false},
+ "resolution_reason": null,
+ "checks": {"last_attempt_at": "2026-11-30T09:30:00+05:30", "last_success_at": "2026-11-30T09:30:00+05:30", "last_error": null}
 }
 ```
+
+- **Per-area status.** Each `localities[]` item has `status` (`affected` or `restored`), plus `status_at` and `status_source_url` once restored. Draw restored areas differently. An incident resolves only when every area is restored. Until then `flags.partially_restored` is true and `status_claim` is `"partially_restored"`.
+- **Freshness.** `checks.last_success_at` is the last check that actually retrieved evidence. `checks.last_attempt_at` is the last try. When they differ, show both, along with `last_error`. A failed refresh never erases older evidence.
 
 - `verification.status`: `verified | partially_verified | needs_investigation | unverified | conflicting`
 - `lifecycle`: `NEW | VERIFYING | MONITORING | VERIFIED | ACTIONABLE | RESOLVED`
@@ -140,8 +146,14 @@ This is the list item plus `impact` and an `evidence_chain` object:
 }
 ```
 
-- `stance`: `origin | supports | contradicts | unrelated | fetch_failed`. Show `fetch_failed` sources greyed out.
+- `stance`: `origin | supports | contradicts | unrelated | fetch_failed`. Show `fetch_failed` sources greyed out. A `contradicts` source with `status_claim: "restored"` is a restoration update for the areas in its `area_ids`, not a dispute.
 - `independent: false` marks a syndicated copy, which doesn't count toward corroboration.
+- Each source also has:
+  - `origin`: the source the claim actually comes from. Sources relaying the same authority share one origin, e.g. `authority:electricity_outage`, and count once. Other outlets look like `outlet:<domain>`.
+  - `claim_source`: `first_party | authority | own_reporting | other_outlet`.
+  - `area_ids`: every area the source's statement covers.
+  - `quote_verified`: false if the AI's quote wasn't found in the page. Such quotes are blanked.
+- A planned incident whose notice comes from the authority itself is verified for its **schedule**. `flags.confirmed_by_notice` says whether a separate report confirmed that the outage actually happened.
 - Recommendation `type`: `instruction` items always carry a `source_url`. `precaution` items are general advice with no source.
 - Score formulas (weights live in `backend/app/config/scoring.yaml`):
   - V = 0.35S + 0.25C + 0.20T + 0.20L

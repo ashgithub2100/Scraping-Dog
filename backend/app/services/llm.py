@@ -17,7 +17,7 @@ import httpx
 from app.config import get_settings
 from app.services.context import ScanContext
 from app.services.retry import with_retries
-from app.services.transport import ExternalCallError, TransportRequest
+from app.services.transport import ExternalCallError, TransportRequest, sha
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -77,10 +77,13 @@ async def generate_json(
     step: str,
     system: str,
     prompt: str,
-    input_hash: str,
     prompt_version: str,
     meta: dict[str, Any] | None = None,
 ) -> Any:
+    """Replay key = (step, sha of the exact user message). Everything that changes the answer (page
+    text, title, page date, claim, sources) is in that message. The prompt *version* is stored but not
+    keyed (review R2): `python -m app.cassettes verify` lists entries recorded with an older version."""
+    input_hash = sha(prompt)
     ctx.budget.reserve_llm_call(step)
     ctx.bump("llm_calls")
 

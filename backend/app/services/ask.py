@@ -20,7 +20,7 @@ from app.services.budget import ScanBudget
 from app.services.clock import Clock, from_db
 from app.services.context import ScanContext
 from app.services.gazetteer import get_gazetteer
-from app.services.transport import ExternalCallError, ReplayMiss, Transport, sha
+from app.services.transport import ExternalCallError, ReplayMiss, Transport
 
 EXTRA_KEYWORDS = {
     "electricity_outage": ["light", "current", "बत्ती", "लाइट", "power cut", "blackout"],
@@ -52,7 +52,7 @@ async def llm_parse(question: str, transport: Transport, clock: Clock) -> dict |
     try:
         data = await llm.generate_json(
             ctx, step="ask", system=prompts.ASK_SYSTEM, prompt=json.dumps({"QUESTION": question}, ensure_ascii=False),
-            input_hash=sha(question.strip().lower()), prompt_version=prompts.ASK_VERSION, meta={"question": question},
+            prompt_version=prompts.ASK_VERSION, meta={"question": question},
         )
     except (llm.LLMUnavailable, llm.LLMOutputError, ExternalCallError, ReplayMiss):
         return None

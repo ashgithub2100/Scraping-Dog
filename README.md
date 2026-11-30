@@ -43,8 +43,8 @@ The synthetic demo produces:
 - **Vaishali Nagar power cut:** verified, with a syndicated copy detected.
 - **Malviya Nagar water disruption:** conflicting, because a newer utility notice denies it.
 - **Tonk Road closure:** verified, with a JLN Marg diversion instruction.
-- **Jagatpura shutdown:** an announced shutdown confirmed by a news report.
-- **Mansarovar area shutdown (tomorrow):** shows on the Tomorrow tab.
+- **Jagatpura and Sitapura shutdown:** confirmed by a news report, then Sitapura restored early while Jagatpura stays off (partial restoration, tracked per area).
+- **Mansarovar area shutdown (tomorrow):** verified for its schedule from the utility notice, and shows on the Tomorrow tab.
 - **Unconfirmed list:** 2 reports whose locality couldn't be placed on the map.
 - **Risk signals:** a surge (Malviya Nagar) and a recurrence (Vaishali Nagar).
 
@@ -58,8 +58,8 @@ The synthetic demo produces:
 
 ## Prompt eval
 
-`backend/evals/cases.yaml` holds 12 labeled pages and 6 stance cases, all from fictional outlets:
-- 6 Hindi and 6 English pages
+`backend/evals/cases.yaml` holds 13 labeled pages and 6 stance cases, all from fictional outlets:
+- 7 Hindi and 6 English pages, including one undated page whose date must stay unknown
 - 2 notices with text pulled from PDFs
 - 2 archived stories reposted today
 - an incident in another city, which must be ignored
