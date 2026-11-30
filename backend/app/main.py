@@ -9,10 +9,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.agents import orchestrator
 from app.api.routes import router
-from app.config import APP_DIR, get_settings
+from app.config import APP_DIR, BACKEND_DIR, get_settings
 
 log = logging.getLogger("civicpulse")
 
@@ -56,11 +57,12 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-Admin-Token"],
 )
 app.include_router(router)
+app.mount("/bulletin", StaticFiles(directory=BACKEND_DIR.parent / "frontend", html=True), name="bulletin")
 
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse("/debug")
+    return RedirectResponse("/bulletin/")
 
 
 @app.get("/debug", include_in_schema=False)
