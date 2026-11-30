@@ -61,6 +61,11 @@ def corroboration_queries(claim: Claim, revisit: bool = False) -> list[str]:
     ]
 
 
+def stance_prompt(claim_json: dict, sources: list[dict]) -> str:
+    """The exact user message sent for stance labelling (shared with evals/run.py)."""
+    return json.dumps({"CLAIM": claim_json, "SOURCES": sources}, ensure_ascii=False)
+
+
 def _mentions(result: dict, locality_id: str) -> bool:
     gz = get_gazetteer()
     found = gz.find_all(f"{result.get('title', '')} {result.get('snippet', '')}")
@@ -134,7 +139,7 @@ async def gather_evidence(
         "category": claim.category, "locality": claim.locality_en, "event_start": claim.event_start,
         "description": claim.description,
     }
-    user = json.dumps({"CLAIM": claim_json, "SOURCES": sources}, ensure_ascii=False)
+    user = stance_prompt(claim_json, sources)
     input_hash = sha(json.dumps(claim_json, sort_keys=True, ensure_ascii=False) + "|" +
                      "|".join(sorted(p.url + ":" + sha(p.text) for p in readable)))
     try:

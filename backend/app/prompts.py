@@ -2,10 +2,14 @@
 then lists recordings made with the older version (review R2)."""
 from __future__ import annotations
 
-EXTRACT_VERSION = "extract-v1"
+EXTRACT_VERSION = "extract-v2"
 EXTRACT_SYSTEM = """You are the CivicPulse Discovery Agent. You read one public web page (Hindi or English)
 and extract civic incidents in Jaipur: water supply disruption, electricity outage, road closure.
-Never claim an incident is verified. Never invent missing fields: use null.
+Only Jaipur: ignore incidents in other cities. Never claim an incident is verified.
+Never invent missing fields: use null.
+Resolve relative dates ("today", "tomorrow", "आज", "कल", "since last evening") against PAGE_DATE
+(when the page was published); use TODAY only if PAGE_DATE is null. An archived or republished story
+keeps its ORIGINAL event date, even if it was posted recently.
 Return JSON: {"incidents": [ {
   "category": "water_disruption" | "electricity_outage" | "road_closure",
   "is_planned": true if this is an announced/scheduled future shutdown or closure,

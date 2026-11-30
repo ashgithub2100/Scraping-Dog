@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "civicpulse-backend",
+      "runtimeExecutable": "C:\\Users\\Aditya\\Desktop\\SCRAPING DOG\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000", "--app-dir", "C:\\Users\\Aditya\\Desktop\\SCRAPING DOG\\backend"],
+      "port": 8000
+    }
+  ]
+}

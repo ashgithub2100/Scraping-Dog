@@ -62,8 +62,14 @@ async def fetch_page(ctx: ScanContext, page: Page, stage: str, page_cache: dict[
     return page
 
 
+def extract_prompt(url: str, title: str, text: str, page_date: str | None, today: str) -> str:
+    """The exact user message sent for extraction (shared with evals/run.py)."""
+    return json.dumps({"TODAY": today, "PAGE_DATE": page_date, "url": url, "title": title,
+                       "INPUT": text[:12000]}, ensure_ascii=False)
+
+
 async def extract(ctx: ScanContext, page: Page) -> list[dict]:
-    user = json.dumps({"url": page.url, "title": page.title, "INPUT": page.text[:12000]}, ensure_ascii=False)
+    user = extract_prompt(page.url, page.title, page.text, page.search_date, ctx.clock.today_str())
     try:
         data = await llm.generate_json(
             ctx, step="extract", system=prompts.EXTRACT_SYSTEM, prompt=user,
