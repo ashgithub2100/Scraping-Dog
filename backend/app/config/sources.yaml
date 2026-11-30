@@ -1,0 +1,41 @@
+# The ONE list of source domains (review R7). Query site hints are derived from search_hint.
+classes:
+  official_gov: 1.00
+  utility: 0.95
+  established_news: 0.85
+  local_news: 0.70
+  unverified: 0.30
+
+# Matching order: url_contains rules, then exact/suffix domain rules. Unknown domain -> unverified.
+url_contains:
+  - {match: "jvvnl", class: utility}
+  - {match: "phed", class: utility}
+  - {match: "jaipurtraffic", class: official_gov}
+
+domain_suffixes:
+  - {suffix: ".gov.in", class: official_gov}
+  - {suffix: ".nic.in", class: official_gov}
+
+domains:
+  - {domain: timesofindia.indiatimes.com, class: established_news, search_hint: true}
+  - {domain: hindustantimes.com, class: established_news, search_hint: false}
+  - {domain: thehindu.com, class: established_news, search_hint: false}
+  - {domain: indianexpress.com, class: established_news, search_hint: false}
+  - {domain: ndtv.com, class: established_news, search_hint: false}
+  - {domain: aajtak.in, class: established_news, search_hint: false}
+  - {domain: jagran.com, class: established_news, search_hint: false}
+  - {domain: bhaskar.com, class: local_news, search_hint: true}
+  - {domain: patrika.com, class: local_news, search_hint: true}
+  - {domain: firstindia.co.in, class: local_news, search_hint: true}
+  - {domain: twitter.com, class: unverified, search_hint: false}
+  - {domain: x.com, class: unverified, search_hint: false}
+  - {domain: facebook.com, class: unverified, search_hint: false}
+  - {domain: instagram.com, class: unverified, search_hint: false}
+  # Fictional outlets used only by the synthetic demo scenario (.example is a reserved TLD).
+  - {domain: dainik-sandesh.example, class: local_news, search_hint: false}
+  - {domain: pinkcity-times.example, class: local_news, search_hint: false}
+  - {domain: rajasthan-herald.example, class: established_news, search_hint: false}
+  - {domain: power-utility.example, class: utility, search_hint: false}
+  - {domain: water-utility.example, class: utility, search_hint: false}
+  - {domain: traffic-police.example, class: official_gov, search_hint: false}
+  - {domain: social.example, class: unverified, search_hint: false}

@@ -1,0 +1,165 @@
+"""SQLite schema. Fields queried or updated on their own get columns; documents read whole are JSON."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Optional
+
+from sqlalchemy import JSON, Column, UniqueConstraint
+from sqlmodel import Field, SQLModel
+
+
+class Scan(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    mode: str
+    scenario: Optional[str] = None
+    categories: list = Field(default_factory=list, sa_column=Column(JSON))
+    status: str = "running"  # running | completed | partial | failed
+    started_at: datetime
+    finished_at: Optional[datetime] = None
+    clock_now: Optional[datetime] = None  # the frozen 'now' in demo mode
+    credits_used: int = 0
+    llm_calls: int = 0
+    summary: dict = Field(default_factory=dict, sa_column=Column(JSON))
+
+
+class Incident(SQLModel, table=True):
+    id: str = Field(primary_key=True)  # CIV-YYYYMMDD-NNN
+    category: str = Field(index=True)  # water_disruption | electricity_outage | road_closure
+    kind: str = "reported"  # reported | planned
+    match_key: Optional[str] = Field(default=None, index=True)
+    notice_url: Optional[str] = None  # multi-area notices are keyed by their notice URL (O1)
+    locality_id: Optional[str] = Field(default=None, index=True)  # primary locality
+    locality_raw: Optional[str] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    title: str = ""
+    description: str = ""
+    status_claim: Optional[str] = None  # ongoing | restored | scheduled | unknown
+    event_start: Optional[datetime] = None
+    event_end: Optional[datetime] = None
+    first_detected_at: datetime
+    last_updated_at: datetime
+    verification_score: Optional[float] = None
+    verification_status: str = "unverified"
+    severity_score: Optional[float] = None
+    severity_band: Optional[str] = None
+    lifecycle: str = Field(default="NEW", index=True)
+    needs_review: bool = False
+    stale: bool = False
+    contradictory: bool = False
+    confirmed_by_notice: bool = False
+    confirmed_notice_id: Optional[str] = None
+    requires_human_review: bool = False
+    resolution_reason: Optional[str] = None
+    impact: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    explanation: list = Field(default_factory=list, sa_column=Column(JSON))
+    last_scan_id: Optional[int] = None
+
+
+class IncidentLocality(SQLModel, table=True):
+    """Review R3: one incident can affect many localities."""
+
+    __table_args__ = (UniqueConstraint("incident_id", "locality_id"),)
+    id: Optional[int] = Field(default=None, primary_key=True)
+    incident_id: str = Field(index=True, foreign_key="incident.id")
+    locality_id: str = Field(index=True)
+    role: str = "affected"  # primary | affected
+
+
+class Source(SQLModel, table=True):
+    __table_args__ = (UniqueConstraint("incident_id", "url"),)
+    id: Optional[int] = Field(default=None, primary_key=True)
+    incident_id: str = Field(index=True, foreign_key="incident.id")
+    url: str
+    domain: str
+    source_class: str
+    weight: float
+    title: str = ""
+    published_at: Optional[datetime] = None
+    event_time: Optional[datetime] = None
+    language: Optional[str] = None
+    locality_id: Optional[str] = None  # locality this source names (for the L factor)
+    stance: str = "origin"  # origin | supports | contradicts | unrelated | fetch_failed
+    quote: str = ""
+    status_claim: Optional[str] = None
+    syndicated_of: Optional[int] = None
+    content_hash: Optional[str] = None
+    fetched_at: datetime
+    scan_id: Optional[int] = None
+
+
+class ScoreFactor(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    incident_id: str = Field(index=True, foreign_key="incident.id")
+    kind: str  # V | P
+    factor: str
+    value: float
+    weight: float
+    explanation: str
+    computed_at: datetime
+
+
+class Recommendation(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    incident_id: str = Field(index=True, foreign_key="incident.id")
+    audience: str
+    action: str
+    reason: str
+    type: str  # precaution | instruction
+    source_url: Optional[str] = None
+
+
+class AgentEvent(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    scan_id: int = Field(index=True)
+    seq: int
+    ts: datetime
+    agent: str
+    step: str
+    incident_id: Optional[str] = Field(default=None, index=True)
+    payload: dict = Field(default_factory=dict, sa_column=Column(JSON))
+
+
+class IncidentSnapshot(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    incident_id: str = Field(index=True, foreign_key="incident.id")
+    ts: datetime
+    lifecycle: str
+    verification_status: str
+    verification_score: Optional[float] = None
+    severity_score: Optional[float] = None
+    affected_locality_ids: list = Field(default_factory=list, sa_column=Column(JSON))
+    status_claim: Optional[str] = None
+    trigger: str = ""
+    scan_id: Optional[int] = None
+
+
+class RiskSignal(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    kind: str  # surge | recurrence
+    category: str
+    locality_id: str
+    value: float
+    baseline: Optional[float] = None
+    detail: str
+    incident_ids: list = Field(default_factory=list, sa_column=Column(JSON))
+    detected_at: datetime
+    scan_id: Optional[int] = None
+    active: bool = True
+
+
+class PageCache(SQLModel, table=True):
+    url_hash: str = Field(primary_key=True)
+    url: str
+    text: str
+    content_type: str = ""
+    fetched_at: datetime
+
+
+class CreditLedger(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    day: str = Field(index=True)  # YYYY-MM-DD (IST)
+    scan_id: int
+    stage: str
+    credits: int
+    mode: str

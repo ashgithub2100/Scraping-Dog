@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicPulse Debug</title>
+<style>
+  :root { --bg:#fff; --fg:#111; --muted:#666; --line:#ddd; --ok:#0a7; --warn:#c70; --bad:#c33; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --muted:#999; --line:#333; } }
+  body { background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; margin:16px; }
+  h1 { font-size:18px; margin:0 0 8px; } h2 { font-size:15px; margin:16px 0 6px; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; } .col { flex:1 1 380px; min-width:0; }
+  button, input, select { font:inherit; padding:6px 10px; }
+  #feed { height:360px; overflow:auto; border:1px solid var(--line); padding:6px; font:12px ui-monospace, monospace; }
+  .inc { border:1px solid var(--line); padding:8px; margin:6px 0; cursor:pointer; }
+  .verified { color:var(--ok); } .conflicting { color:var(--bad); } .partially_verified, .needs_investigation { color:var(--warn); }
+  pre { white-space:pre-wrap; word-break:break-word; border:1px solid var(--line); padding:8px; max-height:480px; overflow:auto; font-size:12px; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<h1>CivicPulse backend debug page</h1>
+<div class="muted" id="meta">loading…</div>
+<p>
+  <select id="mode"><option value="demo">demo</option><option value="live">live</option><option value="record">record</option></select>
+  <input id="token" placeholder="X-Admin-Token (live/record)" size="24">
+  <button id="scan">Scan now</button>
+  <a href="/docs">API docs</a> · <a href="/openapi.json">openapi.json</a>
+</p>
+<div class="row">
+  <div class="col"><h2>Live agent feed</h2><div id="feed"></div></div>
+  <div class="col"><h2>Incidents</h2><div id="incs"></div><h2>Risk signals</h2><div id="risk"></div></div>
+</div>
+<h2>Ask CivicPulse</h2>
+<p><input id="q" size="60" value="Is there any electricity disruption near Vaishali Nagar?"> <button id="ask">Ask</button></p>
+<pre id="answer"></pre>
+<h2>Selected incident (evidence chain JSON)</h2>
+<pre id="detail">click an incident</pre>
+<script>
+const $ = id => document.getElementById(id);
+const readMode = () => $("mode").value === "demo" ? "demo" : "live";
+async function j(url, opts) { const r = await fetch(url, opts); const t = await r.text(); try { return {status:r.status, body:JSON.parse(t)}; } catch { return {status:r.status, body:t}; } }
+async function refresh() {
+  const m = readMode();
+  const meta = (await j(`/api/meta?mode=${m}`)).body;
+  $("meta").textContent = `${meta.mode} · now=${meta.now}` + (meta.badge ? ` · ${meta.badge}` : "");
+  const data = (await j(`/api/incidents?mode=${m}&include_unconfirmed=true`)).body;
+  $("incs").innerHTML = "";
+  for (const i of data.incidents) {
+    const d = document.createElement("div"); d.className = "inc";
+    d.innerHTML = `<b>${i.id}</b> ${i.category} · ${i.kind} · ${i.locality.name ?? "?"}<br>
+      <span class="${i.verification.status}">${i.verification.status} ${i.verification.score ?? ""}</span>
+      · ${i.lifecycle} · severity ${i.severity.score ?? "-"} ${i.flags.confirmed_by_notice ? "· confirmed by notice" : ""}`;
+    d.onclick = async () => $("detail").textContent = JSON.stringify((await j(`/api/incidents/${i.id}?mode=${m}`)).body, null, 2);
+    $("incs").appendChild(d);
+  }
+  const risk = (await j(`/api/risk-signals?mode=${m}`)).body;
+  $("risk").textContent = risk.signals.map(s => `${s.kind}: ${s.detail}`).join("\n") || "none";
+}
+$("scan").onclick = async () => {
+  const mode = $("mode").value;
+  const res = await j("/api/scans", {method:"POST", headers:{"Content-Type":"application/json", "X-Admin-Token":$("token").value}, body:JSON.stringify({mode})});
+  if (res.status !== 202 && res.status !== 409) { $("feed").textContent = JSON.stringify(res.body); return; }
+  $("feed").textContent = "";
+  const es = new EventSource(res.body.stream_url);
+  es.onmessage = () => {};
+  const add = (name, data) => { const line = document.createElement("div"); line.textContent = `${name} ${data}`; $("feed").appendChild(line); $("feed").scrollTop = 1e9; };
+  es.addEventListener("end", e => { add("end", e.data); es.close(); refresh(); });
+  es.onerror = () => {};
+  // generic listener: SSE event names are "<agent>.<step>"
+  const names = ["orchestrator.scan_started","discovery.queries","discovery.search_done","discovery.page_fetched","discovery.fetch_failed",
+    "discovery.candidate","discovery.extract_skipped","discovery.done","orchestrator.incident_created","orchestrator.incident_attached",
+    "orchestrator.incident_confirmed_notice","orchestrator.incident_unconfirmed","verification.start","verification.search_done",
+    "verification.no_new_sources","verification.stance","verification.stance_skipped","verification.scored","recommendation.start",
+    "recommendation.saved","recommendation.instruction_dropped","recommendation.instructions_skipped","risk.signal",
+    "orchestrator.budget_reached","orchestrator.deadline_reached","orchestrator.scan_failed","orchestrator.scan_finished"];
+  for (const n of names) es.addEventListener(n, e => { const d = JSON.parse(e.data); add(n, JSON.stringify(d.payload)); });
+};
+$("ask").onclick = async () => {
+  const res = await j("/api/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question:$("q").value, mode:readMode()})});
+  $("answer").textContent = typeof res.body === "string" ? res.body : (res.body.answer + "\n\nfilters: " + JSON.stringify(res.body.filters));
+};
+$("mode").onchange = refresh;
+refresh();
+</script>
+</body>
+</html>

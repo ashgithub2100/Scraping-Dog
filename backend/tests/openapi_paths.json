@@ -1,0 +1,15 @@
+[
+ "/api/ask",
+ "/api/health",
+ "/api/heatmap",
+ "/api/incidents",
+ "/api/incidents/{incident_id}",
+ "/api/localities",
+ "/api/meta",
+ "/api/risk-signals",
+ "/api/scans",
+ "/api/scans/{scan_id}",
+ "/api/scans/{scan_id}/events",
+ "/api/scans/{scan_id}/stream",
+ "/api/unconfirmed"
+]

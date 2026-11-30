@@ -1,0 +1,20 @@
+{
+ "_note": "SYNTHETIC history loaded into the demo database before every demo scan (review O4). Gives the Early Warning detectors 30 days of past incidents.",
+ "incidents": [
+  {"id": "CIV-20261108-001", "category": "electricity_outage", "locality_id": "vaishali-nagar",
+   "title": "Power outage in Vaishali Nagar", "description": "Synthetic history: evening outage after a transformer fault.",
+   "event_start": "2026-11-08T18:00:00+05:30", "event_end": "2026-11-08T21:00:00+05:30",
+   "verification_status": "verified", "verification_score": 84.0, "severity_score": 55.0, "severity_band": "medium",
+   "lifecycle": "RESOLVED", "resolution_reason": "resolution_evidence"},
+  {"id": "CIV-20261119-001", "category": "electricity_outage", "locality_id": "vaishali-nagar",
+   "title": "Power outage in Vaishali Nagar", "description": "Synthetic history: morning outage during line work.",
+   "event_start": "2026-11-19T07:00:00+05:30", "event_end": "2026-11-19T10:30:00+05:30",
+   "verification_status": "verified", "verification_score": 81.5, "severity_score": 52.0, "severity_band": "medium",
+   "lifecycle": "RESOLVED", "resolution_reason": "resolution_evidence"},
+  {"id": "CIV-20261112-001", "category": "water_disruption", "locality_id": "malviya-nagar",
+   "title": "Low water pressure in Malviya Nagar", "description": "Synthetic history: low pressure for one morning.",
+   "event_start": "2026-11-12T06:00:00+05:30", "event_end": "2026-11-12T11:00:00+05:30",
+   "verification_status": "partially_verified", "verification_score": 66.0, "severity_score": 48.0, "severity_band": "low",
+   "lifecycle": "RESOLVED", "resolution_reason": "expired_unverified"}
+ ]
+}

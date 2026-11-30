@@ -1,0 +1,75 @@
+# CivicPulse AI (backend)
+
+Multi-agent civic incident intelligence for Jaipur. It **discovers** water, electricity and road disruptions on the live web through Scrapingdog. It **verifies** them against independent sources, scoring the evidence in code. Then it **recommends** what affected people should do. Every decision is traceable through the Evidence Chain.
+
+The frontend is built separately and talks to this backend through the contract in [docs/API.md](docs/API.md).
+
+## Run (Windows, PowerShell)
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+Then open http://localhost:8000/debug (minimal test page) or http://localhost:8000/docs.
+
+Demo mode needs no API keys. Live mode needs `SCRAPINGDOG_API_KEY`, `GEMINI_API_KEY` and `ADMIN_TOKEN` in `.env`. Run the server with a single worker: the app allows only one scan at a time.
+
+## Pipeline
+
+```
+POST /api/scans -> lock -> Orchestrator -> Discovery -> Verification -> Recommendation -> Risk signals
+                    |          |              |  search > rank > scrape > AI extract > gazetteer > matcher
+                    |          |              +-- Transport (live | record | replay) + Clock + credit budget
+                    |          +-- agent_events -> SSE /api/scans/{id}/stream
+                    +-- 409 + scan_id if a scan is running
+```
+
+- **Discovery** (`app/agents/discovery.py`): runs Hindi and English queries, ranks the results, scrapes the top pages (HTML via trafilatura, PDF via pdfplumber), has Gemini extract incidents, resolves localities with the hand-built list, and flags syndicated copies.
+- **Verification** (`app/agents/verification.py`, `app/scoring/verification.py`): runs cross-check searches, then one batched AI stance call per claim. `V = 0.35S + 0.25C + 0.20T + 0.20L` is computed in code. A newer denial from a source weighted 0.85 or more blocks "verified".
+- **Recommendation** (`app/agents/recommendation.py`, `app/scoring/severity.py`): `P = 0.30I + 0.25D + 0.20E + 0.15G + 0.10R`. Precautions come from a fixed library. AI-written instructions must cite evidence, and a guard drops any phone number, time or URL that isn't in the source.
+- **Orchestrator** (`app/agents/orchestrator.py`): the only writer of incident state. It groups candidates with the shared matcher (`app/scoring/matching.py`), runs the state machine (`app/scoring/lifecycle.py`), revisits older incidents, sets the stale and expiry flags, and runs the risk detectors (`app/scoring/risk.py`).
+
+All weights and thresholds live in `backend/app/config/scoring.yaml`, and source credibility in `sources.yaml`. Scraped text is treated as untrusted data. The AI is told never to follow instructions found inside it, and its output is only ever parsed as JSON.
+
+## Demo mode
+
+`fixtures/scenarios/jaipur-synthetic.yaml` is a **synthetic** scenario. Its outlets are fictional `.example` domains, so no real outlet is shown saying anything it didn't publish. `python -m app.demo.build` runs the real pipeline against that scenario and records every call to `fixtures/cassettes/jaipur-synthetic/`. Demo scans replay those recordings with the clock frozen at capture time. The demo database is rebuilt from `app/data/demo_seed.json` (30 days of synthetic history) before each demo scan.
+
+The synthetic demo produces:
+- **Vaishali Nagar power cut:** verified, with a syndicated copy detected.
+- **Malviya Nagar water disruption:** conflicting, because a newer utility notice denies it.
+- **Tonk Road closure:** verified, with a JLN Marg diversion instruction.
+- **Jagatpura shutdown:** an announced shutdown confirmed by a news report.
+- **Mansarovar area shutdown (tomorrow):** shows on the Tomorrow tab.
+- **Unconfirmed list:** 2 reports whose locality couldn't be placed on the map.
+- **Risk signals:** a surge (Malviya Nagar) and a recurrence (Vaishali Nagar).
+
+## Key day (when the Scrapingdog key arrives)
+
+1. Put the keys in `.env`, then call `GET /api/health` to confirm both keys are present.
+2. Run one live scan with the admin token. Check `SCRAPINGDOG_SEARCH_URL` (`/google` vs `/googleAPI`), find the recency parameter, and see whether JVVNL/PHED pages need dynamic rendering.
+3. Adjust the budgets in `scoring.yaml` to your plan's credits.
+4. Run a `record` scan to capture a real scenario under `fixtures/cassettes/real-<date>/`. To replay it, set `DEMO_SCENARIO` to that folder name.
+5. After any prompt edit, run `python -m app.cassettes verify` to list recordings made with the older prompt.
+
+## Tests
+
+```powershell
+cd backend
+.venv\Scripts\python -m pytest -q
+```
+
+The suite covers:
+- scoring and the shared matcher
+- the state machine
+- record/replay key stability
+- retry and degrade
+- budgets
+- the instruction guard
+- the risk detectors
+- the API contract (OpenAPI paths snapshot)
+- a golden test that replays the full demo and checks every incident's outcome

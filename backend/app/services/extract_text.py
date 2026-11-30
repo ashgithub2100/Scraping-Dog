@@ -1,0 +1,55 @@
+"""HTML/PDF/markdown -> plain text. trafilatura and pdfplumber are optional at import time."""
+from __future__ import annotations
+
+import html
+import io
+import re
+
+MAX_CHARS = 12000
+
+
+def _strip_tags(raw: str) -> str:
+    raw = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|header)[^>]*>.*?</\1>", " ", raw)
+    raw = re.sub(r"(?s)<[^>]+>", " ", raw)
+    raw = html.unescape(raw)
+    return re.sub(r"\s+", " ", raw).strip()
+
+
+def html_to_text(raw: str) -> str:
+    if not raw:
+        return ""
+    looks_html = "<html" in raw[:2000].lower() or "<body" in raw[:5000].lower() or "<div" in raw[:5000].lower()
+    if not looks_html:
+        return re.sub(r"[ \t]+", " ", raw).strip()[:MAX_CHARS]  # markdown or plain text already
+    try:
+        import trafilatura
+
+        text = trafilatura.extract(raw, include_comments=False, include_tables=True)
+        if text and len(text) > 200:
+            return text[:MAX_CHARS]
+    except Exception:  # noqa: BLE001 - extraction is best effort
+        pass
+    return _strip_tags(raw)[:MAX_CHARS]
+
+
+def pdf_to_text(data: bytes) -> str:
+    try:
+        import pdfplumber
+
+        parts: list[str] = []
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            for page in pdf.pages[:10]:
+                parts.append(page.extract_text() or "")
+                if sum(len(p) for p in parts) > MAX_CHARS:
+                    break
+        return re.sub(r"[ \t]+", " ", "\n".join(parts)).strip()[:MAX_CHARS]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def is_pdf(url: str, content_type: str | None, data: bytes | None = None) -> bool:
+    if content_type and "pdf" in content_type.lower():
+        return True
+    if url.lower().split("?")[0].endswith(".pdf"):
+        return True
+    return bool(data and data[:5] == b"%PDF-")

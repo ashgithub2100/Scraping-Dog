@@ -1,0 +1,68 @@
+"""FastAPI app. Run:  uvicorn app.main:app --reload --port 8000  (single worker; review R4)."""
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
+
+from app.agents import orchestrator
+from app.api.routes import router
+from app.config import APP_DIR, get_settings
+
+log = logging.getLogger("civicpulse")
+
+
+async def _scheduler() -> None:
+    """Optional interval live scans (off by default; review R11)."""
+    s = get_settings()
+    while True:
+        await asyncio.sleep(s.scheduler_interval_minutes * 60)
+        try:
+            await orchestrator.start_scan("live")
+        except orchestrator.ScanBusy:
+            log.info("scheduled scan skipped: another scan is running")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("scheduled scan failed to start: %s", exc)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = None
+    s = get_settings()
+    if s.scheduler_enabled and s.scrapingdog_api_key:
+        task = asyncio.create_task(_scheduler())
+    yield
+    if task:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(
+    title="CivicPulse AI API",
+    version="1.0.0",
+    description="Evidence-backed civic incident intelligence for Jaipur. Every response is built from stored evidence.",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origin_list or ["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Admin-Token"],
+)
+app.include_router(router)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/debug")
+
+
+@app.get("/debug", include_in_schema=False)
+def debug_page():
+    return FileResponse(APP_DIR / "static" / "debug.html")

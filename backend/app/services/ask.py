@@ -1,0 +1,110 @@
+"""Ask CivicPulse: answer only from stored incidents, citing incident IDs.
+
+The LLM (when available) only turns the question into filters. If it is unavailable or the
+demo replay has no recording for this question, a rule-based parser does it (review O5).
+The answer text is always built by code from database rows.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta
+
+from sqlmodel import Session, select
+
+from app import prompts
+from app.config import queries_config
+from app.db.models import Incident, IncidentLocality, Source
+from app.scoring.lifecycle import RESOLVED
+from app.services import llm
+from app.services.budget import ScanBudget
+from app.services.clock import Clock, from_db
+from app.services.context import ScanContext
+from app.services.gazetteer import get_gazetteer
+from app.services.transport import ExternalCallError, ReplayMiss, Transport, sha
+
+EXTRA_KEYWORDS = {
+    "electricity_outage": ["light", "current", "बत्ती", "लाइट", "power cut", "blackout"],
+    "water_disruption": ["tap", "नल", "tanker", "टैंकर"],
+    "road_closure": ["jam", "जाम", "route", "diversion", "closed road", "flyover"],
+}
+TOMORROW_WORDS = ["tomorrow", "कल", "next day", "planned", "scheduled", "शटडाउन"]
+CATEGORY_LABEL = {"water_disruption": "water supply disruption", "electricity_outage": "electricity outage",
+                  "road_closure": "road closure"}
+
+
+def rule_parse(question: str) -> dict:
+    q = question.lower()
+    cat_scores: dict[str, int] = {}
+    cfg = queries_config()["categories"]
+    for cat, c in cfg.items():
+        words = [k.lower() for k in c["keywords"]] + EXTRA_KEYWORDS.get(cat, [])
+        cat_scores[cat] = sum(1 for w in words if w in q)
+    best = max(cat_scores, key=cat_scores.get)
+    category = best if cat_scores[best] > 0 else None
+    localities = [l.id for l in get_gazetteer().find_all(question)]
+    when = "tomorrow" if any(w in q for w in TOMORROW_WORDS) else "now"
+    return {"category": category, "locality_ids": localities, "when": when, "parser": "rules"}
+
+
+async def llm_parse(question: str, transport: Transport, clock: Clock) -> dict | None:
+    ctx = ScanContext(mode="ask", transport=transport, clock=clock,
+                      budget=ScanBudget(stage_credits={}, daily_left=0, llm_calls_max=1))
+    try:
+        data = await llm.generate_json(
+            ctx, step="ask", system=prompts.ASK_SYSTEM, prompt=json.dumps({"QUESTION": question}, ensure_ascii=False),
+            input_hash=sha(question.strip().lower()), prompt_version=prompts.ASK_VERSION, meta={"question": question},
+        )
+    except (llm.LLMUnavailable, llm.LLMOutputError, ExternalCallError, ReplayMiss):
+        return None
+    if not isinstance(data, dict):
+        return None
+    gz = get_gazetteer()
+    ids = []
+    for name in data.get("localities") or []:
+        loc = gz.resolve(name) or next(iter(gz.find_all(name)), None)
+        if loc and loc.id not in ids:
+            ids.append(loc.id)
+    cat = data.get("category") if data.get("category") in CATEGORY_LABEL else None
+    return {"category": cat, "locality_ids": ids, "when": data.get("when") or "now", "parser": "llm"}
+
+
+def find_incidents(session: Session, filters: dict, now: datetime) -> list[Incident]:
+    stmt = select(Incident).where(Incident.lifecycle != RESOLVED, Incident.locality_id.is_not(None))
+    if filters.get("category"):
+        stmt = stmt.where(Incident.category == filters["category"])
+    rows = session.exec(stmt).all()
+    if filters.get("locality_ids"):
+        wanted = set(filters["locality_ids"])
+        keep = []
+        for inc in rows:
+            locs = set(session.exec(select(IncidentLocality.locality_id)
+                                    .where(IncidentLocality.incident_id == inc.id)).all())
+            if locs & wanted:
+                keep.append(inc)
+        rows = keep
+    tomorrow = (now + timedelta(days=1)).date()
+    if filters.get("when") == "tomorrow":
+        rows = [i for i in rows if i.event_start and from_db(i.event_start).date() == tomorrow]
+    elif filters.get("when") == "now":
+        rows = [i for i in rows if not (i.kind == "planned" and i.event_start and from_db(i.event_start) > now)]
+    return sorted(rows, key=lambda i: -(i.severity_score or 0))
+
+
+def compose_answer(session: Session, incidents: list[Incident], filters: dict, now: datetime) -> dict:
+    gz = get_gazetteer()
+    where = ", ".join(gz.get(i).name_en for i in filters.get("locality_ids", []) if gz.get(i)) or "Jaipur"
+    what = CATEGORY_LABEL.get(filters.get("category") or "", "civic disruption")
+    as_of = now.strftime("%d %b %Y, %I:%M %p")
+    if not incidents:
+        return {"answer": f"No verified reports found for {what} in {where} as of {as_of}.", "citations": []}
+    lines, cites = [], []
+    for inc in incidents[:5]:
+        status = inc.verification_status.replace("_", " ")
+        extra = " Sources disagree; treat with caution." if inc.verification_status == "conflicting" else ""
+        src = session.exec(select(Source).where(Source.incident_id == inc.id,
+                                                Source.stance.in_(["origin", "supports"]))
+                           .order_by(Source.weight.desc())).first()
+        lines.append(f"{inc.id}: {inc.description} ({status}, verification {inc.verification_score}).{extra}")
+        cites.append({"incident_id": inc.id, "source_url": src.url if src else None})
+    head = f"As of {as_of}, {len(incidents)} matching report(s) for {what} in {where}:"
+    return {"answer": head + "\n" + "\n".join(lines), "citations": cites}

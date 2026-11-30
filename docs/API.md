@@ -1,0 +1,184 @@
+# CivicPulse API (for the frontend team)
+
+Base URL: `http://localhost:8000` (backend). Interactive docs: `/docs`. Machine-readable contract: `/openapi.json`.
+All times are ISO-8601 in IST (`+05:30`). CORS origins come from `CORS_ORIGINS` in `backend/.env`.
+
+## Modes
+
+Every read endpoint takes `?mode=demo|live` (default: `CIVICPULSE_MODE` from `.env`).
+
+- **demo**: replays recorded responses through the real pipeline. No API keys needed. The clock is frozen at capture time, so show `meta.badge` on screen. Each demo scan rebuilds the demo database.
+- **live**: real Scrapingdog and Gemini calls. Starting a live scan needs the `X-Admin-Token` header. Keep that token on your server (e.g. a Next.js route handler) and never in browser code.
+
+## The judge flow in 4 calls
+
+1. `GET /api/meta?mode=demo` gives the badge text and the current time.
+2. `POST /api/scans {"mode":"demo"}` returns `scan_id` and `stream_url`.
+3. Open `new EventSource(stream_url)` and render each event as it arrives, until event `end`.
+4. `GET /api/incidents?mode=demo` gives the map pins. On click, call `GET /api/incidents/{id}?mode=demo` for the Evidence Chain.
+
+## Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | keys present, demo cassette info, running scan |
+| GET | `/api/meta?mode=` | mode, `now`, `clock_frozen`, `badge`, scenario info, categories |
+| GET | `/api/localities` | the Jaipur locality list (id, name_en, name_hi, lat, lng, zone) |
+| POST | `/api/scans` | start a scan. Returns 202, or 409 if one is already running (attach to its stream), or 401 for live without a token |
+| GET | `/api/scans?mode=` | recent scans |
+| GET | `/api/scans/{id}?mode=` | one scan with its summary and counters |
+| GET | `/api/scans/{id}/stream?mode=&after=` | live agent feed over Server-Sent Events |
+| GET | `/api/scans/{id}/events?mode=&after=` | the same events as JSON, for polling |
+| GET | `/api/incidents?mode=&category=&kind=&status=&lifecycle=&when=now\|tomorrow\|all&include_resolved=&include_unconfirmed=` | incident list. `when=tomorrow` feeds the "Tomorrow" map tab |
+| GET | `/api/incidents/{id}?mode=` | full Evidence Chain |
+| GET | `/api/unconfirmed?mode=` | reports whose locality could not be placed on the map |
+| GET | `/api/heatmap?mode=&window=24h\|7d\|30d` | weighted points plus a "needs attention" ranking |
+| GET | `/api/risk-signals?mode=` | Early Warning signals (always label them "signal, not prediction") |
+| POST | `/api/ask` | `{"question": "...", "mode": "demo"}` returns an answer built only from stored incidents, with citations. Rate-limited per IP |
+
+### POST /api/scans
+
+Request: `{"mode": "demo" | "live" | "record", "categories": ["water_disruption","electricity_outage","road_closure"]}` (both optional).
+
+```json
+// 202
+{"scan_id": 1, "mode": "demo", "stream_url": "/api/scans/1/stream?mode=demo", "events_url": "/api/scans/1/events?mode=demo"}
+// 409: a scan is already running; open its stream instead
+{"detail": "A scan is already running; attach to its stream.", "scan_id": 1, "mode": "demo", "stream_url": "/api/scans/1/stream?mode=demo"}
+// 401: live or record scan without a valid X-Admin-Token
+{"detail": "Live and record scans need the X-Admin-Token header (set ADMIN_TOKEN in .env)."}
+```
+
+### Live feed (SSE)
+
+Each message has `event: <agent>.<step>`, `id: <seq>`, and `data:` holding the JSON below. The stream ends with `event: end` and data `{"scan_id":1,"status":"completed"}`. To reconnect, pass `?after=<last seq>`.
+
+```json
+{"id": 48, "scan_id": 1, "seq": 48, "ts": "2026-11-30T09:30:00+05:30", "agent": "orchestrator",
+ "step": "incident_created", "incident_id": "CIV-20261130-005",
+ "payload": {"incident_id": "CIV-20261130-005", "url": "https://dainik-sandesh.example/jaipur/malviya-nagar-pani-nahi",
+             "category": "water_disruption", "localities": ["Malviya Nagar"]}}
+```
+
+Event names and payload keys:
+
+| event | payload keys |
+|---|---|
+| `orchestrator.scan_started` | mode, categories, clock_now, clock_frozen, scenario, synthetic |
+| `discovery.queries` | category, queries[] |
+| `discovery.search_done` / `discovery.search_failed` | query, language, results / error |
+| `discovery.page_fetched` / `discovery.fetch_failed` | url, domain, chars, content_type / error |
+| `discovery.candidate` | url, category, kind, localities[], unresolved[], event_start, status_claim, syndicated_of |
+| `discovery.extract_skipped` | url, error |
+| `discovery.done` | candidates, pages |
+| `orchestrator.incident_created` / `_attached` / `_confirmed_notice` / `_unconfirmed` | incident_id, url, category, localities[] |
+| `verification.start` | incident_id, stage, locality, category |
+| `verification.search_done` / `verification.no_new_sources` | incident_id, query, results |
+| `verification.stance` | incident_id, url, domain, source_class, stance, status_claim, quote |
+| `verification.stance_skipped` | incident_id, error |
+| `verification.scored` | incident_id, V, status, lifecycle, factors{S,C,T,L}, explanation, P, severity |
+| `recommendation.start` / `recommendation.saved` | incident_id / instructions, precautions, lifecycle |
+| `recommendation.instruction_dropped` | incident_id, reason, action |
+| `risk.signal` | kind, category, locality_id, detail |
+| `orchestrator.budget_reached` / `deadline_reached` / `scan_failed` | stage, detail / seconds / error |
+| `orchestrator.scan_finished` | status (completed\|partial\|failed), credits, llm_calls, counters |
+
+### Incident (list item)
+
+```json
+{
+ "id": "CIV-20261130-004", "category": "electricity_outage", "kind": "reported",
+ "title": "Power out in Vaishali Nagar since 6 am due to a feeder fault; about 3000 homes affected.",
+ "description": "…",
+ "locality": {"id": "vaishali-nagar", "name": "Vaishali Nagar", "lat": 26.9116, "lng": 75.7432},
+ "localities": [{"id": "vaishali-nagar", "role": "primary", "name_en": "Vaishali Nagar", "name_hi": "वैशाली नगर", "lat": 26.9116, "lng": 75.7432}],
+ "status_claim": "ongoing",
+ "event_start": "2026-11-30T06:00:00+05:30", "event_end": "2026-11-30T12:00:00+05:30",
+ "first_detected_at": "2026-11-30T09:30:00+05:30", "last_updated_at": "2026-11-30T09:30:00+05:30",
+ "verification": {"score": 82.25, "status": "verified"},
+ "severity": {"score": 63.0, "band": "medium"},
+ "lifecycle": "ACTIONABLE",
+ "flags": {"needs_review": false, "stale": false, "contradictory": false, "confirmed_by_notice": false,
+           "requires_human_review": false, "location_unconfirmed": false},
+ "resolution_reason": null
+}
+```
+
+- `verification.status`: `verified | partially_verified | needs_investigation | unverified | conflicting`
+- `lifecycle`: `NEW | VERIFYING | MONITORING | VERIFIED | ACTIONABLE | RESOLVED`
+- `kind=planned` marks an announced shutdown. Put it on the Tomorrow tab when `event_start` is tomorrow.
+- `flags.confirmed_by_notice`: a news report matched an announced shutdown.
+- Suggested pin style: color by `category`, size by `severity.score`, outline by `verification.status`.
+
+### Incident detail (Evidence Chain)
+
+This is the list item plus `impact` and an `evidence_chain` object:
+
+```json
+"evidence_chain": {
+ "sources": [
+  {"id": 5, "url": "https://dainik-sandesh.example/…", "domain": "dainik-sandesh.example", "source_class": "local_news",
+   "weight": 0.7, "title": "मालवीय नगर में सुबह से पानी नहीं आया", "published_at": "2026-11-30T08:00:00+05:30",
+   "event_time": "2026-11-30T06:30:00+05:30", "language": "hi", "locality_id": "malviya-nagar", "stance": "origin",
+   "quote": "मालवीय नगर सेक्टर 3 से 7 में सुबह 6:30 बजे से पानी नहीं आया।", "status_claim": "ongoing",
+   "independent": true, "syndicated_of": null},
+  {"id": 14, "url": "https://water-utility.example/…", "source_class": "utility", "weight": 0.95,
+   "stance": "contradicts", "status_claim": "denied", "quote": "Water supply in Malviya Nagar is normal.", "…": "…"}
+ ],
+ "verification_factors": [
+  {"factor": "S", "value": 85.0, "weight": 0.35, "contribution": 29.75,
+   "explanation": "Strongest supporting source: rajasthan-herald.example (established_news, weight 0.85)"},
+  {"factor": "C", "value": 80.0, "weight": 0.25, "contribution": 20.0, "explanation": "3 independent publisher(s) support the claim -> 2 corroborating beyond the first"}
+ ],
+ "severity_factors": [{"factor": "I", "value": 40.0, "weight": 0.3, "contribution": 12.0, "explanation": "No reported number of people affected (default)"}],
+ "explanation": ["…S…", "…C…", "…T…", "…L…", "A newer high-credibility source contradicts the reports; held for review"],
+ "recommendations": [{"audience": "commuters", "action": "Use JLN Marg instead of the closed Tonk Road stretch near Durgapura flyover until 6 pm",
+                      "reason": "…", "type": "instruction", "source_url": "https://traffic-police.example/…"}],
+ "timeline": [{"ts": "…", "lifecycle": "NEW", "verification_status": "unverified", "verification_score": null,
+               "severity_score": null, "affected_locality_ids": ["malviya-nagar"], "trigger": "detected", "scan_id": 1}],
+ "agent_events": ["same shape as the live feed"]
+}
+```
+
+- `stance`: `origin | supports | contradicts | unrelated | fetch_failed`. Show `fetch_failed` sources greyed out.
+- `independent: false` marks a syndicated copy, which doesn't count toward corroboration.
+- Recommendation `type`: `instruction` items always carry a `source_url`. `precaution` items are general advice with no source.
+- Score formulas (weights live in `backend/app/config/scoring.yaml`):
+  - V = 0.35S + 0.25C + 0.20T + 0.20L
+  - P = 0.30I + 0.25D + 0.20E + 0.15G + 0.10R
+
+### Heatmap
+
+```json
+{"as_of": "2026-11-30T09:30:00+05:30", "window": "24h",
+ "points": [{"lat": 26.9116, "lng": 75.7432, "weight": 0.518, "incident_id": "CIV-20261130-004", "locality_id": "vaishali-nagar", "category": "electricity_outage"}],
+ "needs_attention": [{"locality_id": "vaishali-nagar", "name": "Vaishali Nagar", "score": 0.518}]}
+```
+
+Each point's weight is (severity / 100) × (verification / 100). Only verified and partially verified incidents are included.
+
+### Risk signals
+
+```json
+{"label": "Risk signals are not predictions",
+ "signals": [{"id": 1, "kind": "surge", "category": "water_disruption", "locality_id": "malviya-nagar", "locality_name": "Malviya Nagar",
+              "lat": 26.853, "lng": 75.805, "value": 3.0, "baseline": 0.0,
+              "detail": "3 independent reports in the last 3h vs 0.00 expected from the previous 7 days. Risk signal, not a prediction.",
+              "incident_ids": ["CIV-20261130-005"], "detected_at": "2026-11-30T09:30:00+05:30", "label": "signal, not prediction"}]}
+```
+
+`kind` is `surge` or `recurrence`.
+
+### Ask
+
+```json
+// POST /api/ask {"question": "Is there any electricity disruption near Vaishali Nagar?", "mode": "demo"}
+{"question": "…", "filters": {"category": "electricity_outage", "locality_ids": ["vaishali-nagar"], "when": "now", "parser": "rules"},
+ "answer": "As of 30 Nov 2026, 09:30 AM, 1 matching report(s) for electricity outage in Vaishali Nagar:\nCIV-20261130-004: Power out in Vaishali Nagar since 6 am … (verified, verification 82.25).",
+ "citations": [{"incident_id": "CIV-20261130-004", "source_url": "https://rajasthan-herald.example/…"}],
+ "as_of": "2026-11-30T09:30:00+05:30"}
+```
+
+- With no match, `answer` starts with "No verified reports found" and `citations` is empty.
+- Hindi questions work (for example "कल मानसरोवर में बिजली कटौती?").
+- Too many questions from one IP returns 429.

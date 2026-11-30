@@ -1,0 +1,29 @@
+# Discovery query templates per category and language. {city} / {city_hi} are filled in.
+# No literal dates: replay keys must stay stable (review R2).
+categories:
+  water_disruption:
+    en: ["{city} water supply disruption today", "{city} PHED water supply shutdown"]
+    hi: ["{city_hi} पानी सप्लाई बाधित", "{city_hi} जलापूर्ति बंद रहेगी"]
+    keywords: [water, "water supply", phed, tanker, पानी, जलापूर्ति, पेयजल]
+    corroboration_en: "{locality} {city} water supply"
+    corroboration_hi: "{locality_hi} पानी सप्लाई"
+  electricity_outage:
+    en: ["{city} power cut today areas", "{city} JVVNL power shutdown schedule"]
+    hi: ["{city_hi} बिजली कटौती", "{city_hi} बिजली बंद रहेगी"]
+    keywords: [power, electricity, outage, jvvnl, बिजली, कटौती, विद्युत]
+    corroboration_en: "{locality} {city} power cut"
+    corroboration_hi: "{locality_hi} बिजली कटौती"
+  road_closure:
+    en: ["{city} road closed traffic diversion", "{city} traffic advisory route diverted"]
+    hi: ["{city_hi} ट्रैफिक डायवर्जन", "{city_hi} रास्ता बंद"]
+    keywords: [road, traffic, diversion, closed, ट्रैफिक, डायवर्जन, रास्ता, मार्ग]
+    corroboration_en: "{locality} {city} road closed"
+    corroboration_hi: "{locality_hi} रास्ता बंद"
+revisit:
+  en: "{locality} {city} {term} restored"
+  hi: "{locality_hi} {term_hi} बहाल"
+  terms:
+    water_disruption: {en: "water supply", hi: "जलापूर्ति"}
+    electricity_outage: {en: "power supply", hi: "बिजली"}
+    road_closure: {en: "road reopened", hi: "रास्ता खुला"}
+city_hi: जयपुर

@@ -1,0 +1,223 @@
+# SYNTHETIC demo scenario. All outlets, pages and posts are fictional (.example domains).
+# Built into cassettes with:  python -m app.demo.build
+# The demo then replays those cassettes through the real pipeline (premise 2).
+scenario: jaipur-synthetic
+synthetic: true
+recorded_at: "2026-11-30T09:30:00+05:30"
+description: >
+  Five incidents: a verified power outage (Vaishali Nagar), a water disruption contradicted by the
+  utility (Malviya Nagar), a verified road closure (Tonk Road), a planned shutdown confirmed by a
+  report (Jagatpura, today) and a planned shutdown for tomorrow (Mansarovar and 3 more areas).
+
+# Search rules: a query gets the results of every rule with any term contained in it.
+searches:
+  - terms: ["power"]
+    results: [P2, P10, P12, P13]
+  - terms: ["बिजली"]
+    results: [P1, P3, P11]
+  - terms: ["water"]
+    results: [P5, P6, P7]
+  - terms: ["पानी", "जलापूर्ति"]
+    results: [P4]
+  - terms: ["road", "traffic"]
+    results: [P8, P9]
+
+pages:
+  P1:
+    url: https://dainik-sandesh.example/jaipur/vaishali-nagar-bijli-katauti
+    title: "वैशाली नगर में सुबह 6 बजे से बिजली गुल"
+    snippet: "वैशाली नगर में फीडर खराब होने से करीब 3000 घरों की बिजली गुल।"
+    date: "2026-11-30T07:30:00+05:30"
+    text: >
+      वैशाली नगर में सुबह 6 बजे से बिजली गुल है। फीडर में खराबी के कारण करीब 3000 घरों पर असर पड़ा है।
+      बिजली विभाग के अनुसार दोपहर 12 बजे तक आपूर्ति बहाल होने की उम्मीद है। लोग पानी की मोटर नहीं चला पा रहे।
+    extract:
+      - {category: electricity_outage, is_planned: false, localities: ["वैशाली नगर"],
+         event_start: "2026-11-30T06:00:00+05:30", event_end: "2026-11-30T12:00:00+05:30",
+         published_at: "2026-11-30T07:30:00+05:30", status_claim: ongoing,
+         description: "Power out in Vaishali Nagar since 6 am due to a feeder fault; about 3000 homes affected.",
+         impact: {people: null, households: 3000}, quote: "वैशाली नगर में सुबह 6 बजे से बिजली गुल है।", language: hi}
+  P2:
+    url: https://rajasthan-herald.example/city/vaishali-nagar-power-outage
+    title: "Vaishali Nagar without power since morning after feeder fault"
+    snippet: "Residents of Vaishali Nagar have been without power since 6 am."
+    date: "2026-11-30T08:10:00+05:30"
+    text: >
+      Residents of Vaishali Nagar have been without power since 6 am after a feeder fault, officials said.
+      The discom expects supply to be restored by noon. Residents can register complaints through the
+      discom's official helpline listed on its website.
+    extract:
+      - {category: electricity_outage, is_planned: false, localities: ["Vaishali Nagar"],
+         event_start: "2026-11-30T06:00:00+05:30", event_end: "2026-11-30T12:00:00+05:30",
+         published_at: "2026-11-30T08:10:00+05:30", status_claim: ongoing,
+         description: "Vaishali Nagar without power since 6 am after a feeder fault; restoration expected by noon.",
+         impact: {people: null, households: null},
+         quote: "Residents of Vaishali Nagar have been without power since 6 am after a feeder fault, officials said.", language: en}
+  P3:
+    url: https://pinkcity-times.example/news/vaishali-nagar-bijli
+    title: "वैशाली नगर में सुबह 6 बजे से बिजली गुल"
+    snippet: "वैशाली नगर में फीडर खराब होने से करीब 3000 घरों की बिजली गुल।"
+    date: "2026-11-30T08:20:00+05:30"
+    text: >
+      वैशाली नगर में सुबह 6 बजे से बिजली गुल है। फीडर में खराबी के कारण करीब 3000 घरों पर असर पड़ा है।
+      बिजली विभाग के अनुसार दोपहर 12 बजे तक आपूर्ति बहाल होने की उम्मीद है। लोग पानी की मोटर नहीं चला पा रहे।
+    extract:
+      - {category: electricity_outage, is_planned: false, localities: ["वैशाली नगर"],
+         event_start: "2026-11-30T06:00:00+05:30", event_end: "2026-11-30T12:00:00+05:30",
+         published_at: "2026-11-30T08:20:00+05:30", status_claim: ongoing,
+         description: "Power out in Vaishali Nagar since 6 am due to a feeder fault.",
+         impact: {people: null, households: 3000}, quote: "वैशाली नगर में सुबह 6 बजे से बिजली गुल है।", language: hi}
+  P4:
+    url: https://dainik-sandesh.example/jaipur/malviya-nagar-pani-nahi
+    title: "मालवीय नगर में सुबह से पानी नहीं आया"
+    snippet: "मालवीय नगर सेक्टर 3 से 7 में सुबह से जलापूर्ति ठप।"
+    date: "2026-11-30T08:00:00+05:30"
+    text: >
+      मालवीय नगर सेक्टर 3 से 7 में सुबह 6:30 बजे से पानी नहीं आया। लोगों ने टैंकर मंगवाए।
+      स्थानीय निवासियों का कहना है कि पाइपलाइन में लीकेज है।
+    extract:
+      - {category: water_disruption, is_planned: false, localities: ["मालवीय नगर"],
+         event_start: "2026-11-30T06:30:00+05:30", event_end: null,
+         published_at: "2026-11-30T08:00:00+05:30", status_claim: ongoing,
+         description: "No water in Malviya Nagar sectors 3 to 7 since 6:30 am; residents suspect a pipeline leak.",
+         impact: {people: null, households: null}, quote: "मालवीय नगर सेक्टर 3 से 7 में सुबह 6:30 बजे से पानी नहीं आया।", language: hi}
+  P5:
+    url: https://rajasthan-herald.example/city/malviya-nagar-water-supply-hit
+    title: "Water supply hit in parts of Malviya Nagar"
+    snippet: "Several sectors of Malviya Nagar reported no water supply on Monday morning."
+    date: "2026-11-30T08:40:00+05:30"
+    text: >
+      Several sectors of Malviya Nagar reported no water supply this morning. Residents said taps went dry
+      around 6:30 am. The water department had not issued a statement at the time of writing.
+    extract:
+      - {category: water_disruption, is_planned: false, localities: ["Malviya Nagar"],
+         event_start: "2026-11-30T06:30:00+05:30", event_end: null,
+         published_at: "2026-11-30T08:40:00+05:30", status_claim: ongoing,
+         description: "Several sectors of Malviya Nagar reported no water supply this morning.",
+         impact: {people: null, households: null}, quote: "Several sectors of Malviya Nagar reported no water supply this morning.", language: en}
+  P6:
+    url: https://social.example/post/88231
+    title: "No water in Malviya Nagar sector 5"
+    snippet: "No water in Malviya Nagar sector 5 since morning. Anyone else?"
+    date: "2026-11-30T08:50:00+05:30"
+    text: "No water in Malviya Nagar sector 5 since morning. Anyone else?"
+    extract:
+      - {category: water_disruption, is_planned: false, localities: ["Malviya Nagar"],
+         event_start: "2026-11-30T06:30:00+05:30", event_end: null,
+         published_at: "2026-11-30T08:50:00+05:30", status_claim: ongoing,
+         description: "A resident reports no water in Malviya Nagar sector 5 since morning.",
+         impact: {people: null, households: null}, quote: "No water in Malviya Nagar sector 5 since morning.", language: en}
+  P7:
+    url: https://water-utility.example/notices/2026-11-30-supply-status
+    title: "Water supply status, 30 November"
+    snippet: "Water supply in Malviya Nagar is normal. This morning's disruption affected the Jhalana Doongri zone."
+    date: "2026-11-30T09:10:00+05:30"
+    text: >
+      Water supply in Malviya Nagar is normal. This morning's disruption affected the Jhalana Doongri
+      pipeline zone and repair work is under way there. Residents of Malviya Nagar facing low pressure
+      may file a complaint through the department's official complaint portal.
+    extract:
+      - {category: water_disruption, is_planned: false, localities: ["Jhalana Doongri"],
+         event_start: "2026-11-30T06:00:00+05:30", event_end: null,
+         published_at: "2026-11-30T09:10:00+05:30", status_claim: ongoing,
+         description: "Water disruption in the Jhalana Doongri pipeline zone; repairs under way.",
+         impact: {people: null, households: null}, quote: "This morning's disruption affected the Jhalana Doongri pipeline zone and repair work is under way there.", language: en}
+  P8:
+    url: https://traffic-police.example/advisory/tonk-road-2026-11-30
+    title: "Traffic advisory: Tonk Road closed near Durgapura flyover"
+    snippet: "Tonk Road will remain closed near Durgapura flyover from 8 am to 6 pm."
+    date: "2026-11-30T07:00:00+05:30"
+    text: >
+      Traffic advisory: Tonk Road will remain closed near Durgapura flyover from 8 am to 6 pm on
+      30 November for construction work. Traffic is diverted via JLN Marg. Commuters are advised to
+      plan their travel accordingly.
+    extract:
+      - {category: road_closure, is_planned: false, localities: ["Tonk Road"],
+         event_start: "2026-11-30T08:00:00+05:30", event_end: "2026-11-30T18:00:00+05:30",
+         published_at: "2026-11-30T07:00:00+05:30", status_claim: ongoing,
+         description: "Tonk Road closed near Durgapura flyover from 8 am to 6 pm; traffic diverted via JLN Marg.",
+         impact: {people: null, households: null}, quote: "Tonk Road will remain closed near Durgapura flyover from 8 am to 6 pm on 30 November for construction work.", language: en}
+  P9:
+    url: https://rajasthan-herald.example/city/tonk-road-closure-commuters
+    title: "Tonk Road closure slows morning commute"
+    snippet: "Commuters faced long queues after a stretch of Tonk Road was closed near Durgapura."
+    date: "2026-11-30T08:15:00+05:30"
+    text: >
+      Commuters faced long queues after a stretch of Tonk Road near Durgapura flyover was closed this
+      morning for construction work. Police have diverted traffic.
+    extract:
+      - {category: road_closure, is_planned: false, localities: ["Tonk Road"],
+         event_start: "2026-11-30T08:00:00+05:30", event_end: null,
+         published_at: "2026-11-30T08:15:00+05:30", status_claim: ongoing,
+         description: "A stretch of Tonk Road near Durgapura flyover closed this morning; traffic diverted.",
+         impact: {people: null, households: null}, quote: "Commuters faced long queues after a stretch of Tonk Road near Durgapura flyover was closed this morning for construction work.", language: en}
+  P10:
+    url: https://power-utility.example/shutdowns/2026-11-30-jagatpura.pdf
+    title: "Planned shutdown notice: Jagatpura, Sitapura"
+    snippet: "Planned maintenance shutdown on 30 November from 9 am to 1 pm."
+    date: "2026-11-29T18:00:00+05:30"
+    text: >
+      Planned shutdown notice. Power supply will remain off on 30 November 2026 from 9 am to 1 pm
+      for maintenance in the following areas: Jagatpura, Sitapura.
+    extract:
+      - {category: electricity_outage, is_planned: true, localities: ["Jagatpura", "Sitapura"],
+         event_start: "2026-11-30T09:00:00+05:30", event_end: "2026-11-30T13:00:00+05:30",
+         published_at: "2026-11-29T18:00:00+05:30", status_claim: scheduled,
+         description: "Planned power shutdown in Jagatpura and Sitapura on 30 November, 9 am to 1 pm.",
+         impact: {people: null, households: null}, quote: "Power supply will remain off on 30 November 2026 from 9 am to 1 pm for maintenance", language: en}
+  P11:
+    url: https://dainik-sandesh.example/jaipur/jagatpura-bijli-band
+    title: "जगतपुरा में सुबह 9 बजे से बिजली बंद"
+    snippet: "जगतपुरा में सुबह 9 बजे से बिजली बंद, लोग परेशान।"
+    date: "2026-11-30T09:20:00+05:30"
+    text: "जगतपुरा में सुबह 9 बजे से बिजली बंद है। रखरखाव के कारण कटौती की गई है।"
+    extract:
+      - {category: electricity_outage, is_planned: false, localities: ["जगतपुरा"],
+         event_start: "2026-11-30T09:00:00+05:30", event_end: null,
+         published_at: "2026-11-30T09:20:00+05:30", status_claim: ongoing,
+         description: "Power off in Jagatpura since 9 am for maintenance.",
+         impact: {people: null, households: null}, quote: "जगतपुरा में सुबह 9 बजे से बिजली बंद है।", language: hi}
+  P12:
+    url: https://power-utility.example/shutdowns/2026-12-01-mansarovar.pdf
+    title: "Planned shutdown notice: Mansarovar and nearby areas"
+    snippet: "Planned shutdown on 1 December from 10 am to 2 pm."
+    date: "2026-11-29T18:00:00+05:30"
+    text: >
+      Planned shutdown notice. Power supply will remain off on 1 December 2026 from 10 am to 2 pm for
+      line maintenance in: Mansarovar, Gopalpura, Triveni Nagar, Durgapura.
+    extract:
+      - {category: electricity_outage, is_planned: true, localities: ["Mansarovar", "Gopalpura", "Triveni Nagar", "Durgapura"],
+         event_start: "2026-12-01T10:00:00+05:30", event_end: "2026-12-01T14:00:00+05:30",
+         published_at: "2026-11-29T18:00:00+05:30", status_claim: scheduled,
+         description: "Planned power shutdown on 1 December, 10 am to 2 pm, in Mansarovar, Gopalpura, Triveni Nagar and Durgapura.",
+         impact: {people: null, households: null}, quote: "Power supply will remain off on 1 December 2026 from 10 am to 2 pm for line maintenance", language: en}
+  P13:
+    url: https://social.example/post/88302
+    title: "Power cut in Shanti Vihar colony"
+    snippet: "Power cut in Shanti Vihar colony since 7am, no update from anyone."
+    date: "2026-11-30T08:30:00+05:30"
+    text: "Power cut in Shanti Vihar colony since 7am, no update from anyone."
+    extract:
+      - {category: electricity_outage, is_planned: false, localities: ["Shanti Vihar colony"],
+         event_start: "2026-11-30T07:00:00+05:30", event_end: null,
+         published_at: "2026-11-30T08:30:00+05:30", status_claim: ongoing,
+         description: "A resident reports a power cut in Shanti Vihar colony since 7 am.",
+         impact: {people: null, households: null}, quote: "Power cut in Shanti Vihar colony since 7am", language: en}
+
+# Stance judgments, per claim locality, per page. Missing = unrelated.
+stance:
+  malviya-nagar:
+    P7: {stance: contradicts, status_claim: denied, locality: "Malviya Nagar", event_time: null,
+         quote: "Water supply in Malviya Nagar is normal."}
+
+# Confirmed instructions per incident (category:primary_locality). Each cites a page.
+recommend:
+  "electricity_outage:vaishali-nagar":
+    - {audience: residents, action: "Register the outage through the discom's official helpline listed on its website",
+       reason: "The report says complaints can be registered there", page: P2}
+  "road_closure:tonk-road":
+    - {audience: commuters, action: "Use JLN Marg instead of the closed Tonk Road stretch near Durgapura flyover until 6 pm",
+       reason: "The traffic advisory diverts traffic via JLN Marg from 8 am to 6 pm", page: P8}
+  "electricity_outage:jagatpura":
+    - {audience: residents, action: "Expect power to return after 1 pm, when the announced maintenance window ends",
+       reason: "The shutdown notice lists 9 am to 1 pm", page: P10}
