@@ -16,6 +16,9 @@ from app.api.routes import router
 from app.config import APP_DIR, BACKEND_DIR, get_settings
 
 log = logging.getLogger("civicpulse")
+# httpx logs request URLs at INFO and Scrapingdog URLs carry the API key: keep them out of server logs.
+for _name in ("httpx", "httpcore"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
 
 
 async def _scheduler() -> None:

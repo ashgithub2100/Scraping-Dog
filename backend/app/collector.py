@@ -81,6 +81,13 @@ def release_lock() -> None:
         pass
 
 
+def quiet_http_logs() -> None:
+    """httpx logs every request URL at INFO, and Scrapingdog URLs carry the API key as a query
+    parameter: never let them reach the console or a log file."""
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 def check_ready() -> list[str]:
     s = get_settings()
     problems = []
@@ -102,7 +109,7 @@ async def scan_once(categories: list[str] | None) -> None:
         log.exception("scan failed to start: %s", exc)
         return
     row = orchestrator.scan_summary(scan_id)
-    log.info("scan %s %s in %.0fs: credits=%s llm=%s incidents_touched=%s", scan_id, row.get("status"),
+    log.info("scan %s %s in %.0fs: credits=%s llm_calls=%s incidents_touched=%s", scan_id, row.get("status"),
              time.time() - t, row.get("credits_used"), row.get("llm_calls"), row.get("touched"))
 
 
@@ -134,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--categories", help="comma-separated subset of: " + ",".join(CATEGORIES))
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    quiet_http_logs()
 
     problems = check_ready()
     if problems:

@@ -677,7 +677,7 @@ def scan_summary(scan_id: int, db_mode: str = "live") -> dict:
         if not row:
             return {}
         return {"status": row.status, "credits_used": row.credits_used, "llm_calls": row.llm_calls,
-                "touched": (row.summary or {}).get("counters", {}).get("incidents_touched")}
+                "touched": len((row.summary or {}).get("incidents_touched") or [])}
 
 
 async def start_scan(mode: str, categories: list[str] | None = None, *, background: bool = True,

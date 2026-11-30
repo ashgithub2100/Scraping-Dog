@@ -32,6 +32,7 @@ ALLOWED = {
     (ACTIONABLE, RESOLVED),
     (MONITORING, RESOLVED),
     (VERIFYING, RESOLVED),
+    (NEW, RESOLVED),  # unplaced reports are never verified; they still expire
 }
 
 
@@ -86,8 +87,8 @@ def after_recommendations(current: str) -> StateChange:
 
 
 def expire_if_unsupported(current: str, last_support: datetime | None, now: datetime, hours: float) -> StateChange | None:
-    if current == MONITORING and last_support and now - last_support > timedelta(hours=hours):
-        check(MONITORING, RESOLVED)
+    if current in (NEW, MONITORING) and last_support and now - last_support > timedelta(hours=hours):
+        check(current, RESOLVED)
         return StateChange(RESOLVED, False, False, "no support for 72h", "expired_unverified")
     return None
 
@@ -97,7 +98,7 @@ def end_if_schedule_over(current: str, kind: str, event_end: datetime | None, no
     """A planned shutdown or closure whose announced window ended (plus a grace period) is over:
     resolve it instead of leaving a past diversion "monitoring". Reported incidents never resolve
     on a schedule; they need restoration evidence."""
-    if kind != "planned" or event_end is None or current not in (MONITORING, VERIFIED, ACTIONABLE):
+    if kind != "planned" or event_end is None or current not in (NEW, MONITORING, VERIFIED, ACTIONABLE):
         return None
     if now - event_end <= timedelta(hours=grace_hours):
         return None

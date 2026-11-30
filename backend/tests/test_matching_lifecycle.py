@@ -111,3 +111,16 @@ def test_planned_event_resolves_when_its_window_is_over_but_reported_does_not():
     assert ch.lifecycle == lc.RESOLVED and ch.resolution_reason == "schedule_ended"
     assert lc.end_if_schedule_over(lc.MONITORING, "planned", end, end + timedelta(hours=1)) is None   # grace
     assert lc.end_if_schedule_over(lc.ACTIONABLE, "reported", end, end + timedelta(days=2)) is None  # needs evidence
+
+
+def test_unplaced_old_items_expire_instead_of_staying_new_forever():
+    from datetime import datetime, timedelta, timezone
+
+    from app.scoring import lifecycle as lc
+    ist = timezone(timedelta(hours=5, minutes=30))
+    now = datetime(2026, 11, 30, 17, tzinfo=ist)
+    old_notice = lc.end_if_schedule_over(lc.NEW, "planned", datetime(2024, 1, 18, tzinfo=ist), now)
+    assert old_notice.lifecycle == lc.RESOLVED and old_notice.resolution_reason == "schedule_ended"
+    old_report = lc.expire_if_unsupported(lc.NEW, now - timedelta(days=5), now, 72)
+    assert old_report.lifecycle == lc.RESOLVED and old_report.resolution_reason == "expired_unverified"
+    assert lc.expire_if_unsupported(lc.NEW, now - timedelta(hours=3), now, 72) is None

@@ -50,3 +50,12 @@ def test_running_scan_in_another_process_blocks_a_new_live_scan(monkeypatch):
     with pytest.raises(orchestrator.ScanBusy) as busy:
         asyncio.run(orchestrator.start_scan("live", background=False))
     assert busy.value.scan_id == 41 and not orchestrator._lock.locked()
+
+
+def test_request_urls_with_the_api_key_are_never_logged(caplog):
+    import logging
+
+    collector.quiet_http_logs()
+    with caplog.at_level(logging.INFO):
+        logging.getLogger("httpx").info("HTTP Request: GET https://api.scrapingdog.com/google?api_key=SECRET")
+    assert "SECRET" not in caplog.text
