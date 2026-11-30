@@ -2,7 +2,7 @@
 
 Multi-agent civic incident intelligence for Jaipur. It **discovers** water, electricity and road disruptions on the live web through Scrapingdog. It **verifies** them against independent sources, scoring the evidence in code. Then it **recommends** what affected people should do. Every decision is traceable through the Evidence Chain.
 
-The home page serves the Resident Bulletin, an interactive frontend demo with fictional Jaipur notices. The backend API is documented in [docs/API.md](docs/API.md).
+The home page shows the four source articles from the recorded Jaipur scenario. Filter by category in Resident Bulletin, locality in Jaipur Area Board, or publisher in Evidence Desk. The footer opens a separate fictional water-supply replay. To refresh the bundled archive after editing the fixture, run `python -m app.demo.export_bulletin` from `backend/`. The backend API is documented in [docs/API.md](docs/API.md).
 
 ## Run (Windows, PowerShell)
 

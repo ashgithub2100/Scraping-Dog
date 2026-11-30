@@ -7,6 +7,8 @@
   <title>CivicPulse · Jaipur</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="jaipur-reports.js" defer></script>
+  <script src="archive.js" defer></script>
   <script src="cityscape.js" defer></script>
 </head>
 <body data-concept="bulletin">
@@ -31,6 +33,11 @@
       <div class="history" id="history" hidden><span>Historical update</span><button id="latest">Return to latest</button></div>
       </div>
       <canvas class="cityscape" width="530" height="190" aria-hidden="true"></canvas>
+    </section>
+    <section id="archive" hidden aria-label="Recorded Jaipur reports">
+      <label for="report-filter" id="report-filter-label">Filter reports</label>
+      <select id="report-filter"></select>
+      <div id="report-list"></div>
     </section>
     <section class="resident-advisory" aria-labelledby="your-sector">
       <div><h2 id="your-sector">Your sector</h2>
@@ -90,7 +97,7 @@
         </div>
       </details>
     </div>
-    <footer>Sample notices and service updates are fictional.</footer>
+    <footer><span id="data-note">Sample notices and service updates are fictional.</span> <a id="dataset-switch" href="?">View recorded Jaipur reports</a></footer>
   </main>
   </div>
 </body>

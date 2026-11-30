@@ -261,6 +261,11 @@ details.card > summary { padding-block: 1.15rem; }
 details.card > summary::after { right: .7rem; }
 details.card > summary span { max-width: 78ch; }
 .workspace .comparison { padding: 0; gap: .4rem; }
+.archive-view :is(.resident-advisory, .grid, .replay-track, .story-controls, .history) { display: none !important; }
+#report-filter { margin: 0 0 1rem .5rem; max-width: 75%; padding: .5rem; font: inherit; border-radius: .5rem; }
+#report-list { display: grid; gap: .8rem; }
+#report-list blockquote { margin: .8rem 0; }
+#report-list a, #dataset-switch { color: inherit; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .workspace .comparison a { border-radius: 9px; border: 1px solid transparent; }
 .comparison a:hover { text-decoration: underline; text-underline-offset: .2em; }
 [data-concept="bulletin"] .comparison a[aria-current="page"] { background: #164a41; color: white; }

@@ -165,6 +165,7 @@ function selectUpdate(update) {
   byId("history").hidden = current === updates.length - 1;
   navLinks.forEach(link => {
     const params = new URLSearchParams({ view: link.dataset.view, notice: String(current + 1) });
+    if (new URLSearchParams(location.search).get("dataset") === "sample") params.set("dataset", "sample");
     link.href = "?" + params.toString();
   });
   byId("clock").textContent = update.time + " IST";
