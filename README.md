@@ -56,6 +56,25 @@ The synthetic demo produces:
 4. Run a `record` scan to capture a real scenario under `fixtures/cassettes/real-<date>/`. To replay it, set `DEMO_SCENARIO` to that folder name.
 5. After any prompt edit, run `python -m app.cassettes verify` to list recordings made with the older prompt.
 
+## Prompt eval
+
+`backend/evals/cases.yaml` holds 12 labeled pages and 6 stance cases, all from fictional outlets:
+- 6 Hindi and 6 English pages
+- 2 notices with text pulled from PDFs
+- 2 archived stories reposted today
+- an incident in another city, which must be ignored
+- a hidden prompt-injection line, which must be ignored
+
+The runner uses the production prompt builders and the production Gemini client. It reports accuracy for each field (category, locality, event time, status, planned, detection, stance), and every metric must reach 80%.
+
+```powershell
+cd backend
+.venv\Scripts\python -m evals.run
+.venv\Scripts\python -m evals.run --from evals\results\run-<time>.json
+```
+
+The first command needs `GEMINI_API_KEY` and saves its predictions to `evals/results/`. The second rescores a saved run without any API calls. Run the eval after every prompt edit, then `python -m app.demo.build` to refresh the demo recordings.
+
 ## Tests
 
 ```powershell
