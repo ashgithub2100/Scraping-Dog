@@ -12,6 +12,7 @@ from app.agents.common import Candidate, DiscoveryResult, Page
 from app.config import get_settings, queries_config, scoring_config, sources_config
 from app.scoring.matching import is_syndicated_copy
 from app.services import llm, scrapingdog
+from app.services.city import current
 from app.services.budget import BudgetExceeded
 from app.services.clock import parse_dt
 from app.services.context import ScanContext
@@ -25,12 +26,12 @@ VALID_CATEGORIES = {"water_disruption", "electricity_outage", "road_closure"}
 
 def build_queries(category: str) -> list[tuple[str, str]]:
     cfg = queries_config()
-    city = get_settings().city
+    city = current().name
     cat = cfg["categories"][category]
-    out = [(q.format(city=city, city_hi=cfg["city_hi"]), "en") for q in cat["en"]]
-    out += [(q.format(city=city, city_hi=cfg["city_hi"]), "hi") for q in cat["hi"]]
+    out = [(q.format(city=city, city_hi=current().name_hi), "en") for q in cat["en"]]
+    out += [(q.format(city=city, city_hi=current().name_hi), "hi") for q in cat["hi"]]
     if get_settings().scrapingdog_x_enabled and cat.get("x"):
-        out.append((cat["x"].format(city=city, city_hi=cfg["city_hi"]), "hi"))
+        out.append((cat["x"].format(city=city, city_hi=current().name_hi), "hi"))
     return out
 
 
@@ -39,9 +40,9 @@ def build_news_queries(category: str) -> list[tuple[str, str]]:
     if not get_settings().scrapingdog_news_enabled:
         return []
     cfg = queries_config()
-    city = get_settings().city
+    city = current().name
     news = cfg["categories"][category].get("news") or {}
-    return [(q.format(city=city, city_hi=cfg["city_hi"]), lang) for lang, q in news.items()]
+    return [(q.format(city=city, city_hi=current().name_hi), lang) for lang, q in news.items()]
 
 
 X_STATUS = re.compile(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/[^/]+/status/(\d+)")
@@ -68,7 +69,7 @@ def rank_results(category: str, results: Iterable[dict]) -> list[dict]:
     keywords = [k.lower() for k in queries_config()["categories"][category]["keywords"]]
     hints = set(search_hint_domains())
     s = get_settings()
-    city = [s.city.lower(), queries_config().get("city_hi", "").lower()]
+    city = [current().name.lower(), current().name_hi.lower()]
 
     def score(r: dict) -> tuple:
         blob = f"{r.get('title', '')} {r.get('snippet', '')} {r.get('url', '')}".lower()
@@ -321,7 +322,7 @@ async def place_unknown_areas(ctx: ScanContext, candidates: list[Candidate]) -> 
                 names.append(n)
     for name in names[: s.maps_lookups_per_scan]:
         try:
-            results = await scrapingdog.maps_search(ctx, f"{name}, {s.city}, Rajasthan", stage="discovery")
+            results = await scrapingdog.maps_search(ctx, f"{name}, {current().name}, {current().state}", stage="discovery")
         except BudgetExceeded:
             break
         except (ExternalCallError, ReplayMiss) as exc:

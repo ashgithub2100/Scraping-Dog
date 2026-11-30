@@ -13,6 +13,7 @@ import threading
 from pathlib import Path
 
 from app.config import BACKEND_DIR, DATA_DIR
+from app.services.city import current, in_city
 
 PLACES_FILE = BACKEND_DIR / "data" / "places_from_maps.json"
 JAIPUR_BBOX = (26.70, 27.10, 75.55, 76.05)  # lat min, lat max, lng min, lng max
@@ -38,7 +39,9 @@ def _norm(text: str) -> str:
     text = unicodedata.normalize("NFC", text or "").lower()
     # explicit punctuation list: \W would also strip Devanagari vowel signs
     text = re.sub(r"[\-_.,/()?!:;'\"|।॥“”‘’]+", " ", text)
-    text = re.sub(r"\b(jaipur|जयपुर|area|colony|क्षेत्र|इलाका|इलाके)\b", " ", text)
+    city = current()
+    words = ["jaipur", "जयपुर", city.name.lower(), city.name_hi, "area", "colony", "क्षेत्र", "इलाका", "इलाके"]
+    text = re.sub(r"\b(" + "|".join(re.escape(w) for w in dict.fromkeys(words)) + r")\b", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -89,8 +92,8 @@ class Gazetteer:
 
 
 def in_jaipur(lat: float, lng: float) -> bool:
-    lo_lat, hi_lat, lo_lng, hi_lng = JAIPUR_BBOX
-    return lo_lat <= lat <= hi_lat and lo_lng <= lng <= hi_lng
+    """Inside the CURRENT city (kept under its old name: Jaipur was the first city)."""
+    return in_city(lat, lng)
 
 
 def norm_name(text: str) -> str:
@@ -105,43 +108,64 @@ def _read_places(path: Path) -> dict:
 
 
 _lock = threading.Lock()
-_cache: dict = {"key": None, "gz": None}
+_cache: dict = {}
+_rlock = threading.Lock()  # one writer of the places file per process
 
 
 def get_gazetteer() -> Gazetteer:
-    """Hand-built list + Maps places. Rebuilt only when the places file changes (cheap stat per call)."""
+    """The CURRENT city's areas: Jaipur's hand-built list (only for Jaipur) + Maps places found for this
+    city. Rebuilt only when the places file changes (cheap stat per call)."""
+    city = current().slug
     path = PLACES_FILE
     try:
-        key = (str(path), path.stat().st_mtime_ns)
+        mtime = path.stat().st_mtime_ns
     except OSError:
-        key = (str(path), None)
+        mtime = None
     with _lock:
-        if _cache["key"] != key:
-            base = json.loads((DATA_DIR / "jaipur_localities.json").read_text(encoding="utf-8"))["localities"]
-            extra = _read_places(path).get("places", []) if key[1] is not None else []
+        hit = _cache.get(city)
+        if not hit or hit[0] != mtime:
+            base = []
+            if city == "jaipur":
+                base = json.loads((DATA_DIR / "jaipur_localities.json").read_text(encoding="utf-8"))["localities"]
+            extra = [p for p in (_read_places(path).get("places", []) if mtime is not None else [])
+                     if p.get("city", "jaipur") == city]
             known = {r["id"] for r in base}
-            _cache.update(key=key, gz=Gazetteer(base + [p for p in extra if p["id"] not in known]))
-        return _cache["gz"]
+            hit = (mtime, Gazetteer(base + [p for p in extra if p["id"] not in known]))
+            _cache[city] = hit
+        return hit[1]
+
+
+def _rejected_key(name: str) -> str:
+    city = current().slug
+    return norm_name(name) if city == "jaipur" else f"{city}:{norm_name(name)}"
 
 
 def maps_rejected(name: str) -> bool:
-    return norm_name(name) in set(_read_places(PLACES_FILE).get("rejected", []))
+    return _rejected_key(name) in set(_read_places(PLACES_FILE).get("rejected", []))
 
 
 def save_maps_result(name: str, place: dict | None) -> Locality | None:
     """Persist one Maps lookup (accepted place or rejected name) so no name is ever paid for twice."""
+    with _rlock:
+        return _save_maps_result(name, place)
+
+
+def _save_maps_result(name: str, place: dict | None) -> Locality | None:
     data = _read_places(PLACES_FILE)
+    city = current().slug
     key = norm_name(name)
     if place is None:
-        if key not in data.setdefault("rejected", []):
-            data["rejected"].append(key)
+        if _rejected_key(name) not in data.setdefault("rejected", []):
+            data["rejected"].append(_rejected_key(name))
         loc = None
     else:
         slug = re.sub(r"[^a-z0-9]+", "-", norm_name(place["title"]).encode("ascii", "ignore").decode().lower()).strip("-")
-        pid = "maps-" + (slug or str(abs(hash(place.get("place_id") or key)) % 10**8))
+        prefix = "maps-" if city == "jaipur" else f"maps-{city}-"
+        pid = prefix + (slug or str(abs(hash(place.get("place_id") or key)) % 10**8))
         rec = next((p for p in data.setdefault("places", []) if p["id"] == pid), None)
         if rec is None:
-            rec = {"id": pid, "name_en": place["title"], "name_hi": name if DEVANAGARI.search(name) else place["title"],
+            rec = {"id": pid, "city": city, "name_en": place["title"],
+                   "name_hi": name if DEVANAGARI.search(name) else place["title"],
                    "aliases": [], "lat": round(place["lat"], 5), "lng": round(place["lng"], 5), "zone": "maps",
                    "source": "google_maps", "place_id": place.get("place_id"), "address": place.get("address", "")}
             data["places"].append(rec)

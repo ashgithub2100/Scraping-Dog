@@ -445,3 +445,10 @@ body[data-concept="warning"] { --hero: #3a2708; --glow: #8a5a12; --light: #ffe7a
   .pill.toggle, .legend-note { margin-left: 0; }
   .stage-track { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* state / city picker in the header */
+.city-picker { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+.city-picker label { font-size: .78rem; opacity: .8; }
+.city-picker select { font: inherit; font-size: .9rem; padding: .3rem .5rem; border-radius: 8px; border: 1px solid #ffffff55; background: #ffffff1a; color: inherit; max-width: 14rem; }
+.city-picker select option { color: #172822; }
+@media (max-width: 740px) { .city-picker label { display: none; } .city-picker select { max-width: 9.5rem; } }

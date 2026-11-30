@@ -1,6 +1,6 @@
 # CivicPulse AI
 
-**Live, evidence-backed civic incident intelligence for Jaipur.** CivicPulse watches the web for
+**Live, evidence-backed civic incident intelligence for cities across India.** Pick a state and city at the top of any board (71 cities across all 36 states and union territories, `backend/app/config/cities.yaml`; Jaipur also has a hand-built area list, other cities place areas with Google Maps).** CivicPulse watches the web for
 **power cuts, water supply disruptions and road closures**. It verifies each one against independent
 sources and tells residents what is affected and what to do. Every claim on screen links back to the
 source sentence it came from.
@@ -101,7 +101,9 @@ Run two processes:
 
 ### Collector options
 
-- `--once` runs one scan and exits. Use it with Windows Task Scheduler or cron.
+- By default it scans **every city** each cycle (stalest first), with **one parallel worker per Scrapingdog key** (`SCRAPINGDOG_API_KEY`, `_2`, `_3`, `_4`; each key has its own credits and a 5-request concurrency limit). `--cities jaipur,delhi` limits the cities; `--parallel 2` limits the workers.
+- `DAILY_CREDIT_CAP` (default 6500 in `.env`) caps credits per day across all cities and keys; when it is reached, workers stop until the next cycle. A full pass over all cities costs about 10–15k credits, so with 4 keys (200k a month) every city is refreshed about every two days.
+- `--once` runs one cycle and exits. Use it with Windows Task Scheduler or cron.
 - `--interval 360` changes the pace. Intervals under 30 minutes are refused.
 - `--categories electricity_outage,water_disruption` scans a subset of categories.
 - Run **one** collector. It holds `backend/collector.lock`, and a second copy exits. A crashed

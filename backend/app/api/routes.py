@@ -24,6 +24,7 @@ from app.db.models import AgentEvent, Incident, IncidentLocality, RiskSignal, Sc
 from app.db.session import get_engine
 from app.scoring.lifecycle import ACTIVE, RESOLVED
 from app.services import ask as ask_service
+from app.services.city import all_cities, current
 from app.services.clock import Clock, from_db
 from app.services.transport import LiveTransport
 
@@ -32,8 +33,9 @@ DB = "live"
 
 
 def last_scans(s: Session) -> dict:
-    latest = s.exec(select(Scan).order_by(Scan.id.desc())).first()
-    done = s.exec(select(Scan).where(Scan.status.in_(["completed", "partial"])).order_by(Scan.id.desc())).first()
+    latest = s.exec(select(Scan).where(Scan.city == current().slug).order_by(Scan.id.desc())).first()
+    done = s.exec(select(Scan).where(Scan.city == current().slug, Scan.status.in_(["completed", "partial"]))
+                  .order_by(Scan.id.desc())).first()
     return {"latest_scan": ser.scan_json(latest) if latest else None,
             "last_updated_at": ser.iso(done.finished_at) if done else None}
 
@@ -61,7 +63,9 @@ def meta() -> dict:
     s = get_settings()
     with Session(get_engine(DB)) as db:
         scans = last_scans(db)
-    return {"mode": "live", "now": ser.iso(Clock().now()), "categories": list(CATEGORIES), "city": s.city,
+    c = current()
+    return {"mode": "live", "now": ser.iso(Clock().now()), "categories": list(CATEGORIES), "city": c.name,
+            "city_slug": c.slug, "state": c.state, "center": {"lat": c.lat, "lng": c.lng},
             "scan_interval_minutes": s.scheduler_interval_minutes, **scans}
 
 
@@ -69,6 +73,23 @@ def meta() -> dict:
 def localities() -> list[dict]:
     from app.services.gazetteer import get_gazetteer
     return [l.as_dict() for l in get_gazetteer().all()]
+
+
+@router.get("/cities")
+def cities() -> dict:
+    """Every covered city, grouped by state, with open / total report counts and the last scan time."""
+    from sqlalchemy import case, func
+    with Session(get_engine(DB)) as s:
+        counts = {c: (int(o or 0), int(t or 0)) for c, o, t in s.exec(
+            select(Incident.city, func.sum(case((Incident.lifecycle != RESOLVED, 1), else_=0)), func.count())
+            .group_by(Incident.city)).all()}
+        scanned = dict(s.exec(select(Scan.city, func.max(Scan.finished_at)).group_by(Scan.city)).all())
+    states: dict[str, list[dict]] = defaultdict(list)
+    for c in all_cities().values():
+        o, t = counts.get(c.slug, (0, 0))
+        states[c.state].append({**c.as_dict(), "open": o, "total": t, "last_scan_at": ser.iso(scanned.get(c.slug))})
+    return {"default": "jaipur",
+            "states": [{"state": st, "cities": sorted(rows, key=lambda r: r["name"])} for st, rows in sorted(states.items())]}
 
 
 # ------------------------------------------------------------------ scans
@@ -85,7 +106,7 @@ async def create_scan(body: ScanRequest, x_admin_token: str | None = Header(defa
         raise HTTPException(401, "Scans need the X-Admin-Token header (set ADMIN_TOKEN in .env). "
                                  "The collector (python -m app.collector) runs scans automatically.")
     try:
-        scan_id, db_mode = await orchestrator.start_scan("live", body.categories)
+        scan_id, db_mode = await orchestrator.start_scan("live", body.categories, city=current().slug)
     except orchestrator.ScanBusy as busy:
         return JSONResponse(status_code=409, content={
             "detail": "A scan is already running; attach to its stream.", "scan_id": busy.scan_id,
@@ -100,7 +121,7 @@ async def create_scan(body: ScanRequest, x_admin_token: str | None = Header(defa
 @router.get("/scans")
 def list_scans(limit: int = Query(20, le=100)) -> list[dict]:
     with Session(get_engine(DB)) as s:
-        rows = s.exec(select(Scan).order_by(Scan.id.desc()).limit(limit)).all()
+        rows = s.exec(select(Scan).where(Scan.city == current().slug).order_by(Scan.id.desc()).limit(limit)).all()
         return [ser.scan_json(r) for r in rows]
 
 
@@ -174,7 +195,7 @@ def list_incidents(
 ) -> dict:
     now = Clock().now()
     with Session(get_engine(DB)) as s:
-        stmt = select(Incident)
+        stmt = select(Incident).where(Incident.city == current().slug)
         if scope == "open" or (scope is None and not include_resolved):
             stmt = stmt.where(Incident.lifecycle != RESOLVED)
         elif scope == "closed":
@@ -210,7 +231,8 @@ def get_incident(incident_id: str) -> dict:
 @router.get("/unconfirmed")
 def unconfirmed() -> dict:
     with Session(get_engine(DB)) as s:
-        rows = s.exec(select(Incident).where(Incident.locality_id.is_(None), Incident.lifecycle != RESOLVED)
+        rows = s.exec(select(Incident).where(Incident.city == current().slug, Incident.locality_id.is_(None),
+                                            Incident.lifecycle != RESOLVED)
                       .order_by(Incident.id)).all()
         return {"count": len(rows), "incidents": [ser.incident_summary(s, i) for i in rows]}
 
@@ -225,7 +247,7 @@ def heatmap(window: Literal["24h", "7d", "30d"] = "7d", include_unconfirmed: boo
     from app.services.gazetteer import get_gazetteer
     gz = get_gazetteer()
     with Session(get_engine(DB)) as s:
-        rows = s.exec(select(Incident).where(Incident.verification_status.in_(statuses),
+        rows = s.exec(select(Incident).where(Incident.city == current().slug, Incident.verification_status.in_(statuses),
                                              Incident.locality_id.is_not(None))).all()
         points, ranking = [], defaultdict(float)
         counts: dict = defaultdict(lambda: {"open": 0, "total": 0})
@@ -255,7 +277,8 @@ def heatmap(window: Literal["24h", "7d", "30d"] = "7d", include_unconfirmed: boo
 @router.get("/risk-signals")
 def risk_signals() -> dict:
     with Session(get_engine(DB)) as s:
-        rows = s.exec(select(RiskSignal).where(RiskSignal.active == True).order_by(RiskSignal.id)).all()  # noqa: E712
+        rows = s.exec(select(RiskSignal).where(RiskSignal.active == True, RiskSignal.city == current().slug)  # noqa: E712
+                      .order_by(RiskSignal.id)).all()
         return {"label": "Risk signals are not predictions", "signals": [ser.risk_json(r) for r in rows]}
 
 

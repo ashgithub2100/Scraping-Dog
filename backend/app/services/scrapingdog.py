@@ -7,6 +7,8 @@ Credits: search 5, scrape 1, dynamic rendering +5.
 from __future__ import annotations
 
 import asyncio
+import contextlib
+from contextvars import ContextVar
 import re
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -18,6 +20,30 @@ from app.services.context import ScanContext
 from app.services.extract_text import html_published_at, html_to_text, is_pdf, pdf_to_text
 from app.services.retry import with_retries
 from app.services.transport import ExternalCallError, TransportRequest
+
+_key: ContextVar[str] = ContextVar("scrapingdog_key", default="")
+
+
+def all_keys() -> list[str]:
+    """Every configured Scrapingdog key (SCRAPINGDOG_API_KEY, _2, _3, _4), in order, no blanks/duplicates."""
+    s = get_settings()
+    keys = [s.scrapingdog_api_key, s.scrapingdog_api_key_2, s.scrapingdog_api_key_3, s.scrapingdog_api_key_4]
+    return list(dict.fromkeys(k for k in keys if k))
+
+
+def api_key() -> str:
+    """The key for this task (set with use_key by the collector), else the main key."""
+    return _key.get() or get_settings().scrapingdog_api_key
+
+
+@contextlib.contextmanager
+def use_key(key: str):
+    token = _key.set(key)
+    try:
+        yield
+    finally:
+        _key.reset(token)
+
 
 SEARCH_CREDITS = 5
 SCRAPE_CREDITS = 1
@@ -131,10 +157,10 @@ async def search(ctx: ScanContext, query: str, stage: str, page: int = 0) -> lis
     ctx.bump("searches")
 
     async def live() -> dict:
-        if not settings.scrapingdog_api_key:
+        if not api_key():
             raise ExternalCallError("SCRAPINGDOG_API_KEY is not set", retryable=False)
         params = {
-            "api_key": settings.scrapingdog_api_key,
+            "api_key": api_key(),
             "query": query,
             "results": 10,
             "country": "in",
@@ -177,9 +203,9 @@ async def scrape(ctx: ScanContext, url: str, stage: str, dynamic: bool = False) 
     ctx.bump("scrapes")
 
     async def live() -> dict:
-        if not settings.scrapingdog_api_key:
+        if not api_key():
             raise ExternalCallError("SCRAPINGDOG_API_KEY is not set", retryable=False)
-        params = {"api_key": settings.scrapingdog_api_key, "url": url, "dynamic": "true" if dynamic else "false"}
+        params = {"api_key": api_key(), "url": url, "dynamic": "true" if dynamic else "false"}
 
         async def once() -> dict:
             async with httpx.AsyncClient(timeout=settings.http_timeout_s) as client:
@@ -231,12 +257,12 @@ async def _api(ctx: ScanContext, *, service: str, path: str, params: dict[str, A
     ctx.budget.reserve_credits(stage, credits)
 
     async def live() -> dict:
-        if not settings.scrapingdog_api_key:
+        if not api_key():
             raise ExternalCallError("SCRAPINGDOG_API_KEY is not set", retryable=False)
 
         async def once() -> dict:
             async with httpx.AsyncClient(timeout=settings.http_timeout_s) as client:
-                resp = await client.get(f"{API_BASE}/{path}", params={"api_key": settings.scrapingdog_api_key, **params})
+                resp = await client.get(f"{API_BASE}/{path}", params={"api_key": api_key(), **params})
                 resp.raise_for_status()
                 try:
                     return {"data": parse(resp.json())}

@@ -4,14 +4,14 @@
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const views = {
-  bulletin: "Resident bulletin", neighborhood: "Jaipur Area Board", operations: "Evidence Desk",
+  bulletin: "Resident bulletin", neighborhood: "Area Board", operations: "Evidence Desk",
   heatmap: "Civic heatmap", ask: "Ask CivicPulse", warning: "Early warning"
 };
 const subtitles = {
   bulletin: "What is affected near you, and what the sources say to do.",
   neighborhood: "Every affected area of a report, on the map.",
   operations: "Every source, score and step behind a report.",
-  heatmap: "Where verified reports concentrate across Jaipur.",
+  heatmap: "Where verified reports concentrate across the city.",
   ask: "Ask about power, water or roads. Answers use stored evidence only.",
   warning: "Rising and recurring disruptions. Risk signals, not predictions."
 };
@@ -32,6 +32,9 @@ const JAIPUR = [26.9124, 75.7873];
 
 let meta = null, areas = [], detail = null, sources = [], revision = 0, incidents = [];
 let scope = ["open", "closed", "all"].includes(params.get("scope")) ? params.get("scope") : "open";
+const savedCity = (() => { try { return localStorage.getItem("civicpulse-city"); } catch { return null; } })();
+let citySlug = params.get("city") || savedCity || "jaipur";
+let cityList = null;
 let initialId = params.get("incident");
 
 document.body.dataset.concept = view;
@@ -56,7 +59,7 @@ function link(url, text) {
 }
 function incidentLink(id, text) {
   const a = element("a", text || id);
-  a.href = "?" + new URLSearchParams({view: "bulletin", incident: id, scope: "all"});
+  a.href = "?" + new URLSearchParams({view: "bulletin", incident: id, scope: "all", city: citySlug});
   return a;
 }
 function chip(text, state) {
@@ -87,8 +90,9 @@ function table(headers, rows) {
   wrap.append(t);
   return wrap;
 }
+function withCity(path) { return path + (path.includes("?") ? "&" : "?") + "city=" + encodeURIComponent(citySlug); }
 async function get(path) {
-  const r = await fetch(path, {cache: "no-store"});
+  const r = await fetch(withCity(path), {cache: "no-store"});
   if (!r.ok) throw Error("Request failed (" + r.status + ")");
   return r.json();
 }
@@ -102,7 +106,6 @@ function stateOf(i) {
 // ---------------------------------------------------------------- freshness + live scan feed
 function renderFreshness() {
   if (!meta) return;
-  $("city").textContent = meta.city;
   $("freshness").textContent = meta.last_updated_at ? "Live · Updated " + stamp(meta.last_updated_at) : "Live · Waiting for the first scan";
   const scan = meta.latest_scan;
   if (scan?.status === "running") { $("scan-status").textContent = "Scanning Jaipur sources now…"; return; }
@@ -130,11 +133,12 @@ const feedText = {
   "verification.scored": p => "Scored · " + (verification[p.status] || p.status || "") + " " + (p.score ?? ""),
   "orchestrator.scan_finished": p => "Scan finished · " + p.status + " · " + p.credits + " credits"
 };
-let watching = null;
+let watching = null, feedStream = null;
 function watchScan(id) {
   watching = id;
   $("events").replaceChildren(); $("feed").hidden = false;
-  const stream = new EventSource("/api/scans/" + id + "/stream");
+  feedStream?.close();
+  const stream = feedStream = new EventSource("/api/scans/" + id + "/stream");
   let last = 0;
   const line = name => event => {
     const e = JSON.parse(event.data);
@@ -239,11 +243,13 @@ async function selectIncident(id) {
 }
 function navigation() {
   document.querySelectorAll("[data-view]").forEach(a => {
-    const query = new URLSearchParams({view: a.dataset.view});
+    const query = new URLSearchParams({view: a.dataset.view, city: citySlug});
     if (detail && incidentViews.has(a.dataset.view)) { query.set("incident", detail.id); query.set("scope", scope); }
     a.href = "?" + query;
   });
-  if (incidentViews.has(view)) history.replaceState(null, "", "?" + new URLSearchParams({view, scope, ...(detail ? {incident: detail.id} : {})}));
+  const keep = incidentViews.has(view) ? {view, scope, city: citySlug, ...(detail ? {incident: detail.id} : {})}
+    : {...Object.fromEntries(params), view, city: citySlug};
+  history.replaceState(null, "", "?" + new URLSearchParams(keep));
 }
 
 // ---------------------------------------------------------------- incident board
@@ -452,12 +458,12 @@ const tools = {
     const controls = element("div", null, "tool-controls");
     for (const w of ["24h", "7d", "30d"]) {
       const a = element("a", w === "24h" ? "Last 24 h" : w === "7d" ? "Last 7 days" : "Last 30 days", "pill");
-      a.href = "?" + new URLSearchParams({view: "heatmap", window: w, unconfirmed: loose ? "1" : "0"});
+      a.href = "?" + new URLSearchParams({view: "heatmap", window: w, unconfirmed: loose ? "1" : "0", city: citySlug});
       if (w === win) a.setAttribute("aria-current", "true");
       controls.append(a);
     }
     const toggle = element("a", loose ? "✓ Including unconfirmed reports" : "Verified reports only", "pill toggle");
-    toggle.href = "?" + new URLSearchParams({view: "heatmap", window: win, unconfirmed: loose ? "0" : "1"});
+    toggle.href = "?" + new URLSearchParams({view: "heatmap", window: win, unconfirmed: loose ? "0" : "1", city: citySlug});
     controls.append(toggle);
     const legend = element("div", null, "legend");
     for (const [c, col] of Object.entries(catColor)) { const s = element("span", icon[c] + " " + category[c]); s.style.setProperty("--dot", col); legend.append(s); }
@@ -486,10 +492,10 @@ const tools = {
       const tip = element("div");
       tip.append(element("strong", names[id] || id), element("div", g.points.length + " report(s)" + (g.approximate ? " · approximate location" : "")));
       dot.bindTooltip(tip);
-      dot.on("click", () => { location.href = "?" + new URLSearchParams({view: "bulletin", incident: top.incident_id, scope: "all"}); });
+      dot.on("click", () => { location.href = "?" + new URLSearchParams({view: "bulletin", incident: top.incident_id, scope: "all", city: citySlug}); });
     }
     if (byArea.size) areaMap.fitBounds(L.latLngBounds([...byArea.values()].map(g => [g.lat, g.lng])), {padding: [40, 40], maxZoom: 13});
-    else areaMap.setView(JAIPUR, 11);
+    else areaMap.setView(meta.center ? [meta.center.lat, meta.center.lng] : JAIPUR, 11);
     mapObserver = new ResizeObserver(() => areaMap?.invalidateSize({pan: false}));
     mapObserver.observe(mapBox);
     const max = Math.max(...hm.needs_attention.map(n => n.score), 0.001);
@@ -507,12 +513,16 @@ const tools = {
     const host = $("tool");
     const form = element("form", null, "ask-form");
     const input = element("input"); input.type = "search"; input.required = true; input.minLength = 2; input.maxLength = 500;
-    input.placeholder = "Is there any electricity disruption near Vaishali Nagar?";
+    const town = meta?.city || "Jaipur", townHi = cityList?.find(c => c.slug === citySlug)?.name_hi || town;
+    input.placeholder = "Is there any electricity disruption in " + town + "?";
     input.setAttribute("aria-label", "Your question");
     const go = element("button", "Ask"); go.type = "submit";
     form.append(input, go);
     const examples = element("div", null, "examples");
-    for (const q of ["Is there any electricity disruption near Vaishali Nagar?", "Any road closed in the walled city?", "कल मानसरोवर में बिजली कटौती?", "Is water supply affected in Malviya Nagar?"]) {
+    const samples = citySlug === "jaipur"
+      ? ["Is there any electricity disruption near Vaishali Nagar?", "Any road closed in the walled city?", "कल मानसरोवर में बिजली कटौती?", "Is water supply affected in Malviya Nagar?"]
+      : ["Is there any electricity disruption in " + town + "?", "Any road closed in " + town + " today?", "कल " + townHi + " में बिजली कटौती?", "Is water supply affected in " + town + "?"];
+    for (const q of samples) {
       const b = element("button", q, "pill"); b.type = "button";
       b.onclick = () => { input.value = q; form.requestSubmit(); };
       examples.append(b);
@@ -524,7 +534,7 @@ const tools = {
       event.preventDefault();
       go.disabled = true; out.replaceChildren(element("p", "Checking stored evidence and the latest news…"));
       try {
-        const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: input.value})});
+        const r = await fetch(withCity("/api/ask"), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: input.value})});
         if (r.status === 429) throw Error("Too many questions. Try again in a minute.");
         if (!r.ok) throw Error("Ask failed (" + r.status + ")");
         const a = await r.json();
@@ -596,10 +606,39 @@ const tools = {
   }
 };
 
+// ---------------------------------------------------------------- state / city picker
+async function setupCityPicker() {
+  let data;
+  try { data = await (await fetch("/api/cities", {cache: "no-store"})).json(); } catch { return; }
+  cityList = data.states.flatMap(s => s.cities);
+  if (!cityList.some(c => c.slug === citySlug)) citySlug = data.default;
+  const stateSel = $("state-select"), citySel = $("city-select");
+  const label = c => c.name + (c.open ? " · " + c.open + " open" : c.total ? "" : " · not scanned yet");
+  function fillCities(state) {
+    const rows = data.states.find(s => s.state === state)?.cities || [];
+    citySel.replaceChildren(...rows.map(c => new Option(label(c), c.slug)));
+  }
+  stateSel.replaceChildren(...data.states.map(s => {
+    const open = s.cities.reduce((n, c) => n + c.open, 0);
+    return new Option(s.state + (open ? " (" + open + " open)" : ""), s.state);
+  }));
+  const here = cityList.find(c => c.slug === citySlug);
+  stateSel.value = here.state; fillCities(here.state); citySel.value = citySlug;
+  stateSel.onchange = () => { fillCities(stateSel.value); citySel.onchange(); };
+  citySel.onchange = () => {
+    citySlug = citySel.value;
+    try { localStorage.setItem("civicpulse-city", citySlug); } catch { /* private mode */ }
+    detail = null; initialId = null; incidents = [];
+    feedStream?.close(); feedStream = null; watching = null; $("feed").hidden = true;
+    $("report-search").value = "";
+    navigation();
+    if (view === "ask") tools.ask(); else load();
+  };
+}
+
 // ---------------------------------------------------------------- wire up
 document.querySelectorAll("[data-scope]").forEach(b => b.onclick = () => { scope = b.dataset.scope; const list = renderList(); navigation(); if (list.length && !list.some(i => i.id === detail?.id)) selectIncident(list[0].id); });
 $("report-search").oninput = () => renderList();
 $("refresh").onclick = () => load();
-navigation();
-load();
+setupCityPicker().then(() => { navigation(); load(); });
 setInterval(checkScan, 90000);

@@ -11,6 +11,7 @@ from sqlmodel import Field, SQLModel
 class Scan(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     mode: str
+    city: str = Field(default="jaipur", index=True)
     scenario: Optional[str] = None
     categories: list = Field(default_factory=list, sa_column=Column(JSON))
     status: str = "running"  # running | completed | partial | failed
@@ -24,6 +25,7 @@ class Scan(SQLModel, table=True):
 
 class Incident(SQLModel, table=True):
     id: str = Field(primary_key=True)  # CIV-YYYYMMDD-NNN
+    city: str = Field(default="jaipur", index=True)  # slug from config/cities.yaml
     category: str = Field(index=True)  # water_disruption | electricity_outage | road_closure
     kind: str = "reported"  # reported | planned
     match_key: Optional[str] = Field(default=None, index=True)
@@ -153,7 +155,8 @@ class IncidentSnapshot(SQLModel, table=True):
 
 class RiskSignal(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    kind: str  # surge | recurrence
+    kind: str  # surge | recurrence | citywide_surge
+    city: str = Field(default="jaipur", index=True)
     category: str
     locality_id: str
     value: float

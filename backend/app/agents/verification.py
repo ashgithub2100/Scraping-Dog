@@ -14,6 +14,7 @@ from app.agents.common import Page
 from app.agents.discovery import fetch_page, scrapeable
 from app.config import get_settings, queries_config
 from app.services import llm, scrapingdog
+from app.services.city import current
 from app.services.budget import BudgetExceeded
 from app.services.clock import parse_dt
 from app.services.context import ScanContext
@@ -64,7 +65,7 @@ class CheckResult:
 
 def corroboration_queries(claim: Claim, revisit: bool = False) -> list[str]:
     cfg = queries_config()
-    city = get_settings().city
+    city = current().name
     if revisit:
         t = cfg["revisit"]["terms"][claim.category]
         return [

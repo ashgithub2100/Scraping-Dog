@@ -46,7 +46,7 @@ def test_running_scan_in_another_process_blocks_a_new_live_scan(monkeypatch):
     import pytest
 
     from app.agents import orchestrator
-    monkeypatch.setattr(orchestrator, "running_scan_elsewhere", lambda db: 41)
+    monkeypatch.setattr(orchestrator, "running_scan_elsewhere", lambda db, city=None: 41)
     with pytest.raises(orchestrator.ScanBusy) as busy:
         asyncio.run(orchestrator.start_scan("live", background=False))
     assert busy.value.scan_id == 41 and not orchestrator._lock.locked()

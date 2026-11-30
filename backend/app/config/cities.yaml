@@ -1,0 +1,113 @@
+# Cities CivicPulse covers, by state / union territory. slug is the stable id used in the API (?city=).
+# lat/lng are approximate city centres; a Google Maps place is kept only within radius_deg of it.
+# hi = the Hindi name used in Hindi queries (Hindi news covers most of these cities).
+default: jaipur
+radius_deg: 0.35
+states:
+  Andhra Pradesh:
+    - {slug: visakhapatnam, name: Visakhapatnam, hi: विशाखापत्तनम, lat: 17.6868, lng: 83.2185}
+    - {slug: vijayawada, name: Vijayawada, hi: विजयवाड़ा, lat: 16.5062, lng: 80.6480}
+    - {slug: amaravati, name: Amaravati, hi: अमरावती, lat: 16.5150, lng: 80.5160}
+  Arunachal Pradesh:
+    - {slug: itanagar, name: Itanagar, hi: ईटानगर, lat: 27.0844, lng: 93.6053}
+  Assam:
+    - {slug: guwahati, name: Guwahati, hi: गुवाहाटी, lat: 26.1445, lng: 91.7362}
+  Bihar:
+    - {slug: patna, name: Patna, hi: पटना, lat: 25.5941, lng: 85.1376}
+    - {slug: gaya, name: Gaya, hi: गया, lat: 24.7914, lng: 85.0002}
+  Chhattisgarh:
+    - {slug: raipur, name: Raipur, hi: रायपुर, lat: 21.2514, lng: 81.6296}
+  Goa:
+    - {slug: panaji, name: Panaji, hi: पणजी, lat: 15.4909, lng: 73.8278}
+  Gujarat:
+    - {slug: ahmedabad, name: Ahmedabad, hi: अहमदाबाद, lat: 23.0225, lng: 72.5714}
+    - {slug: surat, name: Surat, hi: सूरत, lat: 21.1702, lng: 72.8311}
+    - {slug: vadodara, name: Vadodara, hi: वडोदरा, lat: 22.3072, lng: 73.1812}
+    - {slug: rajkot, name: Rajkot, hi: राजकोट, lat: 22.3039, lng: 70.8022}
+    - {slug: gandhinagar, name: Gandhinagar, hi: गांधीनगर, lat: 23.2156, lng: 72.6369}
+  Haryana:
+    - {slug: gurugram, name: Gurugram, hi: गुरुग्राम, lat: 28.4595, lng: 77.0266}
+    - {slug: faridabad, name: Faridabad, hi: फरीदाबाद, lat: 28.4089, lng: 77.3178}
+  Himachal Pradesh:
+    - {slug: shimla, name: Shimla, hi: शिमला, lat: 31.1048, lng: 77.1734}
+  Jharkhand:
+    - {slug: ranchi, name: Ranchi, hi: रांची, lat: 23.3441, lng: 85.3096}
+    - {slug: jamshedpur, name: Jamshedpur, hi: जमशेदपुर, lat: 22.8046, lng: 86.2029}
+  Karnataka:
+    - {slug: bengaluru, name: Bengaluru, hi: बेंगलुरु, lat: 12.9716, lng: 77.5946}
+    - {slug: mysuru, name: Mysuru, hi: मैसूर, lat: 12.2958, lng: 76.6394}
+  Kerala:
+    - {slug: thiruvananthapuram, name: Thiruvananthapuram, hi: तिरुवनंतपुरम, lat: 8.5241, lng: 76.9366}
+    - {slug: kochi, name: Kochi, hi: कोच्चि, lat: 9.9312, lng: 76.2673}
+  Madhya Pradesh:
+    - {slug: bhopal, name: Bhopal, hi: भोपाल, lat: 23.2599, lng: 77.4126}
+    - {slug: indore, name: Indore, hi: इंदौर, lat: 22.7196, lng: 75.8577}
+    - {slug: gwalior, name: Gwalior, hi: ग्वालियर, lat: 26.2183, lng: 78.1828}
+    - {slug: jabalpur, name: Jabalpur, hi: जबलपुर, lat: 23.1815, lng: 79.9864}
+  Maharashtra:
+    - {slug: mumbai, name: Mumbai, hi: मुंबई, lat: 19.0760, lng: 72.8777}
+    - {slug: pune, name: Pune, hi: पुणे, lat: 18.5204, lng: 73.8567}
+    - {slug: nagpur, name: Nagpur, hi: नागपुर, lat: 21.1458, lng: 79.0882}
+    - {slug: nashik, name: Nashik, hi: नासिक, lat: 19.9975, lng: 73.7898}
+  Manipur:
+    - {slug: imphal, name: Imphal, hi: इंफाल, lat: 24.8170, lng: 93.9368}
+  Meghalaya:
+    - {slug: shillong, name: Shillong, hi: शिलांग, lat: 25.5788, lng: 91.8933}
+  Mizoram:
+    - {slug: aizawl, name: Aizawl, hi: आइजोल, lat: 23.7271, lng: 92.7176}
+  Nagaland:
+    - {slug: kohima, name: Kohima, hi: कोहिमा, lat: 25.6751, lng: 94.1086}
+  Odisha:
+    - {slug: bhubaneswar, name: Bhubaneswar, hi: भुवनेश्वर, lat: 20.2961, lng: 85.8245}
+    - {slug: cuttack, name: Cuttack, hi: कटक, lat: 20.4625, lng: 85.8830}
+  Punjab:
+    - {slug: ludhiana, name: Ludhiana, hi: लुधियाना, lat: 30.9010, lng: 75.8573}
+    - {slug: amritsar, name: Amritsar, hi: अमृतसर, lat: 31.6340, lng: 74.8723}
+  Rajasthan:
+    - {slug: jaipur, name: Jaipur, hi: जयपुर, lat: 26.9124, lng: 75.7873}
+    - {slug: jodhpur, name: Jodhpur, hi: जोधपुर, lat: 26.2389, lng: 73.0243}
+    - {slug: udaipur, name: Udaipur, hi: उदयपुर, lat: 24.5854, lng: 73.7125}
+    - {slug: kota, name: Kota, hi: कोटा, lat: 25.2138, lng: 75.8648}
+    - {slug: ajmer, name: Ajmer, hi: अजमेर, lat: 26.4499, lng: 74.6399}
+    - {slug: bikaner, name: Bikaner, hi: बीकानेर, lat: 28.0229, lng: 73.3119}
+  Sikkim:
+    - {slug: gangtok, name: Gangtok, hi: गंगटोक, lat: 27.3389, lng: 88.6065}
+  Tamil Nadu:
+    - {slug: chennai, name: Chennai, hi: चेन्नई, lat: 13.0827, lng: 80.2707}
+    - {slug: coimbatore, name: Coimbatore, hi: कोयंबटूर, lat: 11.0168, lng: 76.9558}
+    - {slug: madurai, name: Madurai, hi: मदुरै, lat: 9.9252, lng: 78.1198}
+  Telangana:
+    - {slug: hyderabad, name: Hyderabad, hi: हैदराबाद, lat: 17.3850, lng: 78.4867}
+  Tripura:
+    - {slug: agartala, name: Agartala, hi: अगरतला, lat: 23.8315, lng: 91.2868}
+  Uttar Pradesh:
+    - {slug: lucknow, name: Lucknow, hi: लखनऊ, lat: 26.8467, lng: 80.9462}
+    - {slug: kanpur, name: Kanpur, hi: कानपुर, lat: 26.4499, lng: 80.3319}
+    - {slug: noida, name: Noida, hi: नोएडा, lat: 28.5355, lng: 77.3910}
+    - {slug: ghaziabad, name: Ghaziabad, hi: गाजियाबाद, lat: 28.6692, lng: 77.4538}
+    - {slug: agra, name: Agra, hi: आगरा, lat: 27.1767, lng: 78.0081}
+    - {slug: varanasi, name: Varanasi, hi: वाराणसी, lat: 25.3176, lng: 82.9739}
+    - {slug: prayagraj, name: Prayagraj, hi: प्रयागराज, lat: 25.4358, lng: 81.8463}
+    - {slug: meerut, name: Meerut, hi: मेरठ, lat: 28.9845, lng: 77.7064}
+  Uttarakhand:
+    - {slug: dehradun, name: Dehradun, hi: देहरादून, lat: 30.3165, lng: 78.0322}
+  West Bengal:
+    - {slug: kolkata, name: Kolkata, hi: कोलकाता, lat: 22.5726, lng: 88.3639}
+    - {slug: siliguri, name: Siliguri, hi: सिलीगुड़ी, lat: 26.7271, lng: 88.3953}
+  Delhi:
+    - {slug: delhi, name: Delhi, hi: दिल्ली, lat: 28.6139, lng: 77.2090}
+  Chandigarh:
+    - {slug: chandigarh, name: Chandigarh, hi: चंडीगढ़, lat: 30.7333, lng: 76.7794}
+  Jammu and Kashmir:
+    - {slug: srinagar, name: Srinagar, hi: श्रीनगर, lat: 34.0837, lng: 74.7973}
+    - {slug: jammu, name: Jammu, hi: जम्मू, lat: 32.7266, lng: 74.8570}
+  Ladakh:
+    - {slug: leh, name: Leh, hi: लेह, lat: 34.1526, lng: 77.5771}
+  Puducherry:
+    - {slug: puducherry, name: Puducherry, hi: पुडुचेरी, lat: 11.9416, lng: 79.8083}
+  Andaman and Nicobar Islands:
+    - {slug: port-blair, name: Port Blair, hi: पोर्ट ब्लेयर, lat: 11.6234, lng: 92.7265}
+  Dadra and Nagar Haveli and Daman and Diu:
+    - {slug: daman, name: Daman, hi: दमन, lat: 20.3974, lng: 72.8328}
+  Lakshadweep:
+    - {slug: kavaratti, name: Kavaratti, hi: कवरत्ती, lat: 10.5669, lng: 72.6420}

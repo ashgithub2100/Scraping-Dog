@@ -99,22 +99,73 @@ def check_ready() -> list[str]:
     return problems
 
 
-async def scan_once(categories: list[str] | None) -> None:
+MIN_CREDITS_TO_START = 60  # below this, a scan would stop almost at once: wait for tomorrow instead
+
+
+def credits_left_today() -> int:
+    from sqlmodel import Session
+
+    from app.db.session import get_engine
+    from app.services.clock import Clock
+    with Session(get_engine("live")) as s:
+        return orchestrator.daily_credit_cap() - orchestrator.daily_credits_used(s, Clock().today_str())
+
+
+async def scan_once(categories: list[str] | None, city: str = "jaipur") -> None:
     t = time.time()
     try:
-        scan_id, _ = await orchestrator.start_scan("live", categories, background=False)
+        scan_id, _ = await orchestrator.start_scan("live", categories, background=False, city=city)
     except orchestrator.ScanBusy as busy:
-        log.info("skipped: live scan %s is already running", busy.scan_id)
+        log.info("%s skipped: live scan %s is already running", city, busy.scan_id)
         return
     except Exception as exc:  # noqa: BLE001 - one bad run must not stop the collector
-        log.exception("scan failed to start: %s", exc)
+        log.exception("%s: scan failed to start: %s", city, exc)
         return
     row = orchestrator.scan_summary(scan_id)
-    log.info("scan %s %s in %.0fs: credits=%s llm_calls=%s incidents_touched=%s", scan_id, row.get("status"),
-             time.time() - t, row.get("credits_used"), row.get("llm_calls"), row.get("touched"))
+    log.info("%s: scan %s %s in %.0fs: credits=%s llm_calls=%s incidents_touched=%s", city, scan_id,
+             row.get("status"), time.time() - t, row.get("credits_used"), row.get("llm_calls"), row.get("touched"))
 
 
-async def run(interval_min: float, once: bool, categories: list[str] | None) -> None:
+def city_order(slugs: list[str]) -> list[str]:
+    """Cities scanned longest ago (or never) first, so every cycle covers the stalest cities first."""
+    from sqlalchemy import func
+    from sqlmodel import Session, select
+
+    from app.db.models import Scan
+    from app.db.session import get_engine
+    with Session(get_engine("live")) as s:
+        last = dict(s.exec(select(Scan.city, func.max(Scan.started_at)).group_by(Scan.city)).all())
+    return sorted(slugs, key=lambda c: (last.get(c) is not None, str(last.get(c) or "")))
+
+
+async def cycle(slugs: list[str], categories: list[str] | None, workers: int, stop: asyncio.Event) -> None:
+    """Scan every city once: one worker per Scrapingdog key, each worker using its own key."""
+    from app.services import scrapingdog
+    queue: asyncio.Queue[str] = asyncio.Queue()
+    for c in city_order(slugs):
+        queue.put_nowait(c)
+    keys = scrapingdog.all_keys()
+
+    async def worker(n: int) -> None:
+        with scrapingdog.use_key(keys[n % len(keys)]):
+            while not stop.is_set():
+                try:
+                    city = queue.get_nowait()
+                except asyncio.QueueEmpty:
+                    return
+                if credits_left_today() < MIN_CREDITS_TO_START:
+                    log.info("daily credit cap reached; %s waits for the next cycle", city)
+                    return
+                log.info("worker %s (key %s/%s): scanning %s", n + 1, n % len(keys) + 1, len(keys), city)
+                await scan_once(categories, city)
+
+    await asyncio.gather(*(worker(n) for n in range(workers)))
+
+
+async def run(interval_min: float, once: bool, categories: list[str] | None,
+              cities: list[str] | None = None, workers: int = 1) -> None:
+    from app.services.city import default_slug
+    slugs = cities or [default_slug()]
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -123,11 +174,12 @@ async def run(interval_min: float, once: bool, categories: list[str] | None) -> 
         except (NotImplementedError, RuntimeError):  # Windows: Ctrl+C raises KeyboardInterrupt instead
             pass
     while not stop.is_set():
-        log.info("starting live scan (%s)", datetime.now().strftime("%Y-%m-%d %H:%M"))
-        await scan_once(categories)
+        log.info("cycle start (%s): %s cities, %s parallel, %s credits left today",
+                 datetime.now().strftime("%Y-%m-%d %H:%M"), len(slugs), workers, credits_left_today())
+        await cycle(slugs, categories, workers, stop)
         if once:
             return
-        log.info("next scan in %.0f min (Ctrl+C to stop)", interval_min)
+        log.info("cycle done; next cycle in %.0f min (Ctrl+C to stop)", interval_min)
         try:
             await asyncio.wait_for(stop.wait(), timeout=interval_min * 60)
         except asyncio.TimeoutError:
@@ -140,6 +192,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--interval", type=float, default=s.scheduler_interval_minutes, help="minutes between scans")
     ap.add_argument("--once", action="store_true", help="run one scan and exit")
     ap.add_argument("--categories", help="comma-separated subset of: " + ",".join(CATEGORIES))
+    ap.add_argument("--cities", default="all", help="'all' (every city in config/cities.yaml) or comma-separated slugs")
+    ap.add_argument("--parallel", type=int, default=0,
+                    help="cities scanned at once (default: one per Scrapingdog key, max 4)")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     quiet_http_logs()
@@ -156,11 +211,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.interval < 30 and not args.once:
         log.error("--interval below 30 minutes would burn the daily credit cap in a few hours")
         return 2
+    from app.services import scrapingdog
+    from app.services.city import all_cities
+    known = all_cities()
+    slugs = list(known) if args.cities == "all" else [c.strip() for c in args.cities.split(",") if c.strip()]
+    bad = [c for c in slugs if c not in known]
+    if bad:
+        log.error("unknown city %s (see backend/app/config/cities.yaml)", ", ".join(bad))
+        return 2
+    keys = scrapingdog.all_keys()
+    workers = max(1, min(args.parallel or len(keys), 4, len(slugs)))
+    log.info("%s Scrapingdog key(s); %s worker(s)", len(keys), workers)
     if not acquire_lock():
         log.error("another collector is already running (lock: %s)", LOCK)
         return 1
     try:
-        asyncio.run(run(args.interval, args.once, cats))
+        asyncio.run(run(args.interval, args.once, cats, slugs, workers))
     except KeyboardInterrupt:
         log.info("stopped")
     finally:

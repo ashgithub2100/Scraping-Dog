@@ -17,6 +17,7 @@ from app.config import queries_config
 from app.db.models import Incident, IncidentLocality, Source
 from app.scoring.lifecycle import RESOLVED
 from app.services import llm
+from app.services.city import current
 from app.services.budget import ScanBudget
 from app.services.clock import Clock, from_db
 from app.services.context import ScanContext
@@ -70,7 +71,8 @@ async def llm_parse(question: str, transport: Transport, clock: Clock) -> dict |
 
 
 def find_incidents(session: Session, filters: dict, now: datetime) -> list[Incident]:
-    stmt = select(Incident).where(Incident.lifecycle != RESOLVED, Incident.locality_id.is_not(None))
+    stmt = select(Incident).where(Incident.city == current().slug, Incident.lifecycle != RESOLVED,
+                                  Incident.locality_id.is_not(None))
     if filters.get("category"):
         stmt = stmt.where(Incident.category == filters["category"])
     rows = session.exec(stmt).all()
@@ -93,7 +95,7 @@ def find_incidents(session: Session, filters: dict, now: datetime) -> list[Incid
 
 def compose_answer(session: Session, incidents: list[Incident], filters: dict, now: datetime) -> dict:
     gz = get_gazetteer()
-    where = ", ".join(gz.get(i).name_en for i in filters.get("locality_ids", []) if gz.get(i)) or "Jaipur"
+    where = ", ".join(gz.get(i).name_en for i in filters.get("locality_ids", []) if gz.get(i)) or current().name
     what = CATEGORY_LABEL.get(filters.get("category") or "", "civic disruption")
     as_of = now.strftime("%d %b %Y, %I:%M %p")
     if not incidents:
@@ -136,7 +138,7 @@ async def latest_coverage(session: Session, question: str, filters: dict, clock:
     """Fresh Google News results (Scrapingdog) for the question, shown BELOW the evidence-based answer and
     labeled unverified. 5 credits, written to the credit ledger (so it counts against the daily cap) and
     limited to ask_news_per_day lookups."""
-    from app.agents.orchestrator import daily_credits_used
+    from app.agents.orchestrator import daily_credit_cap, daily_credits_used
     from app.config import get_settings, scoring_config
     from app.db.models import CreditLedger
     from app.services import scrapingdog
@@ -149,11 +151,11 @@ async def latest_coverage(session: Session, question: str, filters: dict, clock:
         return out
     day = clock.today_str()
     asks_today = session.exec(select(CreditLedger).where(CreditLedger.day == day, CreditLedger.stage == "ask")).all()
-    daily_left = scoring_config()["budget"]["daily_credit_cap"] - daily_credits_used(session, day)
+    daily_left = daily_credit_cap() - daily_credits_used(session, day)
     if len(asks_today) >= s.ask_news_per_day or daily_left < scrapingdog.NEWS_CREDITS:
         out["skipped"] = "daily news lookup limit reached"
         return out
-    query, lang = coverage_query(question, filters, s.city, queries_config().get("city_hi", ""))
+    query, lang = coverage_query(question, filters, current().name, current().name_hi)
     out["query"] = query
     ctx = ScanContext(mode="ask", transport=LiveTransport(), clock=clock,
                       budget=ScanBudget(stage_credits={"ask": scrapingdog.NEWS_CREDITS}, daily_left=daily_left,
@@ -165,7 +167,7 @@ async def latest_coverage(session: Session, question: str, filters: dict, clock:
         return out
     session.add(CreditLedger(day=day, scan_id=0, stage="ask", credits=scrapingdog.NEWS_CREDITS, mode="live"))
     session.commit()
-    city_words = [s.city.lower(), queries_config().get("city_hi", "")]
+    city_words = [current().name.lower(), current().name_hi]
 
     def local(r: dict) -> bool:
         return any(w and w in (r.get("title") or "").lower() for w in city_words)

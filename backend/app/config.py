@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     city: str = "Jaipur"
 
     scrapingdog_api_key: str = ""
+    # extra keys (each its own credits and concurrency): parallel city scans each use one key
+    scrapingdog_api_key_2: str = ""
+    scrapingdog_api_key_3: str = ""
+    scrapingdog_api_key_4: str = ""
     scrapingdog_search_url: str = "https://api.scrapingdog.com/google"
     scrapingdog_scrape_url: str = "https://api.scrapingdog.com/scrape"
     # More Scrapingdog APIs (each 5 credits per call): Google News v2 for discovery, X Post to read
@@ -61,6 +65,7 @@ class Settings(BaseSettings):
 
     ask_rate_limit_per_minute: int = 20
     ask_news_per_day: int = 40  # Ask's Google News lookups (5 credits each), on top of the scans' budget
+    daily_credit_cap: int = 0  # Scrapingdog credits per day across ALL cities; 0 = budget.daily_credit_cap in scoring.yaml
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,5 +1,6 @@
 [
  "/api/ask",
+ "/api/cities",
  "/api/health",
  "/api/heatmap",
  "/api/incidents",

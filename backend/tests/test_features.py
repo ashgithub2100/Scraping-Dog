@@ -88,3 +88,43 @@ def test_a_closed_incident_is_never_reopened_by_reverification():
     _a.run(runner.verify(closed.id, stage="revisit"))
     with Session(get_engine("demo")) as s:
         assert s.get(Incident, closed.id).lifecycle == "RESOLVED"
+
+
+def test_cities_are_isolated_and_listed():
+    from app.services.city import use_city
+    from app.services.gazetteer import get_gazetteer
+    data = client.get("/api/cities").json()
+    states = {s["state"]: s["cities"] for s in data["states"]}
+    assert data["default"] == "jaipur" and len(states) >= 30
+    jaipur = next(c for c in states["Rajasthan"] if c["slug"] == "jaipur")
+    assert jaipur["total"] > 0
+    # another city sees none of Jaipur's reports, areas or signals
+    assert client.get("/api/incidents?city=delhi&scope=all").json()["count"] == 0
+    assert client.get("/api/risk-signals?city=delhi").json()["signals"] == []
+    assert client.get("/api/meta?city=delhi").json()["city"] == "Delhi"
+    assert client.get("/api/incidents?city=atlantis").status_code == 404
+    with use_city("delhi"):
+        assert get_gazetteer().resolve("Malviya Nagar") is None  # Jaipur's list never applies to Delhi
+    with use_city("jaipur"):
+        assert get_gazetteer().resolve("Malviya Nagar").id == "malviya-nagar"
+
+
+def test_parallel_scans_of_different_cities_use_their_own_lock():
+    import asyncio as _a
+
+    from app.agents import orchestrator
+    a, _ = orchestrator._for("delhi")
+    b, _ = orchestrator._for("mumbai")
+    assert a is not b and orchestrator._for("jaipur")[0] is orchestrator._lock
+    plan = orchestrator.plan_for("live", city="pune")
+    assert plan.city == "pune" and orchestrator.plan_for("live").city == "jaipur"
+    _a.run(_a.sleep(0))
+
+
+def test_each_key_is_used_where_it_is_set():
+    from app.services import scrapingdog as sd
+    s = sd.get_settings()
+    base = s.scrapingdog_api_key
+    with sd.use_key("KEY-B"):
+        assert sd.api_key() == "KEY-B"
+    assert sd.api_key() == base

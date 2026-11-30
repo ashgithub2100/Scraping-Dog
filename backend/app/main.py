@@ -59,6 +59,33 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "X-Admin-Token"],
 )
+class CityMiddleware:
+    """Runs each /api request inside the city named by ?city= (default Jaipur). Unknown city -> 404."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not scope.get("path", "").startswith("/api"):
+            return await self.inner(scope, receive, send)
+        from urllib.parse import parse_qs
+
+        from fastapi.responses import JSONResponse
+
+        from app.services.city import use_city
+        slug = (parse_qs((scope.get("query_string") or b"").decode()).get("city") or [None])[0]
+        try:
+            ctx = use_city(slug or None)
+            ctx.__enter__()
+        except KeyError:
+            return await JSONResponse({"detail": f"unknown city '{slug}'"}, status_code=404)(scope, receive, send)
+        try:
+            await self.inner(scope, receive, send)
+        finally:
+            ctx.__exit__(None, None, None)
+
+
+app.add_middleware(CityMiddleware)
 app.include_router(router)
 app.mount("/bulletin", StaticFiles(directory=BACKEND_DIR.parent / "frontend", html=True), name="bulletin")
 
