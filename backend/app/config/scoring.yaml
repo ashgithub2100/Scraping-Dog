@@ -31,9 +31,10 @@ severity:
   bands: {high: 75, medium: 50}
 
 budget:
-  per_scan_credits: {discovery: 120, corroboration: 100, revisit: 30}
-  daily_credit_cap: 1500
-  llm_calls_per_scan: 40
+  # discovery: web search + Google News + X posts + Maps place lookups + page scrapes (5 credits per API call)
+  per_scan_credits: {discovery: 200, corroboration: 100, revisit: 30}
+  daily_credit_cap: 1600  # ~48,000 a month: the 50,000-credit plan, with headroom
+  llm_calls_per_scan: 50
   scrape_top_k: 5
   max_candidates_for_corroboration: 6
 

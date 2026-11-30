@@ -87,6 +87,15 @@ no board may fall back to hard-coded or exported incidents, and the page reads o
 - Times: always display the API's IST time strings. Never use the browser's clock to decide whether
   something is "today" or "ongoing". Use `meta.now`.
 
+## Step 6b: new kinds of sources and places
+
+The collector now also uses Scrapingdog's Google News, X Post and Google Maps APIs:
+- **X posts:** sources can be X posts (`domain` is `x.com`, `url` is the post). Show them as
+  "Post on X", with the quote and the link.
+- **Approximate places:** areas that were placed by a Google Maps lookup have `source: "google_maps"`
+  in `/api/localities`. On the map, mark them "approximate location" (a dashed outline or a "≈"),
+  never as precise as the hand-built list.
+
 ## Step 7: check it
 
 Run the backend and open the page:

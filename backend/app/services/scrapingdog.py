@@ -210,3 +210,105 @@ async def scrape(ctx: ScanContext, url: str, stage: str, dynamic: bool = False) 
     except ExternalCallError:
         ctx.budget.refund_credits(stage, SCRAPE_CREDITS + (DYNAMIC_EXTRA_CREDITS if dynamic else 0))
         raise
+
+
+# ---------------------------------------------------------------- more Scrapingdog APIs
+# Every fetch in CivicPulse goes through Scrapingdog. Besides Google Search and the Web Scraping API:
+#   Google News v2  -> discovery with real publish dates and direct article links (no redirect wait)
+#   Google Maps     -> place areas the locality list does not know (cached; one lookup per name)
+#   X Post          -> read official / outlet posts found by search (x.com pages cannot be scraped)
+API_BASE = "https://api.scrapingdog.com"
+NEWS_CREDITS = 5
+MAPS_CREDITS = 5
+X_POST_CREDITS = 5
+
+
+async def _api(ctx: ScanContext, *, service: str, path: str, params: dict[str, Any], key_parts: dict[str, Any],
+               stage: str, credits: int, label: str, parse) -> Any:
+    """One Scrapingdog JSON API call: budget, retries, record/replay, refund on failure. `parse`
+    keeps only the fields CivicPulse uses (raw payloads can embed the API key, never store them)."""
+    settings = get_settings()
+    ctx.budget.reserve_credits(stage, credits)
+
+    async def live() -> dict:
+        if not settings.scrapingdog_api_key:
+            raise ExternalCallError("SCRAPINGDOG_API_KEY is not set", retryable=False)
+
+        async def once() -> dict:
+            async with httpx.AsyncClient(timeout=settings.http_timeout_s) as client:
+                resp = await client.get(f"{API_BASE}/{path}", params={"api_key": settings.scrapingdog_api_key, **params})
+                resp.raise_for_status()
+                try:
+                    return {"data": parse(resp.json())}
+                except ValueError as exc:
+                    raise ExternalCallError(f"{label}: response was not JSON") from exc
+
+        return await with_retries(once, label)
+
+    req = TransportRequest(service=service, op=path, key_parts=key_parts, live_fn=live,
+                           meta={"stage": stage, **key_parts})
+    try:
+        async with ctx.scrape_sem:
+            out = await ctx.transport.call(req)
+    except ExternalCallError:
+        ctx.budget.refund_credits(stage, credits)
+        raise
+    return out.get("data")
+
+
+def normalize_news(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for item in payload.get("news_results") or []:
+        url = item.get("link") or ""
+        if not url.startswith("http"):
+            continue
+        src = item.get("source")
+        out.append({"title": (item.get("title") or "").strip(), "url": url,
+                    "snippet": (item.get("snippet") or "").strip(),
+                    "date": item.get("iso_date") or item.get("date"),  # real ISO timestamp in v2
+                    "domain": domain_of(url), "outlet": src.get("name") if isinstance(src, dict) else src})
+    return out
+
+
+async def news(ctx: ScanContext, query: str, stage: str, language: str = "en") -> list[dict[str, Any]]:
+    """Google News v2: recent articles with real publish dates and direct links."""
+    ctx.bump("news_searches")
+    return await _api(ctx, service="scrapingdog.news", path="google_news/v2",
+                      params={"query": query, "country": "in", "language": language},
+                      key_parts={"query": query, "language": language}, stage=stage, credits=NEWS_CREDITS,
+                      label=f"news '{query}'", parse=normalize_news) or []
+
+
+def normalize_maps(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for item in payload.get("search_results") or []:
+        gps = item.get("gps_coordinates") or {}
+        if gps.get("latitude") is None or gps.get("longitude") is None:
+            continue
+        out.append({"title": item.get("title") or "", "address": item.get("address") or "",
+                    "lat": float(gps["latitude"]), "lng": float(gps["longitude"]), "place_id": item.get("place_id"),
+                    "type": item.get("type") or ""})
+    return out
+
+
+async def maps_search(ctx: ScanContext, query: str, stage: str) -> list[dict[str, Any]]:
+    """Google Maps search: candidate places for a name (used to place unknown localities)."""
+    ctx.bump("maps_lookups")
+    return await _api(ctx, service="scrapingdog.maps", path="google_maps",
+                      params={"query": query, "domain": "google.co.in", "country": "in"},
+                      key_parts={"query": query}, stage=stage, credits=MAPS_CREDITS,
+                      label=f"maps '{query}'", parse=normalize_maps) or []
+
+
+def parse_x_post(payload: dict[str, Any]) -> dict[str, Any]:
+    return {"text": (payload.get("tweet") or "").strip(), "created_at": payload.get("created_at"),
+            "author": payload.get("profile_handle") or payload.get("profile_name"),
+            "url": payload.get("post_url")}
+
+
+async def x_post(ctx: ScanContext, tweet_id: str, stage: str) -> dict[str, Any]:
+    """X Post API: full text and timestamp of one post."""
+    ctx.bump("x_posts")
+    return await _api(ctx, service="scrapingdog.x", path="x/post", params={"tweetId": tweet_id},
+                      key_parts={"tweet_id": tweet_id}, stage=stage, credits=X_POST_CREDITS,
+                      label=f"x post {tweet_id}", parse=parse_x_post) or {}

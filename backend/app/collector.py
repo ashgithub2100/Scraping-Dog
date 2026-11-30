@@ -86,6 +86,7 @@ def quiet_http_logs() -> None:
     parameter: never let them reach the console or a log file."""
     for name in ("httpx", "httpcore"):
         logging.getLogger(name).setLevel(logging.WARNING)
+    logging.getLogger("trafilatura").setLevel(logging.ERROR)  # "discarding data" on pages with no article text
 
 
 def check_ready() -> list[str]:

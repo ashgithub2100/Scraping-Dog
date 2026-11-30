@@ -1,13 +1,22 @@
-"""Hand-built Jaipur locality list (premise 4). Unknown names are never guessed onto the map."""
+"""Jaipur locality list: the hand-built file, plus places found with Scrapingdog's Google Maps API
+(backend/data/places_from_maps.json, written by discovery, reloaded by every process when it changes).
+Unknown names are never guessed onto the map: a Maps place is kept only inside Jaipur's bounding box
+and when its name matches, and is marked source="google_maps" (approximate)."""
 from __future__ import annotations
 
 import json
 import re
 import unicodedata
 from dataclasses import dataclass
-from functools import lru_cache
+import os
+import threading
+from pathlib import Path
 
-from app.config import DATA_DIR
+from app.config import BACKEND_DIR, DATA_DIR
+
+PLACES_FILE = BACKEND_DIR / "data" / "places_from_maps.json"
+JAIPUR_BBOX = (26.70, 27.10, 75.55, 76.05)  # lat min, lat max, lng min, lng max
+DEVANAGARI = re.compile("[ऀ-ॿ]")
 
 
 @dataclass(frozen=True)
@@ -18,10 +27,11 @@ class Locality:
     lat: float
     lng: float
     zone: str
+    source: str = "list"  # list (hand-built) | google_maps (approximate, found by name)
 
     def as_dict(self) -> dict:
         return {"id": self.id, "name_en": self.name_en, "name_hi": self.name_hi,
-                "lat": self.lat, "lng": self.lng, "zone": self.zone}
+                "lat": self.lat, "lng": self.lng, "zone": self.zone, "source": self.source}
 
 
 def _norm(text: str) -> str:
@@ -37,7 +47,8 @@ class Gazetteer:
         self.by_id: dict[str, Locality] = {}
         self._alias: dict[str, str] = {}
         for rec in records:
-            loc = Locality(rec["id"], rec["name_en"], rec["name_hi"], rec["lat"], rec["lng"], rec["zone"])
+            loc = Locality(rec["id"], rec["name_en"], rec["name_hi"], rec["lat"], rec["lng"], rec["zone"],
+                           rec.get("source", "list"))
             self.by_id[loc.id] = loc
             for name in [rec["name_en"], rec["name_hi"], *rec.get("aliases", [])]:
                 self._alias[_norm(name)] = loc.id
@@ -77,7 +88,68 @@ class Gazetteer:
         return list(self.by_id.values())
 
 
-@lru_cache
+def in_jaipur(lat: float, lng: float) -> bool:
+    lo_lat, hi_lat, lo_lng, hi_lng = JAIPUR_BBOX
+    return lo_lat <= lat <= hi_lat and lo_lng <= lng <= hi_lng
+
+
+def norm_name(text: str) -> str:
+    return _norm(text)
+
+
+def _read_places(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"places": [], "rejected": []}
+
+
+_lock = threading.Lock()
+_cache: dict = {"key": None, "gz": None}
+
+
 def get_gazetteer() -> Gazetteer:
-    data = json.loads((DATA_DIR / "jaipur_localities.json").read_text(encoding="utf-8"))
-    return Gazetteer(data["localities"])
+    """Hand-built list + Maps places. Rebuilt only when the places file changes (cheap stat per call)."""
+    path = PLACES_FILE
+    try:
+        key = (str(path), path.stat().st_mtime_ns)
+    except OSError:
+        key = (str(path), None)
+    with _lock:
+        if _cache["key"] != key:
+            base = json.loads((DATA_DIR / "jaipur_localities.json").read_text(encoding="utf-8"))["localities"]
+            extra = _read_places(path).get("places", []) if key[1] is not None else []
+            known = {r["id"] for r in base}
+            _cache.update(key=key, gz=Gazetteer(base + [p for p in extra if p["id"] not in known]))
+        return _cache["gz"]
+
+
+def maps_rejected(name: str) -> bool:
+    return norm_name(name) in set(_read_places(PLACES_FILE).get("rejected", []))
+
+
+def save_maps_result(name: str, place: dict | None) -> Locality | None:
+    """Persist one Maps lookup (accepted place or rejected name) so no name is ever paid for twice."""
+    data = _read_places(PLACES_FILE)
+    key = norm_name(name)
+    if place is None:
+        if key not in data.setdefault("rejected", []):
+            data["rejected"].append(key)
+        loc = None
+    else:
+        slug = re.sub(r"[^a-z0-9]+", "-", norm_name(place["title"]).encode("ascii", "ignore").decode().lower()).strip("-")
+        pid = "maps-" + (slug or str(abs(hash(place.get("place_id") or key)) % 10**8))
+        rec = next((p for p in data.setdefault("places", []) if p["id"] == pid), None)
+        if rec is None:
+            rec = {"id": pid, "name_en": place["title"], "name_hi": name if DEVANAGARI.search(name) else place["title"],
+                   "aliases": [], "lat": round(place["lat"], 5), "lng": round(place["lng"], 5), "zone": "maps",
+                   "source": "google_maps", "place_id": place.get("place_id"), "address": place.get("address", "")}
+            data["places"].append(rec)
+        if name not in rec["aliases"]:
+            rec["aliases"].append(name)
+        loc = Locality(rec["id"], rec["name_en"], rec["name_hi"], rec["lat"], rec["lng"], "maps", "google_maps")
+    PLACES_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = PLACES_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, PLACES_FILE)
+    return loc

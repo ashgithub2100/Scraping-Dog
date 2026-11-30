@@ -31,7 +31,7 @@ what those scans stored. A `mode` query parameter from older code is ignored.
 |---|---|---|
 | GET | `/api/health` | keys present, LLM model chain, running scan, `last_updated_at` |
 | GET | `/api/meta` | `mode` ("live"), real `now`, `last_updated_at`, `latest_scan`, `scan_interval_minutes`, categories, city |
-| GET | `/api/localities` | the Jaipur locality list (id, name_en, name_hi, lat, lng, zone) |
+| GET | `/api/localities` | the Jaipur locality list (id, name_en, name_hi, lat, lng, zone, `source`). `source: "google_maps"` = placed by a Google Maps lookup: show it as approximate |
 | POST | `/api/scans` | **admin only** manual scan (header `X-Admin-Token`). 202, 409 if one is running (attach to its stream), 401 without the token |
 | GET | `/api/scans?limit=` | recent scans |
 | GET | `/api/scans/{id}` | one scan with its summary and counters |

@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     scrapingdog_api_key: str = ""
     scrapingdog_search_url: str = "https://api.scrapingdog.com/google"
     scrapingdog_scrape_url: str = "https://api.scrapingdog.com/scrape"
+    # More Scrapingdog APIs (each 5 credits per call): Google News v2 for discovery, X Post to read
+    # posts found by search, Google Maps to place areas the locality list does not know.
+    scrapingdog_news_enabled: bool = True
+    scrapingdog_x_enabled: bool = True
+    maps_lookups_per_scan: int = 6
     # Recency filter param name/value; unconfirmed in Scrapingdog docs, so configurable (empty = off).
     scrapingdog_recency_param: str = ""
     scrapingdog_recency_value: str = ""
@@ -47,7 +52,7 @@ class Settings(BaseSettings):
     demo_step_delay_ms: int = 250
 
     scheduler_enabled: bool = False
-    scheduler_interval_minutes: int = 180  # collector pace: ~6 scans/day fits the 1500 daily credit cap
+    scheduler_interval_minutes: int = 240  # collector pace: 6 scans/day; the 1600-credit daily cap is the hard stop
 
     http_timeout_s: float = 60.0
     scrapingdog_concurrency: int = 4

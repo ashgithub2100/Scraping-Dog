@@ -26,3 +26,13 @@ get_settings.cache_clear()
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
+
+# Recorded scenarios have no News / X / Maps calls; keep those APIs off in tests and keep Maps places
+# out of the real data folder.
+os.environ.setdefault("SCRAPINGDOG_NEWS_ENABLED", "false")
+os.environ.setdefault("SCRAPINGDOG_X_ENABLED", "false")
+os.environ.setdefault("MAPS_LOOKUPS_PER_SCAN", "0")
+from app.services import gazetteer as _gz  # noqa: E402
+
+_gz.PLACES_FILE = _TMP / "places_from_maps.json"
+get_settings.cache_clear()

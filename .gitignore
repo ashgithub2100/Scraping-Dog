@@ -10,3 +10,4 @@ __pycache__/
 .gstack/
 node_modules/
 collector.lock
+backend/data/
