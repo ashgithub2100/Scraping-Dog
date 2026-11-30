@@ -95,18 +95,20 @@ Event names and payload keys:
  "locality": {"id": "vaishali-nagar", "name": "Vaishali Nagar", "lat": 26.9116, "lng": 75.7432},
  "localities": [{"id": "vaishali-nagar", "role": "primary", "name_en": "Vaishali Nagar", "name_hi": "वैशाली नगर", "lat": 26.9116, "lng": 75.7432}],
  "status_claim": "ongoing",
- "event_start": "2026-11-30T06:00:00+05:30", "event_end": "2026-11-30T12:00:00+05:30",
+ "event_start": "2026-11-30T06:00:00+05:30", "event_end": null, "expected_end": "2026-11-30T12:00:00+05:30",
  "first_detected_at": "2026-11-30T09:30:00+05:30", "last_updated_at": "2026-11-30T09:30:00+05:30",
  "verification": {"score": 82.25, "status": "verified"},
  "severity": {"score": 63.0, "band": "medium"},
  "lifecycle": "ACTIONABLE",
  "flags": {"needs_review": false, "stale": false, "contradictory": false, "confirmed_by_notice": false,
-           "requires_human_review": false, "location_unconfirmed": false, "partially_restored": false},
+           "requires_human_review": false, "location_unconfirmed": false, "partially_restored": false,
+           "restoration_overdue": false},
  "resolution_reason": null,
  "checks": {"last_attempt_at": "2026-11-30T09:30:00+05:30", "last_success_at": "2026-11-30T09:30:00+05:30", "last_error": null}
 }
 ```
 
+- **Times.** `event_start` is the onset the sources state, and it can be null when a page only says "since morning". `event_end` is an end that happened or the end of an announced window. `expected_end` is a forecast ("restoration expected by noon"), so show it as "expected by", never as "ended". When the forecast passes with no confirmed restoration, `flags.restoration_overdue` becomes true and the status stays the last confirmed one. On a source, `status_at` is when its claim took effect (e.g. "restored at 9:25"), and `event_time` is the onset it states.
 - **Per-area status.** Each `localities[]` item has `status` (`affected` or `restored`), plus `status_at` and `status_source_url` once restored. Draw restored areas differently. An incident resolves only when every area is restored. Until then `flags.partially_restored` is true and `status_claim` is `"partially_restored"`.
 - **Freshness.** `checks.last_success_at` is the last check that actually retrieved evidence. `checks.last_attempt_at` is the last try. When they differ, show both, along with `last_error`. A failed refresh never erases older evidence.
 
@@ -125,7 +127,7 @@ This is the list item plus `impact` and an `evidence_chain` object:
  "sources": [
   {"id": 5, "url": "https://dainik-sandesh.example/…", "domain": "dainik-sandesh.example", "source_class": "local_news",
    "weight": 0.7, "title": "मालवीय नगर में सुबह से पानी नहीं आया", "published_at": "2026-11-30T08:00:00+05:30",
-   "event_time": "2026-11-30T06:30:00+05:30", "language": "hi", "locality_id": "malviya-nagar", "stance": "origin",
+   "event_time": "2026-11-30T06:30:00+05:30", "status_at": null, "language": "hi", "locality_id": "malviya-nagar", "stance": "origin",
    "quote": "मालवीय नगर सेक्टर 3 से 7 में सुबह 6:30 बजे से पानी नहीं आया।", "status_claim": "ongoing",
    "independent": true, "syndicated_of": null},
   {"id": 14, "url": "https://water-utility.example/…", "source_class": "utility", "weight": 0.95,

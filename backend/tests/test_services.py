@@ -146,3 +146,32 @@ def test_risk_thresholds():
     hist = [(f"I{i}", "electricity_outage", "v", now - timedelta(days=d)) for i, d in enumerate([1, 10, 25])]
     assert len(detect_recurrence(hist, now)) == 1
     assert detect_recurrence(hist[:2] + [("I9", "electricity_outage", "v", now - timedelta(days=40))], now) == []
+
+
+def test_google_redirect_links_are_resolved_and_raw_payload_is_not_kept(monkeypatch):
+    import asyncio as _a
+
+    from app.services import scrapingdog as sd
+    payload = {"organic_results": [
+        {"title": "a", "link": "https://www.google.com/url?q=https://www.bhaskar.com/x.html&sa=U", "snippet": "s",
+         "google_goto_link": "https://api.scrapingdog.com/google_goto?api_key=SECRET"},
+        {"title": "b", "link": "https://www.google.com/url?opi=1&url=CAESopaque", "snippet": ""},
+        {"title": "c", "link": "https://patrika.com/y", "snippet": ""},
+    ], "scrapingdog_pagination": {"next": "https://api.scrapingdog.com/google?api_key=SECRET"}}
+    results = sd.normalize_search(payload)
+    assert "SECRET" not in repr(results)
+
+    async def fake(client, url, wait_s=0):
+        return None  # opaque redirect that cannot be resolved -> dropped
+    monkeypatch.setattr(sd, "resolve_redirect", fake)
+    out = _a.run(sd.resolve_links(results))
+    assert [r["url"] for r in out] == ["https://patrika.com/y"]
+
+    async def real(client, url, wait_s=0):
+        return "https://www.bhaskar.com/x.html" if "q=" in url else None
+    monkeypatch.setattr(sd, "resolve_redirect", real)
+    out = _a.run(sd.resolve_links(results))
+    assert out[0]["url"] == "https://www.bhaskar.com/x.html" and out[0]["domain"] == "bhaskar.com"
+    assert all(not k.startswith("_") for r in out for k in r)
+    assert sd.is_google_redirect("https://www.google.com/url?x=1") and sd.is_google_redirect("https://www.google.co.in/url?x=1")
+    assert not sd.is_google_redirect("https://google.example/url") and not sd.is_google_redirect("https://notgoogle.com/url")

@@ -48,12 +48,15 @@ async def fetch_page(ctx: ScanContext, page: Page, stage: str, page_cache: dict[
     cached = page_cache.get(page.url)
     if cached:
         page.text, page.content_type = cached["text"], cached.get("content_type", "")
+        page.published_at = cached.get("published_at")
         return page
     try:
         data = await scrapingdog.scrape(ctx, page.url, stage)
         page.text = data.get("text", "")
         page.content_type = data.get("content_type", "")
-        page_cache[page.url] = {"text": page.text, "content_type": page.content_type, "new": True}
+        page.published_at = data.get("published_at")
+        page_cache[page.url] = {"text": page.text, "content_type": page.content_type,
+                                "published_at": page.published_at, "new": True}
         await ctx.emit("discovery", "page_fetched", {"url": page.url, "domain": page.domain,
                                                    "chars": len(page.text), "content_type": page.content_type})
     except (ExternalCallError, ReplayMiss) as exc:
@@ -82,7 +85,7 @@ def extract_prompt(url: str, title: str, text: str, page_date: str | None) -> st
 
 
 async def extract(ctx: ScanContext, page: Page) -> list[dict]:
-    user = extract_prompt(page.url, page.title, page.text, page.search_date)
+    user = extract_prompt(page.url, page.title, page.text, page.page_date)
     try:
         data = await llm.generate_json(
             ctx, step="extract", system=prompts.EXTRACT_SYSTEM, prompt=user,
@@ -122,7 +125,7 @@ def to_candidate(item: dict, page: Page) -> Candidate:
         elif loc is None:
             unresolved.append(str(name))
     kind = "planned" if item.get("is_planned") else "reported"
-    published = parse_dt(item.get("published_at")) or parse_dt(page.search_date)
+    published = parse_dt(page.published_at) or parse_dt(item.get("published_at")) or parse_dt(page.search_date)
     return Candidate(
         category=item["category"], kind=kind, page=page, localities=resolved, unresolved_names=unresolved,
         event_start=parse_dt(item.get("event_start")), event_end=parse_dt(item.get("event_end")),
@@ -131,12 +134,13 @@ def to_candidate(item: dict, page: Page) -> Candidate:
         quote=(item.get("quote") or "").strip(), language=item.get("language"),
         claim_source=item.get("claim_source"), time_text=item.get("time_text"),
         quote_verified=bool(item.get("quote_verified", True)),
+        expected_end=parse_dt(item.get("expected_end")), status_at=parse_dt(item.get("status_at")),
     )
 
 
 def mark_syndication(pages: list[Page]) -> None:
     """Later copy of an earlier article -> syndicated_of. Order by search date then url (deterministic)."""
-    ordered = sorted([p for p in pages if p.text], key=lambda p: (str(p.search_date or ""), p.url))
+    ordered = sorted([p for p in pages if p.text], key=lambda p: (str(p.page_date or ""), p.url))
     for i, p in enumerate(ordered):
         for q in ordered[:i]:
             if q.domain != p.domain and is_syndicated_copy(q.text, p.text):

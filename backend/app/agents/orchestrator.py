@@ -24,7 +24,8 @@ from app.db.models import (
 )
 from app.db.session import get_engine, reset_database
 from app.scoring import lifecycle as lc
-from app.scoring.matching import MatchItem, confirms_notice, match_key, restoration_matches, same_incident
+from app.scoring.matching import (MatchItem, confirms_notice, match_key, restoration_matches, same_incident,
+                                  same_schedule)
 from app.scoring.risk import Report, detect_recurrence, detect_surges
 from app.scoring.severity import score_severity
 from app.scoring.verification import Evidence, origin_key, score_verification
@@ -58,8 +59,11 @@ def demo_store(scenario: str | None = None) -> CassetteStore:
 
 
 def seed_demo_db() -> None:
+    """History loaded before every demo scan: demo_seed.<scenario>.json when it exists (a real
+    scenario carries only real history, often none), else the synthetic demo_seed.json."""
     reset_database("demo")
-    data = json.loads((DATA_DIR / "demo_seed.json").read_text(encoding="utf-8"))
+    own = DATA_DIR / f"demo_seed.{get_settings().demo_scenario}.json"
+    data = json.loads((own if own.exists() else DATA_DIR / "demo_seed.json").read_text(encoding="utf-8"))
     gz = get_gazetteer()
     with Session(get_engine("demo")) as s:
         for rec in data["incidents"]:
@@ -121,6 +125,19 @@ def plan_for(mode: str, categories: list[str] | None = None, *, step_delay_s: fl
     return ScanPlan("live", cats, LiveTransport(), Clock(), "live")
 
 
+def mark_overdue(s: Session, inc: Incident, now: datetime) -> bool:
+    """A forecast restoration time ("expected by noon") that has passed without a confirmed restoration
+    flags the incident as overdue. Its status stays the last CONFIRMED one: an estimate expiring is
+    not evidence that service came back."""
+    if inc.kind != "reported" or inc.expected_end is None or inc.event_end is not None:
+        inc.restoration_overdue = False
+        return False
+    open_areas = s.exec(select(IncidentLocality).where(IncidentLocality.incident_id == inc.id,
+                                                       IncidentLocality.status != "restored")).all()
+    inc.restoration_overdue = bool(open_areas) and from_db(inc.expected_end) < now
+    return inc.restoration_overdue
+
+
 class ScanRunner:
     def __init__(self, plan: ScanPlan, scan_id: int):
         self.plan = plan
@@ -177,8 +194,11 @@ class ScanRunner:
 
     def _match_item(self, s: Session, inc: Incident) -> MatchItem:
         locs = set(s.exec(select(IncidentLocality.locality_id).where(IncidentLocality.incident_id == inc.id)).all())
+        seen = s.exec(select(func.min(Source.published_at)).where(
+            Source.incident_id == inc.id, Source.stance.in_(["origin", "supports"]))).one()
         return MatchItem(category=inc.category, locality_ids=locs, event_start=from_db(inc.event_start),
-                         event_end=from_db(inc.event_end), kind=inc.kind, notice_url=inc.notice_url)
+                         event_end=from_db(inc.event_end), kind=inc.kind, notice_url=inc.notice_url,
+                         expected_end=from_db(inc.expected_end), observed_at=from_db(seen) if seen else None)
 
     # -- grouping candidates into incidents
     def _add_source(self, s: Session, inc: Incident, page: Page, *, stance: str, cand: Candidate | None = None,
@@ -195,12 +215,14 @@ class ScanRunner:
             if orig is None:
                 # copy of an article attached to nothing yet: still not independent
                 synd_id = -1
-        published = (cand.published_at if cand else None) or parse_dt(page.search_date)
+        published = (cand.published_at if cand else None) or parse_dt(page.page_date)
         cs = cand.claim_source if cand else claim_source
         src = Source(
             incident_id=inc.id, url=page.url, domain=page.domain, source_class=page.source_class,
             weight=page.weight, title=page.title, published_at=to_naive_utc(published),
             event_time=to_naive_utc(cand.event_start if cand else event_time),
+            status_at=to_naive_utc((cand.status_at or (cand.event_end if cand.status_claim == "restored" else None))
+                                   if cand else None),
             language=cand.language if cand else None,
             locality_id=(cand.primary.id if cand and cand.primary else locality_id),
             area_ids=sorted(cand.locality_ids) if cand else sorted(area_ids or ([locality_id] if locality_id else [])),
@@ -226,7 +248,8 @@ class ScanRunner:
             lat=primary.lat if primary else None, lng=primary.lng if primary else None,
             title=cand.description[:120] or cand.page.title, description=cand.description,
             status_claim=cand.status_claim, event_start=to_naive_utc(cand.event_start),
-            event_end=to_naive_utc(cand.event_end), first_detected_at=to_naive_utc(self.now),
+            event_end=to_naive_utc(cand.event_end), expected_end=to_naive_utc(cand.expected_end),
+            first_detected_at=to_naive_utc(self.now),
             last_updated_at=to_naive_utc(self.now), impact=cand.impact or {}, last_scan_id=self.scan_id,
             match_key=match_key(cand.match_item()),
         )
@@ -237,9 +260,21 @@ class ScanRunner:
         s.flush()
         return inc
 
+    def _add_areas(self, s: Session, inc: Incident, cand: Candidate) -> None:
+        have = set(s.exec(select(IncidentLocality.locality_id).where(IncidentLocality.incident_id == inc.id)).all())
+        for loc in cand.localities:
+            if loc.id not in have:
+                s.add(IncidentLocality(incident_id=inc.id, locality_id=loc.id, role="affected"))
+                have.add(loc.id)
+        s.flush()
+
     def _merge_fields(self, inc: Incident, cand: Candidate) -> None:
+        if inc.event_start is None and cand.event_start:
+            inc.event_start = to_naive_utc(cand.event_start)
         if inc.event_end is None and cand.event_end:
             inc.event_end = to_naive_utc(cand.event_end)
+        if inc.expected_end is None and cand.expected_end:
+            inc.expected_end = to_naive_utc(cand.expected_end)
         if not inc.impact or not any(inc.impact.values()):
             if cand.impact and any(cand.impact.values()):
                 inc.impact = cand.impact
@@ -278,6 +313,12 @@ class ScanRunner:
             for inc in active:
                 if inc.kind == "planned" and inc.notice_url == cand.page.url:
                     self._add_source(s, inc, cand.page, stance="supports", cand=cand)
+                    return inc.id, "attached"
+            for inc in active:
+                if inc.kind == "planned" and same_schedule(item, self._match_item(s, inc)):
+                    if self._add_source(s, inc, cand.page, stance="supports", cand=cand):
+                        self._add_areas(s, inc, cand)
+                        self._snapshot(s, inc, "another source announces the same schedule")
                     return inc.id, "attached"
         else:
             for inc in active:
@@ -336,7 +377,7 @@ class ScanRunner:
                                     if a.locality_id in (x.area_ids or []) or not x.area_ids), default=None)
                 if last_support is None or from_db(r.published_at) > last_support:
                     if a.status != "restored":
-                        a.status, a.status_at, a.status_source_url = "restored", r.published_at, r.url
+                        a.status, a.status_at, a.status_source_url = "restored", r.status_at or r.published_at, r.url
         restored = [a for a in areas if a.status == "restored"]
         return bool(areas) and len(restored) == len(areas), bool(restored), ambiguous
 
@@ -426,7 +467,7 @@ class ScanRunner:
             recent = {e.domain for e in evidence if e.stance in ("origin", "supports") and not e.syndicated
                       and e.published_at and window_lo <= e.published_at <= self.now}
             sev = score_severity(category=inc.category, impact=inc.impact or {}, event_start=from_db(inc.event_start),
-                                 event_end=from_db(inc.event_end), n_localities=int(n_locs),
+                                 event_end=from_db(inc.event_end or inc.expected_end), n_localities=int(n_locs),
                                  reports_last_window=len(recent))
             self._save_factors(s, inc.id, "P", {"I": sev.I, "D": sev.D, "E": sev.E, "G": sev.G, "R": sev.R},
                                scoring_config()["severity"]["weights"], sev.explanations)
@@ -488,7 +529,9 @@ class ScanRunner:
                     inc.stale = False
                 else:
                     inc.stale = lc.is_stale(last, self.now, cfg["stale_ttl_hours"].get(inc.category, 24))
-                change = lc.expire_if_unsupported(inc.lifecycle, last, self.now, cfg["expire_unverified_hours"])
+                mark_overdue(s, inc, self.now)
+                change = (lc.end_if_schedule_over(inc.lifecycle, inc.kind, from_db(inc.event_end), self.now)
+                          or lc.expire_if_unsupported(inc.lifecycle, last, self.now, cfg["expire_unverified_hours"]))
                 if change:
                     inc.lifecycle, inc.resolution_reason = change.lifecycle, change.resolution_reason
                     self._snapshot(s, inc, change.trigger)
@@ -525,7 +568,8 @@ class ScanRunner:
         })
         with Session(self.engine) as s:
             for row in s.exec(select(PageCache)).all():
-                self.page_cache[row.url] = {"text": row.text, "content_type": row.content_type}
+                self.page_cache[row.url] = {"text": row.text, "content_type": row.content_type,
+                                            "published_at": row.published_at}
         result = await discovery.run(self.ctx, self.plan.categories, self.page_cache)
         self.errors += result.errors
         self.known_pages.update(result.pages)
@@ -533,7 +577,8 @@ class ScanRunner:
             for url, entry in self.page_cache.items():
                 if entry.pop("new", False):
                     s.merge(PageCache(url_hash=sha(url), url=url, text=entry["text"],
-                                      content_type=entry.get("content_type", ""), fetched_at=to_naive_utc(self.now)))
+                                      content_type=entry.get("content_type", ""),
+                                      published_at=entry.get("published_at"), fetched_at=to_naive_utc(self.now)))
             s.commit()
         await self.emit("discovery", "done", {"candidates": len(result.candidates), "pages": len(result.pages)})
 

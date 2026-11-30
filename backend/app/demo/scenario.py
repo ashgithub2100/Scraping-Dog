@@ -47,7 +47,8 @@ class Scenario:
     def page(self, url: str) -> dict:
         _, p = self.by_url[url]
         ctype = "application/pdf" if url.endswith(".pdf") else "text/html"
-        return {"url": url, "text": " ".join(p["text"].split()), "content_type": ctype}
+        return {"url": url, "text": " ".join(p["text"].split()), "content_type": ctype,
+                "published_at": p.get("published_at")}
 
     def extract(self, url: str) -> dict:
         _, p = self.by_url[url]

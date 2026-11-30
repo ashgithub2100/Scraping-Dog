@@ -92,5 +92,18 @@ def expire_if_unsupported(current: str, last_support: datetime | None, now: date
     return None
 
 
+def end_if_schedule_over(current: str, kind: str, event_end: datetime | None, now: datetime,
+                         grace_hours: float = 2) -> StateChange | None:
+    """A planned shutdown or closure whose announced window ended (plus a grace period) is over:
+    resolve it instead of leaving a past diversion "monitoring". Reported incidents never resolve
+    on a schedule; they need restoration evidence."""
+    if kind != "planned" or event_end is None or current not in (MONITORING, VERIFIED, ACTIONABLE):
+        return None
+    if now - event_end <= timedelta(hours=grace_hours):
+        return None
+    check(current, RESOLVED)
+    return StateChange(RESOLVED, False, False, "announced window ended", "schedule_ended")
+
+
 def is_stale(last_evidence: datetime | None, now: datetime, ttl_hours: float) -> bool:
     return bool(last_evidence and now - last_evidence > timedelta(hours=ttl_hours))

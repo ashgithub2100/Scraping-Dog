@@ -36,7 +36,8 @@ class Incident(SQLModel, table=True):
     description: str = ""
     status_claim: Optional[str] = None  # ongoing | restored | scheduled | unknown
     event_start: Optional[datetime] = None
-    event_end: Optional[datetime] = None
+    event_end: Optional[datetime] = None  # observed or announced end, never a forecast
+    expected_end: Optional[datetime] = None  # forecast restoration ("expected by noon")
     first_detected_at: datetime
     last_updated_at: datetime
     verification_score: Optional[float] = None
@@ -52,6 +53,7 @@ class Incident(SQLModel, table=True):
     requires_human_review: bool = False
     resolution_reason: Optional[str] = None
     partially_restored: bool = False
+    restoration_overdue: bool = False  # expected_end passed with no confirmed restoration
     # freshness: last recheck attempt vs last one that actually retrieved evidence
     last_check_attempt_at: Optional[datetime] = None
     last_check_success_at: Optional[datetime] = None
@@ -85,6 +87,7 @@ class Source(SQLModel, table=True):
     title: str = ""
     published_at: Optional[datetime] = None
     event_time: Optional[datetime] = None
+    status_at: Optional[datetime] = None  # when its status_claim took effect (e.g. restored at 09:25)
     language: Optional[str] = None
     locality_id: Optional[str] = None  # locality this source names (for the L factor)
     area_ids: list = Field(default_factory=list, sa_column=Column(JSON))  # every area its statement covers
@@ -165,6 +168,7 @@ class PageCache(SQLModel, table=True):
     url: str
     text: str
     content_type: str = ""
+    published_at: Optional[str] = None
     fetched_at: datetime
 
 

@@ -29,7 +29,7 @@ from app.services.budget import ScanBudget
 from app.services.clock import Clock
 from app.services.context import ScanContext
 from app.services.transport import LiveTransport
-from evals.score import TARGET, Report, score_extraction, score_stance
+from evals.score import TARGET, Report, score_extraction, score_stance, stance_sources
 
 EVAL_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = EVAL_DIR / "results"
@@ -68,7 +68,8 @@ async def predict(cases: dict, only: set[str] | None) -> dict:
             out["extraction"][c["id"]] = {"incidents": [], "error": f"{exc.__class__.__name__}: {exc}"}
 
     async def one_stance(c: dict) -> None:
-        user = stance_prompt(c["claim"], [{"id": "s0", "url": f"https://eval.example/{c['id']}", "excerpt": c["source"]}])
+        user = stance_prompt(c["claim"], [{"id": sid, "url": f"https://eval.example/{c['id']}/{sid}", "excerpt": text}
+                                          for sid, text, _ in stance_sources(c)])
         try:
             data = await llm.generate_json(ctx, step="stance", system=prompts.STANCE_SYSTEM, prompt=user,
                                            prompt_version=prompts.STANCE_VERSION)

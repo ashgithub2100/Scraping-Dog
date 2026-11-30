@@ -10,6 +10,7 @@ os.environ["LIVE_DB_PATH"] = str(_TMP / "live.db")
 os.environ["ADMIN_TOKEN"] = "test-token"
 os.environ["DEMO_STEP_DELAY_MS"] = "0"
 os.environ["CIVICPULSE_MODE"] = "demo"
+os.environ["DEMO_SCENARIO"] = "jaipur-synthetic"  # golden tests pin their scenario; test_real_demo overrides
 os.environ["SCRAPINGDOG_API_KEY"] = ""
 os.environ["GEMINI_API_KEY"] = ""
 

@@ -64,8 +64,13 @@ def meta(mode: ReadMode = None) -> dict:
     clock = read_clock(m)
     badge = None
     if m == "demo":
-        kind = "synthetic demo data" if store.meta.get("synthetic") else "recorded real data"
-        badge = f"Replaying {kind} captured {clock.now().strftime('%d %b %Y, %I:%M %p')}"
+        when = clock.now().strftime('%d %b %Y, %I:%M %p')
+        if store.meta.get("synthetic"):
+            badge = f"Replaying synthetic demo data as of {when}"
+        elif store.meta.get("labels") == "hand":
+            badge = f"Replaying real {s.city} pages (incidents labeled by hand) as of {when}"
+        else:
+            badge = f"Replaying recorded real data captured {when}"
     return {"mode": m, "now": clock.now().isoformat(), "clock_frozen": clock.frozen, "badge": badge,
             "scenario": store.meta if m == "demo" else None, "categories": list(CATEGORIES), "city": s.city}
 

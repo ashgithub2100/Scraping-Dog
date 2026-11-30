@@ -77,6 +77,7 @@ class Report:
     missed: int = 0
     stance: Tally = field(default_factory=Tally)
     stance_status: Tally = field(default_factory=Tally)
+    stance_time: Tally = field(default_factory=Tally)      # effective time kept with the right source
     cases_scored: int = 0
     incomplete: list[str] = field(default_factory=list)
     failures: list[str] = field(default_factory=list)
@@ -86,6 +87,7 @@ class Report:
         m["detection"] = self.detection.rate
         m["stance"] = self.stance.rate
         m["stance_status"] = self.stance_status.rate
+        m["stance_time"] = self.stance_time.rate
         return m
 
     def passed(self) -> bool:
@@ -140,18 +142,32 @@ def pick_judgment(judgments: list[dict] | None, source_id: str) -> tuple[dict | 
     return matches[0], None
 
 
-def score_stance(report: Report, case: dict, judgments: list[dict] | None, source_id: str = "s0") -> None:
+def stance_sources(case: dict) -> list[tuple[str, str, dict]]:
+    """(source id, text, expected judgment) for a stance case. A single-source case uses `source` and is
+    sent as id s0; a multi-source case lists `sources` (each with its own id and expect) in send order."""
+    if "sources" in case:
+        return [(x["id"], x["text"], x["expect"]) for x in case["sources"]]
+    return [("s0", case["source"], case["expect"])]
+
+
+def score_stance(report: Report, case: dict, judgments: list[dict] | None) -> None:
     report.cases_scored += 1
-    exp = case["expect"]
-    got, problem = pick_judgment(judgments, source_id)
-    got = got or {}
-    ok = got.get("stance") == exp["stance"]
-    report.stance.add(ok)
-    if not ok:
-        report.failures.append(f"{case['id']}: stance expected {exp['stance']}, got {got.get('stance')!r}"
-                               + (f" ({problem})" if problem else ""))
-    if exp.get("status_claim") is not None:
-        ok2 = got.get("status_claim") == exp["status_claim"]
-        report.stance_status.add(ok2)
-        if not ok2:
-            report.failures.append(f"{case['id']}: stance status expected {exp['status_claim']}, got {got.get('status_claim')!r}")
+    for sid, _text, exp in stance_sources(case):
+        label = case["id"] if sid == "s0" else f"{case['id']}/{sid}"
+        got, problem = pick_judgment(judgments, sid)
+        got = got or {}
+        ok = got.get("stance") == exp["stance"]
+        report.stance.add(ok)
+        if not ok:
+            report.failures.append(f"{label}: stance expected {exp['stance']}, got {got.get('stance')!r}"
+                                   + (f" ({problem})" if problem else ""))
+        if exp.get("status_claim") is not None:
+            ok2 = got.get("status_claim") == exp["status_claim"]
+            report.stance_status.add(ok2)
+            if not ok2:
+                report.failures.append(f"{label}: stance status expected {exp['status_claim']}, got {got.get('status_claim')!r}")
+        if exp.get("event_time") is not None:
+            ok3 = _time_ok({"event_start": exp["event_time"]}, got.get("event_time"))
+            report.stance_time.add(ok3)
+            if not ok3:
+                report.failures.append(f"{label}: event_time expected {exp['event_time']!r}, got {got.get('event_time')!r}")

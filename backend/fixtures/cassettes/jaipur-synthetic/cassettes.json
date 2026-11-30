@@ -9,6 +9,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Several sectors of Malviya Nagar reported no water supply this morning. Residents said taps went dry around 6:30 am. The water department had not issued a statement at the time of writing.",
    "url": "https://rajasthan-herald.example/city/malviya-nagar-water-supply-hit"
   },
@@ -74,6 +75,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "वैशाली नगर में सुबह 6 बजे से बिजली गुल है। फीडर में खराबी के कारण करीब 3000 घरों पर असर पड़ा है। बिजली विभाग के अनुसार दोपहर 12 बजे तक आपूर्ति बहाल होने की उम्मीद है। लोग पानी की मोटर नहीं चला पा रहे।",
    "url": "https://dainik-sandesh.example/jaipur/vaishali-nagar-bijli-katauti"
   },
@@ -89,6 +91,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "जगतपुरा में सुबह 9 बजे से बिजली बंद है। रखरखाव के कारण कटौती की गई है।",
    "url": "https://dainik-sandesh.example/jaipur/jagatpura-bijli-band"
   },
@@ -183,6 +186,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Residents of Vaishali Nagar have been without power since 6 am after a feeder fault, officials said. The discom expects supply to be restored by noon. Residents can register complaints through the discom's official helpline listed on its website.",
    "url": "https://rajasthan-herald.example/city/vaishali-nagar-power-outage"
   },
@@ -194,7 +198,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -223,13 +227,35 @@
   },
   "service": "llm"
  },
+ "3acdddb8614d4faea058f3f6589a9f9f": {
+  "key_parts": {
+   "input_hash": "c8ed059094a74566",
+   "step": "recommend"
+  },
+  "op": "recommend",
+  "prompt_version": "recommend-v1",
+  "recorded_at": "2026-11-30T09:30:00+05:30",
+  "response": {
+   "json": {
+    "instructions": [
+     {
+      "action": "Register the outage through the discom's official helpline listed on its website",
+      "audience": "residents",
+      "reason": "The report says complaints can be registered there",
+      "source_url": "https://rajasthan-herald.example/city/vaishali-nagar-power-outage"
+     }
+    ]
+   }
+  },
+  "service": "llm"
+ },
  "426af989a257e2d2fe7d4a1f140b109a": {
   "key_parts": {
    "input_hash": "c6cc4b547299d7e6",
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -318,6 +344,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Traffic advisory: Tonk Road will remain closed near Durgapura flyover from 8 am to 6 pm on 30 November for construction work. Traffic is diverted via JLN Marg. Commuters are advised to plan their travel accordingly.",
    "url": "https://traffic-police.example/advisory/tonk-road-2026-11-30"
   },
@@ -456,6 +483,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Commuters faced long queues after a stretch of Tonk Road near Durgapura flyover was closed this morning for construction work. Police have diverted traffic.",
    "url": "https://rajasthan-herald.example/city/tonk-road-closure-commuters"
   },
@@ -471,6 +499,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Supply update, 30 November. Power supply has been restored in Sitapura at 9:25 am after work finished early. Maintenance in Jagatpura continues until 1 pm as announced.",
    "url": "https://power-utility.example/updates/2026-11-30-sitapura-restored"
   },
@@ -482,7 +511,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -492,7 +521,7 @@
       "claim_source": "own_reporting",
       "description": "A resident reports no water in Malviya Nagar sector 5 since morning.",
       "event_end": null,
-      "event_start": "2026-11-30T06:30:00+05:30",
+      "event_start": null,
       "impact": {
        "households": null,
        "people": null
@@ -504,7 +533,8 @@
       ],
       "published_at": "2026-11-30T08:50:00+05:30",
       "quote": "No water in Malviya Nagar sector 5 since morning.",
-      "status_claim": "ongoing"
+      "status_claim": "ongoing",
+      "time_text": "since morning"
      }
     ]
    }
@@ -517,7 +547,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -527,7 +557,7 @@
       "claim_source": "first_party",
       "description": "Water disruption in the Jhalana Doongri pipeline zone; repairs under way.",
       "event_end": null,
-      "event_start": "2026-11-30T06:00:00+05:30",
+      "event_start": null,
       "impact": {
        "households": null,
        "people": null
@@ -539,7 +569,8 @@
       ],
       "published_at": "2026-11-30T09:10:00+05:30",
       "quote": "This morning's disruption affected the Jhalana Doongri pipeline zone and repair work is under way there.",
-      "status_claim": "ongoing"
+      "status_claim": "ongoing",
+      "time_text": "this morning"
      }
     ]
    }
@@ -552,7 +583,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -587,7 +618,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -666,6 +697,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "application/pdf",
+   "published_at": null,
    "text": "Planned shutdown notice. Power supply will remain off on 1 December 2026 from 10 am to 2 pm for line maintenance in: Mansarovar, Gopalpura, Triveni Nagar, Durgapura.",
    "url": "https://power-utility.example/shutdowns/2026-12-01-mansarovar.pdf"
   },
@@ -699,7 +731,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -708,8 +740,9 @@
       "category": "electricity_outage",
       "claim_source": "own_reporting",
       "description": "Power out in Vaishali Nagar since 6 am due to a feeder fault; about 3000 homes affected.",
-      "event_end": "2026-11-30T12:00:00+05:30",
+      "event_end": null,
       "event_start": "2026-11-30T06:00:00+05:30",
+      "expected_end": "2026-11-30T12:00:00+05:30",
       "impact": {
        "households": 3000,
        "people": null
@@ -738,6 +771,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "No water in Malviya Nagar sector 5 since morning. Anyone else?",
    "url": "https://social.example/post/88231"
   },
@@ -785,7 +819,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -824,6 +858,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Power cut in Shanti Vihar colony since 7am, no update from anyone.",
    "url": "https://social.example/post/88302"
   },
@@ -835,7 +870,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -844,8 +879,9 @@
       "category": "electricity_outage",
       "claim_source": "own_reporting",
       "description": "Power out in Vaishali Nagar since 6 am due to a feeder fault.",
-      "event_end": "2026-11-30T12:00:00+05:30",
+      "event_end": null,
       "event_start": "2026-11-30T06:00:00+05:30",
+      "expected_end": "2026-11-30T12:00:00+05:30",
       "impact": {
        "households": 3000,
        "people": null
@@ -988,6 +1024,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "application/pdf",
+   "published_at": null,
    "text": "Planned shutdown notice. Power supply will remain off on 30 November 2026 from 9 am to 1 pm for maintenance in the following areas: Jagatpura, Sitapura.",
    "url": "https://power-utility.example/shutdowns/2026-11-30-jagatpura.pdf"
   },
@@ -1039,6 +1076,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "Water supply in Malviya Nagar is normal. This morning's disruption affected the Jhalana Doongri pipeline zone and repair work is under way there. Residents of Malviya Nagar facing low pressure may file a complaint through the department's official complaint portal.",
    "url": "https://water-utility.example/notices/2026-11-30-supply-status"
   },
@@ -1086,7 +1124,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -1125,6 +1163,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "मालवीय नगर सेक्टर 3 से 7 में सुबह 6:30 बजे से पानी नहीं आया। लोगों ने टैंकर मंगवाए। स्थानीय निवासियों का कहना है कि पाइपलाइन में लीकेज है।",
    "url": "https://dainik-sandesh.example/jaipur/malviya-nagar-pani-nahi"
   },
@@ -1136,7 +1175,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -1172,7 +1211,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -1251,28 +1290,6 @@
   },
   "service": "scrapingdog.search"
  },
- "deff296b01b8c29a5a75ea5ae01990a3": {
-  "key_parts": {
-   "input_hash": "40d625f013adad34",
-   "step": "recommend"
-  },
-  "op": "recommend",
-  "prompt_version": "recommend-v1",
-  "recorded_at": "2026-11-30T09:30:00+05:30",
-  "response": {
-   "json": {
-    "instructions": [
-     {
-      "action": "Register the outage through the discom's official helpline listed on its website",
-      "audience": "residents",
-      "reason": "The report says complaints can be registered there",
-      "source_url": "https://rajasthan-herald.example/city/vaishali-nagar-power-outage"
-     }
-    ]
-   }
-  },
-  "service": "llm"
- },
  "e4e41d20e2609a682388f64842865ca7": {
   "key_parts": {
    "country": "in",
@@ -1315,7 +1332,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -1325,7 +1342,7 @@
       "claim_source": "first_party",
       "description": "Power supply restored in Sitapura at 9:25 am; Jagatpura maintenance continues until 1 pm.",
       "event_end": null,
-      "event_start": "2026-11-30T09:25:00+05:30",
+      "event_start": null,
       "impact": {
        "households": null,
        "people": null
@@ -1337,6 +1354,7 @@
       ],
       "published_at": "2026-11-30T09:25:00+05:30",
       "quote": "Power supply has been restored in Sitapura at 9:25 am after work finished early.",
+      "status_at": "2026-11-30T09:25:00+05:30",
       "status_claim": "restored"
      }
     ]
@@ -1436,7 +1454,7 @@
    "step": "extract"
   },
   "op": "extract",
-  "prompt_version": "extract-v3",
+  "prompt_version": "extract-v4",
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "json": {
@@ -1445,8 +1463,9 @@
       "category": "electricity_outage",
       "claim_source": "authority",
       "description": "Vaishali Nagar without power since 6 am after a feeder fault; restoration expected by noon.",
-      "event_end": "2026-11-30T12:00:00+05:30",
+      "event_end": null,
       "event_start": "2026-11-30T06:00:00+05:30",
+      "expected_end": "2026-11-30T12:00:00+05:30",
       "impact": {
        "households": null,
        "people": null
@@ -1539,6 +1558,7 @@
   "recorded_at": "2026-11-30T09:30:00+05:30",
   "response": {
    "content_type": "text/html",
+   "published_at": null,
    "text": "वैशाली नगर में सुबह 6 बजे से बिजली गुल है। फीडर में खराबी के कारण करीब 3000 घरों पर असर पड़ा है। बिजली विभाग के अनुसार दोपहर 12 बजे तक आपूर्ति बहाल होने की उम्मीद है। लोग पानी की मोटर नहीं चला पा रहे।",
    "url": "https://pinkcity-times.example/news/vaishali-nagar-bijli"
   },

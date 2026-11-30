@@ -1,0 +1,143 @@
+# REAL demo scenario. Every page is a real Jaipur web page retrieved with Scrapingdog on 30 Nov 2026
+# (search: Google via Scrapingdog; pages: Scrapingdog scrape). `text` is an excerpt of the page,
+# trimmed to the relevant paragraphs; every quote appears verbatim in it. `published_at` is the
+# page's own metadata date (datePublished / article:published_time), not Google's freshness label.
+#
+# Extraction, stance and recommendation answers were labeled BY HAND from the page text (no LLM
+# key was available when the scenario was made). They follow the extract-v4 rules. Re-record with
+# Gemini (python -m app.demo.build is for hand-written scenarios; a live `record` scan replaces this).
+#
+# The clock is frozen at 12 Oct 2026 11:00 IST: the latest moment in the retrieved data with a live
+# incident reported by two independent outlets. Built with:  python -m app.demo.build jaipur-real-20261012
+scenario: jaipur-real-20261012
+synthetic: false
+labels: hand  # extraction/stance/recommendation answers written by hand from the page text
+recorded_at: "2026-10-12T11:00:00+05:30"
+description: >
+  Real Jaipur pages, replayed as of Monday 12 Oct 2026, 11:00 IST. A discom maintenance shutdown
+  (10 am to 6 pm in two shifts) reported the evening before by Dainik Bhaskar and that morning by
+  Jaipur Times; a police traffic diversion around Amer and the walled city that ended the night
+  before (Amar Ujala); and a 2023 Bhaskar "power cut today" article that Google still ranks for
+  today's searches, dated from its metadata and kept out of the live picture.
+
+# Search rules: a query gets the results of every rule with any term contained in it. Order follows
+# what Scrapingdog returned (the 2023 article ranked first for the Hindi power query).
+searches:
+  - terms: ["power", "बिजली"]
+    results: [R4, R1, R2]
+  - terms: ["road", "traffic", "ट्रैफिक", "रास्ता"]
+    results: [R3]
+
+pages:
+  R1:
+    url: https://www.bhaskar.com/local/rajasthan/jaipur/news/jaipur-power-cut-maintenance-list-vaishali-nagar-kanakpura-139324860.html
+    title: "जयपुर के 30 इलाकों में कल बिजली बंद: मेंटेनेंस के कारण सुबह 10 से शाम 6 बजे तक अलग-अलग शिफ्ट में होगी कटौती"
+    snippet: "जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा।"
+    date: null
+    published_at: "2026-10-11T18:39:56+05:30"
+    text: >
+      जयपुर के 30 इलाकों में कल बिजली बंद:मेंटेनेंस के कारण सुबह 10 से शाम 6 बजे तक अलग-अलग शिफ्ट में होगी कटौती
+      जयपुर में बिजली विभाग सोमवार को मेंटेनेंस के कारण करीब 30 इलाकों में बिजली सप्लाई बंद रखेगा। कटौती सुबह 10 बजे
+      से शाम 6 बजे तक दो अलग-अलग शिफ्टों में होगी। वैशाली नगर, जयसिंहपुरा, कनकपुरा जैसे कई बड़े इलाके प्रभावित होंगे।
+      सुबह 10 बजे से दोपहर 2 बजे यहां बिजली बंद
+      गौतम मार्ग, गांधी पथ विद्युत् नगर सी, गोविंद नगर, अक्षरधाम चौराहा, हॉप हॉस्पिटल, चौरड़िया सिटी, कनक विहार, पार्क विला,
+      जैन विहार, जयसिंहपुरा रोड, जयसिंहपुरा चौराहा, गणतपुरा रोड, जेडीए कॉलोनी, होटल स्टारडम, गंगा विहार, होटल स्काई इन,
+      कनकपुरा रेलवे स्टेशन, सागर महल, मामा की ढाणी, मिर्धा फार्म, गणेश विहार, गैस गोदाम और आसपास का प्रभावित क्षेत्र।
+      दोपहर 2 से शाम 6 बजे तक
+      गांधी पथ, आदित्य विहार, महादेव नगर, गोविंद नगर, शेखावत कॉलोनी, यूनिवर्सल स्कूल एवं आसपास का प्रभावित क्षेत्र।
+    extract:
+      - {claim_source: authority, category: electricity_outage, is_planned: true,
+         localities: ["वैशाली नगर", "कनकपुरा", "गांधी पथ", "जयसिंहपुरा", "गोविंद नगर", "अक्षरधाम चौराहा"],
+         event_start: "2026-10-12T10:00:00+05:30", event_end: "2026-10-12T18:00:00+05:30",
+         time_text: "सोमवार, सुबह 10 बजे से शाम 6 बजे तक दो शिफ्टों में",
+         published_at: "2026-10-11T18:39:56+05:30", status_claim: scheduled,
+         description: "Discom maintenance shutdown in about 30 Jaipur areas incl. Vaishali Nagar, Kanakpura and Gandhi Path on Monday, 10 am to 6 pm in two shifts.",
+         impact: {people: null, households: null},
+         quote: "कटौती सुबह 10 बजे से शाम 6 बजे तक दो अलग-अलग शिफ्टों में होगी।", language: hi}
+  R2:
+    url: https://www.jaipurtimes.org/article/11174/8-hour-power-outage-scheduled-in-35-areas-of-jaipur-city-today-to-be-implemented-in-two-separate-shifts
+    title: "जयपुर शहर के 35 क्षेत्रों में आज 8 घंटे का रहेगा इलेक्ट्रिसिटी आउटेज, 2 शिफ्टों में होगा लागू"
+    snippet: "जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।"
+    date: "12 Oct 2026"
+    published_at: "2026-10-12T07:55:56+05:30"
+    text: >
+      Jaipur News: जयपुर शहर में आज सोमवार, 12 अक्टूबर को बिजली विभाग की ओर से मेंटेनेंस का कार्य किया जाएगा।
+      इस दौरान शहर के लगभग 35 क्षेत्र में जयपुर बिजली विभाग द्वारा इलेक्ट्रिसिटी ऑफिस की सूचना जारी की गई है।
+      बिजली विभाग द्वारा जयपुर शहर में आज गंगा विहार गोविंद नगर और जैन बिहार सहित लगभग 35 क्षेत्रों में दो शिफ्टों में
+      8 घंटे के पावर कट की सूचना जारी की गई है। बिजली विभाग द्वारा जारी सूचना के अनुसार गोविंद नगर और अक्षरधाम चौराहा
+      सहित लगभग 25 क्षेत्रों में सुबह 10:00 बजे से दोपहर 2:00 बजे तक पावर कट रहेगा। इसके अलावा महादेव नगर और आदित्य विहार
+      सहित लगभग 10 क्षेत्र में दोपहर 2:00 बजे से लेकर शाम 6:00 बजे तक इलेक्ट्रिसिटी आउटेज रहेगा।
+      जयपुर शहर में आज 12 अक्टूबर को सुबह 10:00 से दोपहर 2:00 बजे तक जैन विहार, जयसिंहपुरा रोड, गंगा विहार,
+      कनकपुरा रेलवे स्टेशन, गौतम मार्ग, गांधी पथ विद्युत् नगर सी, गोविंद नगर, अक्षरधाम चौराहा सहित आसपास के इलाकों में
+      बिजली गुल रहेगी।
+    extract:
+      - {claim_source: authority, category: electricity_outage, is_planned: true,
+         localities: ["गांधी पथ", "कनकपुरा रेलवे स्टेशन", "गंगा विहार", "गोविंद नगर", "जैन विहार", "महादेव नगर", "आदित्य विहार"],
+         event_start: "2026-10-12T10:00:00+05:30", event_end: "2026-10-12T18:00:00+05:30",
+         time_text: "आज 12 अक्टूबर, सुबह 10:00 से दोपहर 2:00 और दोपहर 2:00 से शाम 6:00",
+         published_at: "2026-10-12T07:55:56+05:30", status_claim: scheduled,
+         description: "Electricity department maintenance cut in about 35 Jaipur areas on 12 October, 10 am to 6 pm in two 4-hour shifts.",
+         impact: {people: null, households: null},
+         quote: "बिजली विभाग द्वारा जयपुर शहर में आज गंगा विहार गोविंद नगर और जैन बिहार सहित लगभग 35 क्षेत्रों में दो शिफ्टों में 8 घंटे के पावर कट की सूचना जारी की गई है।",
+         language: hi}
+  R3:
+    url: https://www.amarujala.com/rajasthan/jaipur/jaipur-traffic-advisory-route-diversions-in-amer-walled-city-on-october-10-11-2026-10-10
+    title: "राजस्थान: जयपुर में दो दिन ट्रैफिक डायवर्जन, आमेर और चारदीवारी जाने से पहले जान लें रूट"
+    snippet: "वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।"
+    date: "10 Oct 2026"
+    published_at: "2026-10-10T07:29:15+05:30"
+    text: >
+      वीकेंड पर पर्यटकों की भीड़ को देखते हुए जयपुर में 10-11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में ट्रैफिक डायवर्जन रहेगा।
+      बड़ी पर्यटक बसों की पार्किंग रामनिवास बाग में होगी। पर्यटकों की संभावित भीड़ को देखते हुए जयपुर पुलिस ने 10 और 11 अक्टूबर
+      को आमेर और चारदीवारी क्षेत्र में यातायात के लिए विशेष व्यवस्था की है। इस दौरान कई मार्गों पर वाहनों को डायवर्ट किया जाएगा।
+      दिल्ली रोड की ओर से आमेर किला जाने वाले वाहनों को धोबीघाट चौराहा, रामगढ़ मोड़ और आमेर रोड से होकर निकाला जाएगा।
+      वहीं, आमेर से जयपुर शहर की ओर आने वाले वाहनों के लिए गलता गेट और ट्रांसपोर्ट नगर चौराहे का रास्ता निर्धारित किया गया है।
+      चारदीवारी क्षेत्र में भी कुछ मार्गों पर आवाजाही प्रतिबंधित रहेगी। चारदीवारी क्षेत्र में आने वाली बड़ी पर्यटक बसों को
+      रामनिवास बाग की पार्किंग में खड़ा करना होगा।
+    extract:
+      - {claim_source: authority, category: road_closure, is_planned: true,
+         localities: ["आमेर", "चारदीवारी", "दिल्ली रोड", "गलता गेट"],
+         event_start: "2026-10-10T00:00:00+05:30", event_end: "2026-10-11T23:59:00+05:30",
+         time_text: "10 और 11 अक्टूबर (no clock time given)",
+         published_at: "2026-10-10T07:29:15+05:30", status_claim: scheduled,
+         description: "Police traffic diversions around Amer and the walled city on 10 and 11 October for weekend tourist crowds; large tourist buses park at Ramniwas Bagh.",
+         impact: {people: null, households: null},
+         quote: "पर्यटकों की संभावित भीड़ को देखते हुए जयपुर पुलिस ने 10 और 11 अक्टूबर को आमेर और चारदीवारी क्षेत्र में यातायात के लिए विशेष व्यवस्था की है।",
+         language: hi}
+  R4:
+    url: https://www.bhaskar.com/local/rajasthan/jaipur/news/there-will-be-power-cut-for-7-hours-in-jaipur-today-131981299.html
+    title: "जयपुर में आज 7 घंटे तक बिजली कटौती होगी: मानसरोवर, सांगानेर समेत 130 से ज्यादा इलाकों में सप्लाई होगी प्रभावित"
+    snippet: "राजधानी जयपुर के कई इलाकों में आज बिजली बंद रहेगी।"
+    date: null
+    published_at: "2023-10-13T00:10:49+05:30"
+    text: >
+      जयपुर में आज 7 घंटे तक बिजली कटौती होगी:मानसरोवर, सांगानेर समेत 130 से ज्यादा इलाकों में सप्लाई होगी प्रभावित
+      राजधानी जयपुर के कई इलाकों में आज बिजली बंद रहेगी। इनमें मानसरोवर, सांगानेर, महेश नगर, प्रतापनगर, जगतपुरा समेत 130 से
+      ज्यादा इलाके शामिल है। बिजली कंपनी के अनुसार मेंटेनेंस के कारण सुबह 10 बजे से शाम 6 बजे तक 6 से 7 घंटे तक कटौती होगी।
+    extract:
+      - {claim_source: authority, category: electricity_outage, is_planned: true,
+         localities: ["मानसरोवर", "सांगानेर", "महेश नगर", "प्रतापनगर", "जगतपुरा"],
+         event_start: "2023-10-13T10:00:00+05:30", event_end: "2023-10-13T18:00:00+05:30",
+         time_text: "आज, सुबह 10 बजे से शाम 6 बजे तक (आज = PAGE_DATE 13 Oct 2023)",
+         published_at: "2023-10-13T00:10:49+05:30", status_claim: scheduled,
+         description: "Maintenance power cut in Mansarovar, Sanganer, Mahesh Nagar, Pratap Nagar, Jagatpura and 130+ areas on 13 October 2023, 10 am to 6 pm.",
+         impact: {people: null, households: null},
+         quote: "बिजली कंपनी के अनुसार मेंटेनेंस के कारण सुबह 10 बजे से शाम 6 बजे तक 6 से 7 घंटे तक कटौती होगी।",
+         language: hi}
+
+# Stance judgments, per claim locality, per page. Missing = unrelated (e.g. the 2023 article is a
+# different day: unrelated to the 12 Oct shutdown).
+stance:
+  vaishali-nagar:
+    R2: {stance: supports, status_claim: scheduled, localities: ["गांधी पथ", "कनकपुरा रेलवे स्टेशन"],
+         event_time: "2026-10-12T10:00:00+05:30", claim_source: authority,
+         quote: "बिजली विभाग द्वारा जयपुर शहर में आज गंगा विहार गोविंद नगर और जैन बिहार सहित लगभग 35 क्षेत्रों में दो शिफ्टों में 8 घंटे के पावर कट की सूचना जारी की गई है।"}
+
+# Confirmed instructions per incident (category:primary_locality). Each cites a page.
+recommend:
+  "electricity_outage:vaishali-nagar":
+    - {audience: residents, action: "Plan for no power between 10 am and 6 pm; the cut runs in two shifts (10 am to 2 pm, 2 pm to 6 pm) by area",
+       reason: "The maintenance list gives the 10 am to 2 pm and 2 pm to 6 pm shifts for each area", page: R1}
+  "road_closure:amer":
+    - {audience: commuters, action: "Park large tourist buses at Ramniwas Bagh when visiting the walled city",
+       reason: "The police diversion plan sends large tourist buses to the Ramniwas Bagh parking", page: R3}

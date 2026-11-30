@@ -15,7 +15,7 @@
   {"id": "bani-park", "name_en": "Bani Park", "name_hi": "बनी पार्क", "aliases": ["bani park", "banipark"], "lat": 26.9300, "lng": 75.7900, "zone": "central"},
   {"id": "civil-lines", "name_en": "Civil Lines", "name_hi": "सिविल लाइंस", "aliases": ["civil lines", "civil line"], "lat": 26.9050, "lng": 75.7850, "zone": "central"},
   {"id": "bapu-nagar", "name_en": "Bapu Nagar", "name_hi": "बापू नगर", "aliases": ["bapu nagar", "bapunagar"], "lat": 26.8850, "lng": 75.8100, "zone": "central"},
-  {"id": "pratap-nagar", "name_en": "Pratap Nagar", "name_hi": "प्रताप नगर", "aliases": ["pratap nagar", "pratapnagar"], "lat": 26.8000, "lng": 75.8200, "zone": "south"},
+  {"id": "pratap-nagar", "name_en": "Pratap Nagar", "name_hi": "प्रताप नगर", "aliases": ["pratap nagar", "pratapnagar", "प्रतापनगर"], "lat": 26.8000, "lng": 75.8200, "zone": "south"},
   {"id": "sitapura", "name_en": "Sitapura", "name_hi": "सीतापुरा", "aliases": ["sitapura", "sitapura industrial area", "riico sitapura"], "lat": 26.7800, "lng": 75.8450, "zone": "south"},
   {"id": "murlipura", "name_en": "Murlipura", "name_hi": "मुरलीपुरा", "aliases": ["murlipura"], "lat": 26.9700, "lng": 75.7700, "zone": "north"},
   {"id": "shastri-nagar", "name_en": "Shastri Nagar", "name_hi": "शास्त्री नगर", "aliases": ["shastri nagar", "shastrinagar"], "lat": 26.9400, "lng": 75.8000, "zone": "north"},
@@ -55,6 +55,8 @@
   {"id": "sanjay-nagar", "name_en": "Sanjay Nagar", "name_hi": "संजय नगर", "aliases": ["sanjay nagar"], "lat": 26.9450, "lng": 75.7500, "zone": "north-west"},
   {"id": "kalwar-road", "name_en": "Kalwar Road", "name_hi": "कालवाड़ रोड", "aliases": ["kalwar road", "kalwad road"], "lat": 26.9550, "lng": 75.7200, "zone": "north-west"},
   {"id": "delhi-road", "name_en": "Delhi Road", "name_hi": "दिल्ली रोड", "aliases": ["delhi road", "delhi bypass"], "lat": 26.9600, "lng": 75.8400, "zone": "north"},
-  {"id": "galta-gate", "name_en": "Galta Gate", "name_hi": "गलता गेट", "aliases": ["galta gate"], "lat": 26.9250, "lng": 75.8450, "zone": "walled-city"}
+  {"id": "galta-gate", "name_en": "Galta Gate", "name_hi": "गलता गेट", "aliases": ["galta gate"], "lat": 26.9250, "lng": 75.8450, "zone": "walled-city"},
+  {"id": "gandhi-path", "name_en": "Gandhi Path", "name_hi": "गांधी पथ", "aliases": ["gandhi path", "gandhi path west", "गांधी पथ विद्युत् नगर"], "lat": 26.9060, "lng": 75.7330, "zone": "west"},
+  {"id": "kanakpura", "name_en": "Kanakpura", "name_hi": "कनकपुरा", "aliases": ["kanakpura", "kanakpura railway station", "कनकपुरा रेलवे स्टेशन"], "lat": 26.9420, "lng": 75.7170, "zone": "west"}
  ]
 }

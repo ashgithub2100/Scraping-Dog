@@ -5,7 +5,7 @@ import json
 from app.agents.discovery import extract_prompt
 from app.services.gazetteer import get_gazetteer
 from evals.run import load_cases, main, score
-from evals.score import TARGET
+from evals.score import TARGET, stance_sources
 
 CASES = load_cases()
 
@@ -22,7 +22,7 @@ def perfect_predictions() -> dict:
                          "event_start": e["event_start"], "status_claim": e["status_claim"] or "unknown",
                          "claim_source": e.get("claim_source") or "own_reporting"})
         ext[c["id"]] = {"incidents": incs}
-    st = {c["id"]: {"judgments": [{"id": "s0", **c["expect"]}]} for c in CASES["stance"]}
+    st = {c["id"]: {"judgments": [{"id": sid, **exp} for sid, _, exp in stance_sources(c)]} for c in CASES["stance"]}
     return {"extraction": ext, "stance": st}
 
 
@@ -34,10 +34,10 @@ def run_saved(tmp_path, predictions, *args):
 
 def test_eval_set_shape():
     ext = CASES["extraction"]
-    assert len(ext) == 13 and len(CASES["stance"]) == 6
+    assert len(ext) == 13 and len(CASES["stance"]) == 8
     assert sum(c["language"] == "hi" for c in ext) == 7
     assert sum(bool(c.get("pdf")) for c in ext) == 2
-    assert sum(any(e.get("date_only") for e in c["expect"]) for c in ext) == 2   # republished/archive stories
+    assert sum(any(e.get("date_only") for e in c["expect"]) for c in ext) == 1   # E10: date-only archive story
     assert sum(any(e.get("event_start_must_be_null") for e in c["expect"]) for c in ext) == 1  # undated page
     assert sum(c["expect"] == [] for c in ext) == 2                               # negatives
 
@@ -126,3 +126,23 @@ def test_extract_prompt_has_no_scan_date():
 
 def test_threshold_is_80_percent():
     assert TARGET == 0.80
+
+
+def test_multi_source_stance_keeps_each_judgment_with_its_source(tmp_path):
+    preds = perfect_predictions()
+    assert run_saved(tmp_path, preds, "--only", "S07,S08") == 0
+    # swap the restoration judgment onto the copy's id: both sources are now scored wrong
+    bad = copy.deepcopy(preds)
+    js = {j["id"]: j for j in bad["stance"]["S08"]["judgments"]}
+    js["q7"]["id"], js["k2"]["id"] = "k2", "q7"
+    report = score(CASES, bad, only={"S08"})
+    assert not report.passed()
+    assert any(f.startswith("S08/q7: stance") for f in report.failures)
+    assert any(f.startswith("S08/k2: stance") for f in report.failures)
+    # right stance but the effective time of the notice instead of the restoration
+    late = copy.deepcopy(preds)
+    for j in late["stance"]["S07"]["judgments"]:
+        if j["id"] == "r1":
+            j["event_time"] = "2026-11-30T06:00:00+05:30"
+    report = score(CASES, late, only={"S07"})
+    assert report.metrics()["stance_time"] < 1 and any(f.startswith("S07/r1: event_time") for f in report.failures)

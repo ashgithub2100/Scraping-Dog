@@ -6,11 +6,13 @@ classes:
   local_news: 0.70
   unverified: 0.30
 
-# Matching order: url_contains rules, then exact/suffix domain rules. Unknown domain -> unverified.
-url_contains:
-  - {match: "jvvnl", class: utility}
-  - {match: "phed", class: utility}
-  - {match: "jaipurtraffic", class: official_gov}
+# Matching order: hosts (exact hostname, optional path prefix), then domains (exact or subdomain),
+# then domain_suffixes. Unknown domain -> unverified. Authority classes are granted ONLY by a reviewed
+# hostname, never by a keyword anywhere in the URL: a news article whose URL mentions "jvvnl" or "phed"
+# keeps its publisher's class. Verify these hosts with one real fetch on key day.
+hosts:
+  - {host: energy.rajasthan.gov.in, path: /jvvnl, class: utility}
+  - {host: phedwater.rajasthan.gov.in, class: utility}
 
 domain_suffixes:
   - {suffix: ".gov.in", class: official_gov}

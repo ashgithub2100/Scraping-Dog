@@ -22,7 +22,8 @@ async def build(name: str) -> tuple[int, str, int]:
     scenario = Scenario.load(name)
     store = CassetteStore(name)
     store.entries = {}
-    store.meta = {"scenario": name, "synthetic": scenario.synthetic, "description": scenario.description,
+    store.meta = {"scenario": name, "synthetic": scenario.synthetic, "labels": scenario.data.get("labels"),
+                  "description": scenario.description,
                   "recorded_at": scenario.recorded_at}
     plan = ScanPlan(
         mode="build", categories=list(CATEGORIES),

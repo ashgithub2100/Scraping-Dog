@@ -15,6 +15,29 @@ def _strip_tags(raw: str) -> str:
     return re.sub(r"\s+", " ", raw).strip()
 
 
+_PUBLISHED = [
+    re.compile(r'"datePublished"\s*:\s*"([^"]+)"'),
+    re.compile(r"""property=["']article:published_time["']\s+content=["']([^"']+)"""),
+    re.compile(r"""content=["']([^"']+)["']\s+property=["']article:published_time"""),
+    re.compile(r"""itemprop=["']datePublished["']\s+(?:content|datetime)=["']([^"']+)"""),
+]
+
+
+def html_published_at(raw: str) -> str | None:
+    """The page's own publish time from its metadata (JSON-LD datePublished / article:published_time).
+    Search engines rank old evergreen pages ("power cut today", 2017) for today's queries, and many
+    article bodies carry no date, so this is the only reliable date for them."""
+    from app.services.clock import parse_dt
+
+    for pat in _PUBLISHED:
+        m = pat.search(raw or "")
+        if m:
+            dt = parse_dt(m.group(1).strip().replace("Z", "+00:00"))
+            if dt is not None:
+                return dt.isoformat()
+    return None
+
+
 def html_to_text(raw: str) -> str:
     if not raw:
         return ""

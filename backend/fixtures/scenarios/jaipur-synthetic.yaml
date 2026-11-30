@@ -34,7 +34,7 @@ pages:
       बिजली विभाग के अनुसार दोपहर 12 बजे तक आपूर्ति बहाल होने की उम्मीद है। लोग पानी की मोटर नहीं चला पा रहे।
     extract:
       - {claim_source: own_reporting, category: electricity_outage, is_planned: false, localities: ["वैशाली नगर"],
-         event_start: "2026-11-30T06:00:00+05:30", event_end: "2026-11-30T12:00:00+05:30",
+         event_start: "2026-11-30T06:00:00+05:30", event_end: null, expected_end: "2026-11-30T12:00:00+05:30",
          published_at: "2026-11-30T07:30:00+05:30", status_claim: ongoing,
          description: "Power out in Vaishali Nagar since 6 am due to a feeder fault; about 3000 homes affected.",
          impact: {people: null, households: 3000}, quote: "वैशाली नगर में सुबह 6 बजे से बिजली गुल है।", language: hi}
@@ -49,7 +49,7 @@ pages:
       discom's official helpline listed on its website.
     extract:
       - {claim_source: authority, category: electricity_outage, is_planned: false, localities: ["Vaishali Nagar"],
-         event_start: "2026-11-30T06:00:00+05:30", event_end: "2026-11-30T12:00:00+05:30",
+         event_start: "2026-11-30T06:00:00+05:30", event_end: null, expected_end: "2026-11-30T12:00:00+05:30",
          published_at: "2026-11-30T08:10:00+05:30", status_claim: ongoing,
          description: "Vaishali Nagar without power since 6 am after a feeder fault; restoration expected by noon.",
          impact: {people: null, households: null},
@@ -64,7 +64,7 @@ pages:
       बिजली विभाग के अनुसार दोपहर 12 बजे तक आपूर्ति बहाल होने की उम्मीद है। लोग पानी की मोटर नहीं चला पा रहे।
     extract:
       - {claim_source: own_reporting, category: electricity_outage, is_planned: false, localities: ["वैशाली नगर"],
-         event_start: "2026-11-30T06:00:00+05:30", event_end: "2026-11-30T12:00:00+05:30",
+         event_start: "2026-11-30T06:00:00+05:30", event_end: null, expected_end: "2026-11-30T12:00:00+05:30",
          published_at: "2026-11-30T08:20:00+05:30", status_claim: ongoing,
          description: "Power out in Vaishali Nagar since 6 am due to a feeder fault.",
          impact: {people: null, households: 3000}, quote: "वैशाली नगर में सुबह 6 बजे से बिजली गुल है।", language: hi}
@@ -104,7 +104,7 @@ pages:
     text: "No water in Malviya Nagar sector 5 since morning. Anyone else?"
     extract:
       - {claim_source: own_reporting, category: water_disruption, is_planned: false, localities: ["Malviya Nagar"],
-         event_start: "2026-11-30T06:30:00+05:30", event_end: null,
+         event_start: null, event_end: null, time_text: "since morning",
          published_at: "2026-11-30T08:50:00+05:30", status_claim: ongoing,
          description: "A resident reports no water in Malviya Nagar sector 5 since morning.",
          impact: {people: null, households: null}, quote: "No water in Malviya Nagar sector 5 since morning.", language: en}
@@ -119,7 +119,7 @@ pages:
       may file a complaint through the department's official complaint portal.
     extract:
       - {claim_source: first_party, category: water_disruption, is_planned: false, localities: ["Jhalana Doongri"],
-         event_start: "2026-11-30T06:00:00+05:30", event_end: null,
+         event_start: null, event_end: null, time_text: "this morning",
          published_at: "2026-11-30T09:10:00+05:30", status_claim: ongoing,
          description: "Water disruption in the Jhalana Doongri pipeline zone; repairs under way.",
          impact: {people: null, households: null}, quote: "This morning's disruption affected the Jhalana Doongri pipeline zone and repair work is under way there.", language: en}
@@ -214,7 +214,7 @@ pages:
       early. Maintenance in Jagatpura continues until 1 pm as announced.
     extract:
       - {claim_source: first_party, category: electricity_outage, is_planned: false, localities: ["Sitapura"],
-         event_start: "2026-11-30T09:25:00+05:30", event_end: null,
+         event_start: null, event_end: null, status_at: "2026-11-30T09:25:00+05:30",
          published_at: "2026-11-30T09:25:00+05:30", status_claim: restored,
          description: "Power supply restored in Sitapura at 9:25 am; Jagatpura maintenance continues until 1 pm.",
          impact: {people: null, households: null}, quote: "Power supply has been restored in Sitapura at 9:25 am after work finished early.", language: en}

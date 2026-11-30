@@ -22,16 +22,16 @@ extraction:
          status_claim: scheduled, is_planned: true, claim_source: authority}
 
   - id: E02
-    note: Hindi, two localities, ongoing water disruption
+    note: Hindi, two localities, ongoing water disruption; "second day" on Monday -> started Sunday 6 am
     language: hi
     url: https://dainik-prabhat.example/jaipur/jagatpura-sanganer-pani
     title: "जगतपुरा और सांगानेर में दूसरे दिन भी पानी नहीं"
     page_date: "2026-11-30T08:00:00+05:30"
     text: >
-      जगतपुरा और सांगानेर के कई इलाकों में शुक्रवार सुबह 6 बजे से जलापूर्ति ठप है। आज दूसरे दिन भी नलों में
+      जगतपुरा और सांगानेर के कई इलाकों में रविवार सुबह 6 बजे से जलापूर्ति ठप है। आज दूसरे दिन भी नलों में
       पानी नहीं आया। लोग टैंकरों पर निर्भर हैं।
     expect:
-      - {category: water_disruption, localities: [jagatpura, sanganer], event_start: null,
+      - {category: water_disruption, localities: [jagatpura, sanganer], event_start: "2026-11-29T06:00:00+05:30",
          status_claim: ongoing, is_planned: false}
 
   - id: E03
@@ -113,7 +113,7 @@ extraction:
          status_claim: scheduled, is_planned: true, claim_source: first_party}
 
   - id: E09
-    note: English republished archive story - event keeps its 2024 date
+    note: English republished archive story - event keeps its 2024 date and its stated 8 am start
     language: en
     url: https://pink-city-post.example/archive/2024/tonk-road-flyover-closure
     title: "From the archive: Tonk Road closed for flyover work"
@@ -122,7 +122,7 @@ extraction:
       FROM OUR ARCHIVES (first published 12 March 2024): Tonk Road was closed near Durgapura from 8 am on
       12 March 2024 for flyover girder work, with traffic diverted through JLN Marg.
     expect:
-      - {category: road_closure, localities: [tonk-road], event_start: "2024-03-12T08:00:00+05:30", date_only: true,
+      - {category: road_closure, localities: [tonk-road], event_start: "2024-03-12T08:00:00+05:30",
          status_claim: null, is_planned: false}
 
   - id: E10
@@ -207,3 +207,32 @@ stance:
             description: "Water supply disrupted in Sanganer."}
     source: "Flights at Sanganer airport were delayed by fog this morning."
     expect: {stance: unrelated, status_claim: null}
+  # Several sources in one call: an original notice, a copy, and a later correction, each with its own
+  # id. S08 sends the same three in reverse order with different ids: every judgment must stay with its
+  # own source and keep that source's effective time, whatever the position.
+  - id: S07
+    claim: {category: electricity_outage, locality: Vaishali Nagar, event_start: "2026-11-30T06:00:00+05:30",
+            description: "Power off in Vaishali Nagar from 6 am for feeder repair."}
+    sources:
+      - id: n1
+        text: "Discom notice: power supply in Vaishali Nagar will be shut from 6 am to 11 am on 30 November for feeder repair."
+        expect: {stance: supports, status_claim: scheduled, event_time: "2026-11-30T06:00:00+05:30"}
+      - id: c1
+        text: "As announced by the discom, power supply in Vaishali Nagar will be shut from 6 am to 11 am on 30 November for feeder repair."
+        expect: {stance: supports, status_claim: scheduled, event_time: "2026-11-30T06:00:00+05:30"}
+      - id: r1
+        text: "Correction, 10:15 am: the discom says power supply in Vaishali Nagar was restored at 9:40 am, earlier than the notice said."
+        expect: {stance: contradicts, status_claim: restored, event_time: "2026-11-30T09:40:00+05:30"}
+  - id: S08
+    claim: {category: electricity_outage, locality: Vaishali Nagar, event_start: "2026-11-30T06:00:00+05:30",
+            description: "Power off in Vaishali Nagar from 6 am for feeder repair."}
+    sources:
+      - id: q7
+        text: "Correction, 10:15 am: the discom says power supply in Vaishali Nagar was restored at 9:40 am, earlier than the notice said."
+        expect: {stance: contradicts, status_claim: restored, event_time: "2026-11-30T09:40:00+05:30"}
+      - id: k2
+        text: "As announced by the discom, power supply in Vaishali Nagar will be shut from 6 am to 11 am on 30 November for feeder repair."
+        expect: {stance: supports, status_claim: scheduled, event_time: "2026-11-30T06:00:00+05:30"}
+      - id: a9
+        text: "Discom notice: power supply in Vaishali Nagar will be shut from 6 am to 11 am on 30 November for feeder repair."
+        expect: {stance: supports, status_claim: scheduled, event_time: "2026-11-30T06:00:00+05:30"}

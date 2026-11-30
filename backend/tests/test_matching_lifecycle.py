@@ -82,3 +82,32 @@ def test_restoration_matching():
     assert not restoration_matches(item(locs=("amer",), start=T0 + timedelta(minutes=30)), notice)
     assert not restoration_matches(item(locs=("sitapura",), start=None), notice)              # undated restoration
     assert not restoration_matches(item(locs=("sitapura",), start=T0 - timedelta(days=3)), notice)  # before it began
+
+
+def test_two_outlets_announcing_one_schedule_are_one_incident():
+    from datetime import datetime, timedelta, timezone
+
+    from app.scoring.matching import MatchItem, same_schedule
+    ist = timezone(timedelta(hours=5, minutes=30))
+    t = lambda h: datetime(2026, 10, 12, h, tzinfo=ist)  # noqa: E731
+    a = MatchItem(category="electricity_outage", locality_ids={"vaishali-nagar", "gandhi-path"}, event_start=t(10),
+                  event_end=t(18), kind="planned", notice_url="https://a.example/1")
+    b = MatchItem(category="electricity_outage", locality_ids={"gandhi-path", "kanakpura"}, event_start=t(10),
+                  event_end=t(18), kind="planned", notice_url="https://b.example/2")
+    assert same_schedule(a, b)
+    other_day = MatchItem(**{**b.__dict__, "event_start": t(10) + timedelta(days=1), "event_end": t(18) + timedelta(days=1)})
+    assert not same_schedule(a, other_day)
+    elsewhere = MatchItem(**{**b.__dict__, "locality_ids": {"sanganer"}})
+    assert not same_schedule(a, elsewhere)
+
+
+def test_planned_event_resolves_when_its_window_is_over_but_reported_does_not():
+    from datetime import datetime, timedelta, timezone
+
+    from app.scoring import lifecycle as lc
+    ist = timezone(timedelta(hours=5, minutes=30))
+    end = datetime(2026, 10, 11, 23, 59, tzinfo=ist)
+    ch = lc.end_if_schedule_over(lc.MONITORING, "planned", end, end + timedelta(hours=11))
+    assert ch.lifecycle == lc.RESOLVED and ch.resolution_reason == "schedule_ended"
+    assert lc.end_if_schedule_over(lc.MONITORING, "planned", end, end + timedelta(hours=1)) is None   # grace
+    assert lc.end_if_schedule_over(lc.ACTIONABLE, "reported", end, end + timedelta(days=2)) is None  # needs evidence

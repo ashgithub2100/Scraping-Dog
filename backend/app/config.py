@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     live_db_path: str = str(BACKEND_DIR / "civicpulse.db")
     demo_db_path: str = str(BACKEND_DIR / "civicpulse_demo.db")
 
-    demo_scenario: str = "jaipur-synthetic"
+    demo_scenario: str = "jaipur-real-20261012"
     demo_step_delay_ms: int = 250
 
     scheduler_enabled: bool = False

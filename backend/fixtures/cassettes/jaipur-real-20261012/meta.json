@@ -1,0 +1,7 @@
+{
+ "scenario": "jaipur-real-20261012",
+ "synthetic": false,
+ "labels": "hand",
+ "description": "Real Jaipur pages, replayed as of Monday 12 Oct 2026, 11:00 IST. A discom maintenance shutdown (10 am to 6 pm in two shifts) reported the evening before by Dainik Bhaskar and that morning by Jaipur Times; a police traffic diversion around Amer and the walled city that ended the night before (Amar Ujala); and a 2023 Bhaskar \"power cut today\" article that Google still ranks for today's searches, dated from its metadata and kept out of the live picture.\n",
+ "recorded_at": "2026-10-12T11:00:00+05:30"
+}

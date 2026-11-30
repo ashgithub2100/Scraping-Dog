@@ -37,6 +37,8 @@ class ExtractedIncident(BaseModel):
     localities: list[str] = Field(default_factory=list, max_length=40)
     event_start: Optional[str] = None
     event_end: Optional[str] = None
+    expected_end: Optional[str] = None
+    status_at: Optional[str] = None
     time_text: Optional[str] = Field(default=None, max_length=300)
     published_at: Optional[str] = None
     status_claim: Literal["ongoing", "restored", "scheduled", "unknown"] = "unknown"
@@ -46,12 +48,13 @@ class ExtractedIncident(BaseModel):
     quote: str = Field(default="", max_length=800)
     language: Optional[Literal["hi", "en"]] = None
 
-    @field_validator("event_start", "event_end", "published_at", "claim_source", "language", mode="before")
+    @field_validator("event_start", "event_end", "expected_end", "status_at", "published_at", "claim_source",
+                     "language", mode="before")
     @classmethod
     def blank_to_none(cls, v):
         return _none_if_blank(v)
 
-    @field_validator("event_start", "event_end", "published_at")
+    @field_validator("event_start", "event_end", "expected_end", "status_at", "published_at")
     @classmethod
     def parseable(cls, v):
         if v is not None and parse_dt(v) is None:

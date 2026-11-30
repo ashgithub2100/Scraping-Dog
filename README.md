@@ -37,9 +37,16 @@ All weights and thresholds live in `backend/app/config/scoring.yaml`, and source
 
 ## Demo mode
 
-`fixtures/scenarios/jaipur-synthetic.yaml` is a **synthetic** scenario. Its outlets are fictional `.example` domains, so no real outlet is shown saying anything it didn't publish. `python -m app.demo.build` runs the real pipeline against that scenario and records every call to `fixtures/cassettes/jaipur-synthetic/`. Demo scans replay those recordings with the clock frozen at capture time. The demo database is rebuilt from `app/data/demo_seed.json` (30 days of synthetic history) before each demo scan.
+Demo scans replay recorded calls through the real pipeline, with the clock frozen at capture time. `DEMO_SCENARIO` in `backend/.env` picks the scenario. `python -m app.demo.build <scenario>` re-records one. The demo database is rebuilt before each demo scan from `app/data/demo_seed.<scenario>.json`, or from `demo_seed.json` if that file doesn't exist.
 
-The synthetic demo produces:
+**`jaipur-real-20261012` (default) uses real data.** It replays 4 real Jaipur pages that Scrapingdog retrieved on 30 Nov 2026 (Dainik Bhaskar, Jaipur Times, Amar Ujala), as of Monday 12 Oct 2026, 11:00 IST. The text is trimmed to the relevant paragraphs, and the dates come from each page's own metadata. The incident fields were labeled by hand from the page text. The demo produces:
+- **Discom maintenance shutdown** (Vaishali Nagar, Kanakpura, Gandhi Path, 10 am–6 pm in two shifts): one incident from two outlets. It stays "needs investigation" because both repeat the same discom notice and nobody yet reports the power actually off.
+- **Amer and walled-city traffic diversion:** resolved, because its announced window ended the night before.
+- **2023 "power cut today" article that Google still ranks:** dated from its metadata and expired, so it never shows as live.
+
+There is no real history, so this scenario has no early-warning signals.
+
+**`jaipur-synthetic` is a fictional scenario** that exercises every feature. Its outlets are fictional `.example` domains, so no real outlet is shown saying anything it didn't publish, and its history is the synthetic `demo_seed.json` (30 days). To use it, set `DEMO_SCENARIO=jaipur-synthetic`. It produces:
 - **Vaishali Nagar power cut:** verified, with a syndicated copy detected.
 - **Malviya Nagar water disruption:** conflicting, because a newer utility notice denies it.
 - **Tonk Road closure:** verified, with a JLN Marg diversion instruction.
