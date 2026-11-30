@@ -175,3 +175,49 @@ def test_google_redirect_links_are_resolved_and_raw_payload_is_not_kept(monkeypa
     assert "SECRET" not in repr(out)  # what is returned (and recorded) never carries the key
     assert sd.is_google_redirect("https://www.google.com/url?x=1") and sd.is_google_redirect("https://www.google.co.in/url?x=1")
     assert not sd.is_google_redirect("https://google.example/url") and not sd.is_google_redirect("https://notgoogle.com/url")
+
+
+def test_gemini_falls_back_when_the_primary_model_is_busy_or_retired(monkeypatch):
+    import asyncio as _a
+
+    import httpx as _h
+
+    from app.services import llm
+    calls = []
+
+    async def fake_post(self, url, headers=None, json=None):
+        model = url.split("/models/")[1].split(":")[0]
+        calls.append(model)
+        req = _h.Request("POST", url)
+        if model == "primary-model":
+            return _h.Response(503, json={"error": {"message": "high demand"}}, request=req)
+        if model == "retired-model":
+            return _h.Response(404, json={"error": {"message": "no longer available"}}, request=req)
+        return _h.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{\"ok\": true}"}]}}]}, request=req)
+
+    monkeypatch.setattr(_h.AsyncClient, "post", fake_post)
+    s = llm.get_settings()
+    monkeypatch.setattr(s, "gemini_api_key", "k")
+    monkeypatch.setattr(s, "gemini_model", "primary-model")
+    monkeypatch.setattr(s, "gemini_fallback_models", "retired-model,working-model")
+    assert _a.run(llm._gemini_call("sys", "prompt")) == "{\"ok\": true}"
+    assert calls == ["primary-model", "retired-model", "working-model"]  # one quick try each
+
+
+def test_gemini_bad_request_is_not_hidden_by_fallback(monkeypatch):
+    import asyncio as _a
+
+    import httpx as _h
+    import pytest as _p
+
+    from app.services import llm
+    from app.services.transport import ExternalCallError
+
+    async def fake_post(self, url, headers=None, json=None):
+        return _h.Response(400, json={"error": {"message": "bad request"}}, request=_h.Request("POST", url))
+
+    monkeypatch.setattr(_h.AsyncClient, "post", fake_post)
+    s = llm.get_settings()
+    monkeypatch.setattr(s, "gemini_api_key", "k")
+    with _p.raises(ExternalCallError, match="HTTP 400 bad request"):
+        _a.run(llm._gemini_call("sys", "prompt"))

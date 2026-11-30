@@ -2,7 +2,7 @@
 
 Multi-agent civic incident intelligence for Jaipur. It **discovers** water, electricity and road disruptions on the live web through Scrapingdog. It **verifies** them against independent sources, scoring the evidence in code. Then it **recommends** what affected people should do. Every decision is traceable through the Evidence Chain.
 
-The three boards read incidents from the same-origin demo API. Select **Run scan** to replay the configured scenario, watch the agent feed, and load the resulting incidents. Switch boards to explore affected areas and evidence for the selected incident. Use **Include resolved incidents** for past advisories. See [the API contract](docs/API.md).
+It runs on **live data only**. A collector process scans real sources on an interval through Scrapingdog and Gemini, and the API serves what it stored. The three boards (Resident Bulletin, Area Board, Evidence Desk) read that API. See [the API contract](docs/API.md) and, for the frontend, [GPT_LIVE_INSTRUCTIONS.md](docs/GPT_LIVE_INSTRUCTIONS.md).
 
 ## Run (Windows, PowerShell)
 
@@ -10,18 +10,34 @@ The three boards read incidents from the same-origin demo API. Select **Run scan
 cd backend
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env
-.venv\Scripts\python -m uvicorn app.main:app --port 8000
+copy .env.example .env      # then set SCRAPINGDOG_API_KEY and GEMINI_API_KEY
 ```
 
-Open http://localhost:8000/ for the Resident Bulletin. The diagnostics page is at http://localhost:8000/debug and API documentation is at http://localhost:8000/docs.
+You need two processes: the API server, and the collector that keeps fetching data.
 
-Demo mode needs no API keys. Live mode needs `SCRAPINGDOG_API_KEY`, `GEMINI_API_KEY` and `ADMIN_TOKEN` in `.env`. Run the server with a single worker: the app allows only one scan at a time.
+```powershell
+# terminal 1: API + frontend
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+# terminal 2: live collector, one scan every SCHEDULER_INTERVAL_MINUTES (default 180)
+.venv\Scripts\python -m app.collector
+```
+
+Open http://localhost:8000/ for the Resident Bulletin, http://localhost:8000/debug for diagnostics, and http://localhost:8000/docs for the API.
+
+### The collector
+
+- `python -m app.collector --once` runs one scan and exits. Use it with Windows Task Scheduler or cron instead of a long-running process.
+- `--interval 240` changes the pace. Intervals under 30 minutes are refused.
+- `--categories electricity_outage,water_disruption` scans a subset of categories.
+- Run **one** collector. It holds `backend/collector.lock`, and a second copy exits; a crashed collector's lock is taken over automatically. Every scan also checks the database, so it never overlaps a scan started from the API.
+- **Budget:** each scan is capped at about 250 Scrapingdog credits and the day at 1,500 (`backend/app/config/scoring.yaml`). Every 3 hours fits a 50,000-credit monthly plan. When the daily cap is hit, scans stop spending until the next day.
+- **Fetching:** all of it goes through the Scrapingdog API (Google Search, Web Scraping, google_goto). The only other external call is Gemini, which tries `GEMINI_MODEL` and then `GEMINI_FALLBACK_MODELS` when a model is overloaded or retired.
+- **Manual scan:** set `ADMIN_TOKEN` in `.env` and `POST /api/scans` with the header `X-Admin-Token`. Browsers never get this token.
 
 ## Pipeline
 
 ```
-POST /api/scans -> lock -> Orchestrator -> Discovery -> Verification -> Recommendation -> Risk signals
+collector / POST /api/scans -> lock -> Orchestrator -> Discovery -> Verification -> Recommendation -> Risk signals
                     |          |              |  search > rank > scrape > AI extract > gazetteer > matcher
                     |          |              +-- Transport (live | record | replay) + Clock + credit budget
                     |          +-- agent_events -> SSE /api/scans/{id}/stream
@@ -35,34 +51,13 @@ POST /api/scans -> lock -> Orchestrator -> Discovery -> Verification -> Recommen
 
 All weights and thresholds live in `backend/app/config/scoring.yaml`, and source credibility in `sources.yaml`. Scraped text is treated as untrusted data. The AI is told never to follow instructions found inside it, and its output is only ever parsed as JSON.
 
-## Demo mode
+## Recorded scenarios (tests only)
 
-Demo scans replay recorded calls through the real pipeline, with the clock frozen at capture time. `DEMO_SCENARIO` in `backend/.env` picks the scenario. `python -m app.demo.build <scenario>` re-records one. The demo database is rebuilt before each demo scan from `app/data/demo_seed.<scenario>.json`, or from `demo_seed.json` if that file doesn't exist.
+There is no demo mode in the product. Recorded scans still exist **only as test fixtures**: the tests replay them through the real pipeline, so every scoring and lifecycle rule is checked without spending credits.
+- `fixtures/scenarios/jaipur-synthetic.yaml` uses fictional `.example` outlets and exercises every feature.
+- `fixtures/scenarios/jaipur-real-20261012.yaml` holds 8 real Jaipur pages fetched with Scrapingdog, labeled by hand.
 
-**`jaipur-real-20261012` (default) uses real data.** It replays 8 real Jaipur pages that Scrapingdog retrieved on 30 Nov 2026 (Dainik Bhaskar, Jaipur Times, Amar Ujala, Patrika, Live Hindustan, Times of India), as of Monday 12 Oct 2026, 11:00 IST. The text is trimmed to the relevant paragraphs, and the dates come from each page's own metadata. The incident fields were labeled by hand from the page text. The demo produces:
-- **Discom maintenance shutdown** (Vaishali Nagar, Kanakpura, Gandhi Path, 10 am–6 pm in two shifts): one incident from two outlets. It stays "needs investigation" because both repeat the same discom notice and nobody yet reports the power actually off.
-- **Amer and walled-city traffic diversion:** one incident merged from 4 outlets (Bhaskar, Amar Ujala, Patrika, Live Hindustan). It is resolved, because its announced window ended the night before.
-- **Discoms' 6 Oct pre-Diwali shutdown list** (Times of India, 11 areas): resolved, because its window is over.
-- **2023 "power cut today" article that Google still ranks:** dated from its metadata and expired, so it never shows as live.
-
-There is no real history, so this scenario has no early-warning signals.
-
-**`jaipur-synthetic` is a fictional scenario** that exercises every feature. Its outlets are fictional `.example` domains, so no real outlet is shown saying anything it didn't publish, and its history is the synthetic `demo_seed.json` (30 days). To use it, set `DEMO_SCENARIO=jaipur-synthetic`. It produces:
-- **Vaishali Nagar power cut:** verified, with a syndicated copy detected.
-- **Malviya Nagar water disruption:** conflicting, because a newer utility notice denies it.
-- **Tonk Road closure:** verified, with a JLN Marg diversion instruction.
-- **Jagatpura and Sitapura shutdown:** confirmed by a news report, then Sitapura restored early while Jagatpura stays off (partial restoration, tracked per area).
-- **Mansarovar area shutdown (tomorrow):** verified for its schedule from the utility notice, and shows on the Tomorrow tab.
-- **Unconfirmed list:** 2 reports whose locality couldn't be placed on the map.
-- **Risk signals:** a surge (Malviya Nagar) and a recurrence (Vaishali Nagar).
-
-## Key day (when the Scrapingdog key arrives)
-
-1. Put the keys in `.env`, then call `GET /api/health` to confirm both keys are present.
-2. Run one live scan with the admin token. Check `SCRAPINGDOG_SEARCH_URL` (`/google` vs `/googleAPI`), find the recency parameter, and see whether JVVNL/PHED pages need dynamic rendering.
-3. Adjust the budgets in `scoring.yaml` to your plan's credits.
-4. Run a `record` scan to capture a real scenario under `fixtures/cassettes/real-<date>/`. To replay it, set `DEMO_SCENARIO` to that folder name.
-5. After any prompt edit, run `python -m app.cassettes verify` to list recordings made with the older prompt.
+`python -m app.demo.build <scenario>` re-records one, and `python -m app.cassettes verify` lists recordings made with an older prompt.
 
 ## Prompt eval
 
@@ -81,7 +76,7 @@ cd backend
 .venv\Scripts\python -m evals.run --from evals\results\run-<time>.json
 ```
 
-The first command needs `GEMINI_API_KEY` and saves its predictions to `evals/results/`. The second rescores a saved run without any API calls. Run the eval after every prompt edit, then `python -m app.demo.build` to refresh the demo recordings.
+The first command needs `GEMINI_API_KEY` and saves its predictions to `evals/results/`. The second rescores a saved run without any API calls. Run the eval after every prompt edit, then `python -m app.demo.build` to refresh the test recordings.
 
 ## Tests
 
@@ -99,4 +94,5 @@ The suite covers:
 - the instruction guard
 - the risk detectors
 - the API contract (OpenAPI paths snapshot)
-- a golden test that replays the full demo and checks every incident's outcome
+- golden tests that replay both recorded scenarios and check every incident's outcome
+- the collector lock and the Gemini model fallback

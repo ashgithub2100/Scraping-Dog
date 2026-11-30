@@ -14,6 +14,10 @@ hosts:
   - {host: energy.rajasthan.gov.in, path: /jvvnl, class: utility}
   - {host: phedwater.rajasthan.gov.in, class: utility}
 
+# Never scraped (login walls, JS-only pages, mostly reposts): they cost credits and LLM calls for nothing.
+no_scrape_domains: [facebook.com, instagram.com, youtube.com, x.com, twitter.com, reddit.com, linkedin.com,
+                    threads.net, sharechat.com, public.app]
+
 domain_suffixes:
   - {suffix: ".gov.in", class: official_gov}
   - {suffix: ".nic.in", class: official_gov}

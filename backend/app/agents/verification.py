@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from app import prompts
 from app.agents.common import Page
-from app.agents.discovery import fetch_page
+from app.agents.discovery import fetch_page, scrapeable
 from app.config import get_settings, queries_config
 from app.services import llm, scrapingdog
 from app.services.budget import BudgetExceeded
@@ -123,7 +123,7 @@ async def gather_evidence(
         for r in batch:
             if r["url"] in attached_urls or any(p["url"] == r["url"] for p in picked):
                 continue
-            if _mentions(r, claim.locality_id):
+            if _mentions(r, claim.locality_id) and scrapeable(r):
                 picked.append(r)
     picked = picked[:MAX_NEW_SOURCES]
     if not picked:

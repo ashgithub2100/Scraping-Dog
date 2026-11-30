@@ -660,14 +660,39 @@ def create_scan_row(plan: ScanPlan) -> int:
         return int(scan.id)
 
 
+def running_scan_elsewhere(db_mode: str) -> int | None:
+    """A scan another process (the collector, or the API server) is running right now, per the
+    database. A 'running' row older than twice the scan deadline is a crashed scan, not a live one."""
+    stale = timedelta(seconds=get_settings().scan_deadline_s * 2 + 120)
+    with Session(get_engine(db_mode)) as s:
+        row = s.exec(select(Scan).where(Scan.status == "running").order_by(Scan.id.desc())).first()
+        if row and Clock().now() - from_db(row.started_at) < stale:
+            return int(row.id)
+    return None
+
+
+def scan_summary(scan_id: int, db_mode: str = "live") -> dict:
+    with Session(get_engine(db_mode)) as s:
+        row = s.get(Scan, scan_id)
+        if not row:
+            return {}
+        return {"status": row.status, "credits_used": row.credits_used, "llm_calls": row.llm_calls,
+                "touched": (row.summary or {}).get("counters", {}).get("incidents_touched")}
+
+
 async def start_scan(mode: str, categories: list[str] | None = None, *, background: bool = True,
                      step_delay_s: float | None = None) -> tuple[int, str]:
-    """Start a scan. Raises ScanBusy if one is running (review R4). Returns (scan_id, db_mode)."""
+    """Start a scan. Raises ScanBusy if one is running in this process (review R4) or, for live
+    scans, in another process (collector + API server share one database). Returns (scan_id, db_mode)."""
     if _lock.locked():
         raise ScanBusy(_current["scan_id"], _current["mode"])
     await _lock.acquire()
     try:
         plan = plan_for(mode, categories, step_delay_s=step_delay_s)
+        if plan.db_mode == "live":
+            other = running_scan_elsewhere("live")
+            if other is not None:
+                raise ScanBusy(other, "live")
         if plan.db_mode == "demo":
             seed_demo_db()
         scan_id = create_scan_row(plan)

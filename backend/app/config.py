@@ -22,7 +22,7 @@ Mode = Literal["live", "demo", "record"]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
 
-    civicpulse_mode: Mode = "demo"
+    civicpulse_mode: Mode = "live"  # the API is live-only; demo/record are test + tooling paths
     city: str = "Jaipur"
 
     scrapingdog_api_key: str = ""
@@ -33,7 +33,9 @@ class Settings(BaseSettings):
     scrapingdog_recency_value: str = ""
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
+    # Tried in order when the primary is overloaded (503), retired (404) or rate-limited (429).
+    gemini_fallback_models: str = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
 
     admin_token: str = ""
     cors_origins: str = "*"
@@ -41,16 +43,16 @@ class Settings(BaseSettings):
     live_db_path: str = str(BACKEND_DIR / "civicpulse.db")
     demo_db_path: str = str(BACKEND_DIR / "civicpulse_demo.db")
 
-    demo_scenario: str = "jaipur-real-20261012"
+    demo_scenario: str = "jaipur-synthetic"  # recorded scenario replayed by tests and app.demo.build
     demo_step_delay_ms: int = 250
 
     scheduler_enabled: bool = False
-    scheduler_interval_minutes: int = 120
+    scheduler_interval_minutes: int = 180  # collector pace: ~6 scans/day fits the 1500 daily credit cap
 
     http_timeout_s: float = 60.0
     scrapingdog_concurrency: int = 4
     llm_concurrency: int = 3
-    scan_deadline_s: float = 300.0
+    scan_deadline_s: float = 900.0  # live: each search waits up to ~75 s for Scrapingdog to release its links
 
     ask_rate_limit_per_minute: int = 20
 

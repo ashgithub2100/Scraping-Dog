@@ -1,5 +1,9 @@
 # Brief: wire the Resident Bulletin to the CivicPulse API
 
+> **Update, 30 Nov 2026: the backend is live-only.** Demo mode, `?mode=demo`, `meta.badge`, the
+> frozen clock and "Run scan" from the browser are gone. Follow
+> [`GPT_LIVE_INSTRUCTIONS.md`](GPT_LIVE_INSTRUCTIONS.md) first. The field mapping below still applies.
+
 For: whoever is building `frontend/` (ChatGPT). From: backend. Date: 30 Nov 2026.
 Full contract: [`docs/API.md`](API.md). Field names below were checked against real responses.
 

@@ -7,7 +7,7 @@ from typing import Iterable
 
 from app import prompts
 from app.agents.common import Candidate, DiscoveryResult, Page
-from app.config import get_settings, queries_config, scoring_config
+from app.config import get_settings, queries_config, scoring_config, sources_config
 from app.scoring.matching import is_syndicated_copy
 from app.services import llm, scrapingdog
 from app.services.budget import BudgetExceeded
@@ -30,18 +30,30 @@ def build_queries(category: str) -> list[tuple[str, str]]:
     return out
 
 
+def scrapeable(r: dict) -> bool:
+    """Social and video pages (login walls, JS-only, mostly reposts) cost a credit and an LLM call
+    and almost never yield usable text: never scrape them (sources.yaml: no_scrape_domains)."""
+    skip = sources_config().get("no_scrape_domains", [])
+    d = r.get("domain", "")
+    return not any(d == x or d.endswith("." + x) for x in skip)
+
+
 def rank_results(category: str, results: Iterable[dict]) -> list[dict]:
-    """Prefer credible + hinted domains and results whose title/snippet mention the category."""
+    """Scrapeable pages only. Prefer pages that mention the city, then the category, then credible
+    and hinted domains (a Jaisalmer or Bihar story must not take a Jaipur slot)."""
     keywords = [k.lower() for k in queries_config()["categories"][category]["keywords"]]
     hints = set(search_hint_domains())
+    s = get_settings()
+    city = [s.city.lower(), queries_config().get("city_hi", "").lower()]
 
     def score(r: dict) -> tuple:
-        blob = f"{r.get('title', '')} {r.get('snippet', '')}".lower()
+        blob = f"{r.get('title', '')} {r.get('snippet', '')} {r.get('url', '')}".lower()
         hits = sum(1 for k in keywords if k in blob)
+        in_city = any(c and c in blob for c in city)
         _, weight = classify(r["url"])
-        return (-(hits > 0), -(r["domain"] in hints), -weight, -hits, r["url"])
+        return (-in_city, -(hits > 0), -(r["domain"] in hints), -weight, -hits, r["url"])
 
-    return sorted(results, key=score)
+    return sorted((r for r in results if scrapeable(r)), key=score)
 
 
 async def fetch_page(ctx: ScanContext, page: Page, stage: str, page_cache: dict[str, dict]) -> Page:

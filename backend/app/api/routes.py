@@ -1,4 +1,6 @@
-"""HTTP API for the external frontend. See docs/API.md for examples of every response."""
+"""HTTP API for the frontend. LIVE data only: every read serves the live database that the
+collector (python -m app.collector) fills with real Scrapingdog + Gemini scans. A `mode` query
+parameter sent by older frontends is ignored. See docs/API.md for examples of every response."""
 from __future__ import annotations
 
 import asyncio
@@ -23,56 +25,44 @@ from app.db.session import get_engine
 from app.scoring.lifecycle import ACTIVE, RESOLVED
 from app.services import ask as ask_service
 from app.services.clock import Clock, from_db
-from app.services.transport import CassetteStore, LiveTransport, ReplayTransport
+from app.services.transport import LiveTransport
 
 router = APIRouter(prefix="/api")
-ReadMode = Optional[Literal["demo", "live"]]
+DB = "live"
 
 
-def resolve_mode(mode: str | None) -> str:
-    m = mode or get_settings().civicpulse_mode
-    return "demo" if m == "demo" else "live"
-
-
-def read_clock(mode: str) -> Clock:
-    if mode == "demo":
-        return Clock(CassetteStore(get_settings().demo_scenario).recorded_at)
-    return Clock()
+def last_scans(s: Session) -> dict:
+    latest = s.exec(select(Scan).order_by(Scan.id.desc())).first()
+    done = s.exec(select(Scan).where(Scan.status.in_(["completed", "partial"])).order_by(Scan.id.desc())).first()
+    return {"latest_scan": ser.scan_json(latest) if latest else None,
+            "last_updated_at": ser.iso(done.finished_at) if done else None}
 
 
 # ------------------------------------------------------------------ meta
 
 @router.get("/health")
 def health() -> dict:
+    from app.services.llm import model_chain
     s = get_settings()
-    store = CassetteStore(s.demo_scenario)
+    with Session(get_engine(DB)) as db:
+        scans = last_scans(db)
     return {
-        "ok": True, "default_mode": s.civicpulse_mode,
+        "ok": True, "mode": "live",
         "scrapingdog_key_present": bool(s.scrapingdog_api_key), "gemini_key_present": bool(s.gemini_api_key),
-        "admin_token_set": bool(s.admin_token), "llm_model": s.gemini_model,
-        "demo": {"scenario": s.demo_scenario, "cassette_entries": len(store.entries),
-                 "recorded_at": store.recorded_at, "synthetic": store.meta.get("synthetic")},
-        "running_scan": orchestrator.current_scan(),
+        "admin_token_set": bool(s.admin_token), "llm_models": model_chain(),
+        "running_scan": orchestrator.current_scan() or orchestrator.running_scan_elsewhere(DB),
+        **scans,
     }
 
 
 @router.get("/meta")
-def meta(mode: ReadMode = None) -> dict:
-    m = resolve_mode(mode)
+def meta() -> dict:
+    """`now` is the real time; `last_updated_at` is when the last scan finished (show "Updated HH:MM")."""
     s = get_settings()
-    store = CassetteStore(s.demo_scenario)
-    clock = read_clock(m)
-    badge = None
-    if m == "demo":
-        when = clock.now().strftime('%d %b %Y, %I:%M %p')
-        if store.meta.get("synthetic"):
-            badge = f"Replaying synthetic demo data as of {when}"
-        elif store.meta.get("labels") == "hand":
-            badge = f"Replaying real {s.city} pages (incidents labeled by hand) as of {when}"
-        else:
-            badge = f"Replaying recorded real data captured {when}"
-    return {"mode": m, "now": clock.now().isoformat(), "clock_frozen": clock.frozen, "badge": badge,
-            "scenario": store.meta if m == "demo" else None, "categories": list(CATEGORIES), "city": s.city}
+    with Session(get_engine(DB)) as db:
+        scans = last_scans(db)
+    return {"mode": "live", "now": ser.iso(Clock().now()), "categories": list(CATEGORIES), "city": s.city,
+            "scan_interval_minutes": s.scheduler_interval_minutes, **scans}
 
 
 @router.get("/localities")
@@ -84,40 +74,39 @@ def localities() -> list[dict]:
 # ------------------------------------------------------------------ scans
 
 class ScanRequest(BaseModel):
-    mode: Literal["demo", "live", "record"] | None = None
     categories: list[Literal["water_disruption", "electricity_outage", "road_closure"]] | None = None
 
 
 @router.post("/scans", status_code=202)
 async def create_scan(body: ScanRequest, x_admin_token: str | None = Header(default=None)) -> JSONResponse:
+    """Manual live scan, admin only (it spends credits). Normally the collector runs scans by itself."""
     s = get_settings()
-    mode = body.mode or s.civicpulse_mode
-    if mode in ("live", "record"):  # review R5: live scans spend credits
-        if not s.admin_token or x_admin_token != s.admin_token:
-            raise HTTPException(401, "Live and record scans need the X-Admin-Token header (set ADMIN_TOKEN in .env).")
+    if not s.admin_token or x_admin_token != s.admin_token:  # review R5: live scans spend credits
+        raise HTTPException(401, "Scans need the X-Admin-Token header (set ADMIN_TOKEN in .env). "
+                                 "The collector (python -m app.collector) runs scans automatically.")
     try:
-        scan_id, db_mode = await orchestrator.start_scan(mode, body.categories)
+        scan_id, db_mode = await orchestrator.start_scan("live", body.categories)
     except orchestrator.ScanBusy as busy:
         return JSONResponse(status_code=409, content={
-            "detail": "A scan is already running; attach to its stream.", "scan_id": busy.scan_id, "mode": busy.mode,
-            "stream_url": f"/api/scans/{busy.scan_id}/stream?mode={busy.mode}"})
+            "detail": "A scan is already running; attach to its stream.", "scan_id": busy.scan_id,
+            "stream_url": f"/api/scans/{busy.scan_id}/stream"})
     except RuntimeError as exc:
         raise HTTPException(503, str(exc)) from exc
     return JSONResponse(status_code=202, content={
-        "scan_id": scan_id, "mode": db_mode, "stream_url": f"/api/scans/{scan_id}/stream?mode={db_mode}",
-        "events_url": f"/api/scans/{scan_id}/events?mode={db_mode}"})
+        "scan_id": scan_id, "stream_url": f"/api/scans/{scan_id}/stream",
+        "events_url": f"/api/scans/{scan_id}/events"})
 
 
 @router.get("/scans")
-def list_scans(mode: ReadMode = None, limit: int = Query(20, le=100)) -> list[dict]:
-    with Session(get_engine(resolve_mode(mode))) as s:
+def list_scans(limit: int = Query(20, le=100)) -> list[dict]:
+    with Session(get_engine(DB)) as s:
         rows = s.exec(select(Scan).order_by(Scan.id.desc()).limit(limit)).all()
         return [ser.scan_json(r) for r in rows]
 
 
 @router.get("/scans/{scan_id}")
-def get_scan(scan_id: int, mode: ReadMode = None) -> dict:
-    with Session(get_engine(resolve_mode(mode))) as s:
+def get_scan(scan_id: int) -> dict:
+    with Session(get_engine(DB)) as s:
         scan = s.get(Scan, scan_id)
         if not scan:
             raise HTTPException(404, "scan not found")
@@ -125,9 +114,9 @@ def get_scan(scan_id: int, mode: ReadMode = None) -> dict:
 
 
 @router.get("/scans/{scan_id}/events")
-def scan_events(scan_id: int, mode: ReadMode = None, after: int = 0) -> dict:
+def scan_events(scan_id: int, after: int = 0) -> dict:
     """Polling alternative to the SSE stream: events with seq > after."""
-    with Session(get_engine(resolve_mode(mode))) as s:
+    with Session(get_engine(DB)) as s:
         scan = s.get(Scan, scan_id)
         if not scan:
             raise HTTPException(404, "scan not found")
@@ -137,10 +126,10 @@ def scan_events(scan_id: int, mode: ReadMode = None, after: int = 0) -> dict:
 
 
 @router.get("/scans/{scan_id}/stream")
-async def scan_stream(scan_id: int, request: Request, mode: ReadMode = None, after: int = 0):
-    """Server-Sent Events. Each message: event=<agent>.<step>, data=<event JSON>. Ends with event=end."""
-    db_mode = resolve_mode(mode)
-    engine = get_engine(db_mode)
+async def scan_stream(scan_id: int, request: Request, after: int = 0):
+    """Server-Sent Events. Each message: event=<agent>.<step>, data=<event JSON>. Ends with event=end.
+    Works for scans the collector runs too (it reads the shared database)."""
+    engine = get_engine(DB)
     with Session(engine) as s:
         if not s.get(Scan, scan_id):
             raise HTTPException(404, "scan not found")
@@ -173,7 +162,6 @@ async def scan_stream(scan_id: int, request: Request, mode: ReadMode = None, aft
 
 @router.get("/incidents")
 def list_incidents(
-    mode: ReadMode = None,
     category: Optional[str] = None,
     kind: Optional[Literal["reported", "planned"]] = None,
     status: Optional[str] = Query(None, description="verification status"),
@@ -182,9 +170,8 @@ def list_incidents(
     include_resolved: bool = False,
     include_unconfirmed: bool = False,
 ) -> dict:
-    m = resolve_mode(mode)
-    now = read_clock(m).now()
-    with Session(get_engine(m)) as s:
+    now = Clock().now()
+    with Session(get_engine(DB)) as s:
         stmt = select(Incident)
         if not include_resolved:
             stmt = stmt.where(Incident.lifecycle != RESOLVED)
@@ -208,8 +195,8 @@ def list_incidents(
 
 
 @router.get("/incidents/{incident_id}")
-def get_incident(incident_id: str, mode: ReadMode = None) -> dict:
-    with Session(get_engine(resolve_mode(mode))) as s:
+def get_incident(incident_id: str) -> dict:
+    with Session(get_engine(DB)) as s:
         inc = s.get(Incident, incident_id)
         if not inc:
             raise HTTPException(404, "incident not found")
@@ -217,22 +204,21 @@ def get_incident(incident_id: str, mode: ReadMode = None) -> dict:
 
 
 @router.get("/unconfirmed")
-def unconfirmed(mode: ReadMode = None) -> dict:
-    with Session(get_engine(resolve_mode(mode))) as s:
+def unconfirmed() -> dict:
+    with Session(get_engine(DB)) as s:
         rows = s.exec(select(Incident).where(Incident.locality_id.is_(None), Incident.lifecycle != RESOLVED)
                       .order_by(Incident.id)).all()
         return {"count": len(rows), "incidents": [ser.incident_summary(s, i) for i in rows]}
 
 
 @router.get("/heatmap")
-def heatmap(mode: ReadMode = None, window: Literal["24h", "7d", "30d"] = "7d") -> dict:
+def heatmap(window: Literal["24h", "7d", "30d"] = "7d") -> dict:
     """Points weighted by severity x verification confidence; verified/partially verified only."""
-    m = resolve_mode(mode)
-    now = read_clock(m).now()
+    now = Clock().now()
     span = {"24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta(days=30)}[window]
     from app.services.gazetteer import get_gazetteer
     gz = get_gazetteer()
-    with Session(get_engine(m)) as s:
+    with Session(get_engine(DB)) as s:
         rows = s.exec(select(Incident).where(Incident.verification_status.in_(["verified", "partially_verified"]),
                                              Incident.locality_id.is_not(None))).all()
         points, ranking = [], defaultdict(float)
@@ -255,8 +241,8 @@ def heatmap(mode: ReadMode = None, window: Literal["24h", "7d", "30d"] = "7d") -
 
 
 @router.get("/risk-signals")
-def risk_signals(mode: ReadMode = None) -> dict:
-    with Session(get_engine(resolve_mode(mode))) as s:
+def risk_signals() -> dict:
+    with Session(get_engine(DB)) as s:
         rows = s.exec(select(RiskSignal).where(RiskSignal.active == True).order_by(RiskSignal.id)).all()  # noqa: E712
         return {"label": "Risk signals are not predictions", "signals": [ser.risk_json(r) for r in rows]}
 
@@ -265,7 +251,6 @@ def risk_signals(mode: ReadMode = None) -> dict:
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=2, max_length=500)
-    mode: Literal["demo", "live"] | None = None
 
 
 _ask_hits: dict[str, deque] = defaultdict(deque)
@@ -288,11 +273,9 @@ async def ask(body: AskRequest, request: Request) -> dict:
     ip = request.client.host if request.client else "unknown"
     if _rate_limited(ip):
         raise HTTPException(429, "Too many questions; try again in a minute.")
-    m = resolve_mode(body.mode)
-    clock = read_clock(m)
-    transport = ReplayTransport(CassetteStore(get_settings().demo_scenario)) if m == "demo" else LiveTransport()
-    filters = await ask_service.llm_parse(body.question, transport, clock) or ask_service.rule_parse(body.question)
-    with Session(get_engine(m)) as s:
+    clock = Clock()
+    filters = await ask_service.llm_parse(body.question, LiveTransport(), clock) or ask_service.rule_parse(body.question)
+    with Session(get_engine(DB)) as s:
         found = ask_service.find_incidents(s, filters, clock.now())
         answer = ask_service.compose_answer(s, found, filters, clock.now())
     return {"question": body.question, "filters": filters, **answer, "as_of": clock.now().isoformat()}

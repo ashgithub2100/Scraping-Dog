@@ -3,50 +3,58 @@
 Base URL: `http://localhost:8000` (backend). Interactive docs: `/docs`. Machine-readable contract: `/openapi.json`.
 All times are ISO-8601 in IST (`+05:30`). CORS origins come from `CORS_ORIGINS` in `backend/.env`.
 
-## Modes
+## Live data only
 
-Every read endpoint takes `?mode=demo|live` (default: `CIVICPULSE_MODE` from `.env`).
+There is no demo mode. A separate process, the **collector** (`python -m app.collector`), runs real
+scans on an interval: Scrapingdog search and scrape, Gemini extraction, verification. The API serves
+what those scans stored. A `mode` query parameter from older code is ignored.
 
-- **demo**: replays recorded responses through the real pipeline. No API keys needed. The clock is frozen at capture time, so show `meta.badge` on screen. Each demo scan rebuilds the demo database.
-- **live**: real Scrapingdog and Gemini calls. Starting a live scan needs the `X-Admin-Token` header. Keep that token on your server (e.g. a Next.js route handler) and never in browser code.
+- `now` is the real time. Show `meta.last_updated_at` as "Updated HH:MM".
+- The browser never starts scans. Scans spend credits and need the `X-Admin-Token` header, which must
+  never be in browser code.
+- To show scan activity, read `meta.latest_scan`. If its `status` is `"running"`, open its stream
+  (`/api/scans/{id}/stream`).
 
-## The judge flow in 4 calls
+## The page flow
 
-1. `GET /api/meta?mode=demo` gives the badge text and the current time.
-2. `POST /api/scans {"mode":"demo"}` returns `scan_id` and `stream_url`.
-3. Open `new EventSource(stream_url)` and render each event as it arrives, until event `end`.
-4. `GET /api/incidents?mode=demo` gives the map pins. On click, call `GET /api/incidents/{id}?mode=demo` for the Evidence Chain.
+1. `GET /api/meta` gives `last_updated_at`, `latest_scan`, `scan_interval_minutes` and the real `now`.
+2. `GET /api/incidents` gives the map pins. On click, call `GET /api/incidents/{id}` for the
+   Evidence Chain.
+3. If `latest_scan.status == "running"`, open `new EventSource("/api/scans/{id}/stream")` and render
+   each event until the `end` event, then refetch 1 and 2.
+4. Poll `GET /api/meta` every 1-2 minutes. When `latest_scan.id` changes, attach to the new scan
+   (step 3).
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/health` | keys present, demo cassette info, running scan |
-| GET | `/api/meta?mode=` | mode, `now`, `clock_frozen`, `badge`, scenario info, categories |
+| GET | `/api/health` | keys present, LLM model chain, running scan, `last_updated_at` |
+| GET | `/api/meta` | `mode` ("live"), real `now`, `last_updated_at`, `latest_scan`, `scan_interval_minutes`, categories, city |
 | GET | `/api/localities` | the Jaipur locality list (id, name_en, name_hi, lat, lng, zone) |
-| POST | `/api/scans` | start a scan. Returns 202, or 409 if one is already running (attach to its stream), or 401 for live without a token |
-| GET | `/api/scans?mode=` | recent scans |
-| GET | `/api/scans/{id}?mode=` | one scan with its summary and counters |
-| GET | `/api/scans/{id}/stream?mode=&after=` | live agent feed over Server-Sent Events |
-| GET | `/api/scans/{id}/events?mode=&after=` | the same events as JSON, for polling |
-| GET | `/api/incidents?mode=&category=&kind=&status=&lifecycle=&when=now\|tomorrow\|all&include_resolved=&include_unconfirmed=` | incident list. `when=tomorrow` feeds the "Tomorrow" map tab |
-| GET | `/api/incidents/{id}?mode=` | full Evidence Chain |
-| GET | `/api/unconfirmed?mode=` | reports whose locality could not be placed on the map |
-| GET | `/api/heatmap?mode=&window=24h\|7d\|30d` | weighted points plus a "needs attention" ranking |
-| GET | `/api/risk-signals?mode=` | Early Warning signals (always label them "signal, not prediction") |
-| POST | `/api/ask` | `{"question": "...", "mode": "demo"}` returns an answer built only from stored incidents, with citations. Rate-limited per IP |
+| POST | `/api/scans` | **admin only** manual scan (header `X-Admin-Token`). 202, 409 if one is running (attach to its stream), 401 without the token |
+| GET | `/api/scans?limit=` | recent scans |
+| GET | `/api/scans/{id}` | one scan with its summary and counters |
+| GET | `/api/scans/{id}/stream?after=` | live agent feed over Server-Sent Events (also for scans the collector runs) |
+| GET | `/api/scans/{id}/events?after=` | the same events as JSON, for polling |
+| GET | `/api/incidents?category=&kind=&status=&lifecycle=&when=now\|tomorrow\|all&include_resolved=&include_unconfirmed=` | incident list. `when=tomorrow` feeds the "Tomorrow" map tab |
+| GET | `/api/incidents/{id}` | full Evidence Chain |
+| GET | `/api/unconfirmed` | reports whose locality could not be placed on the map |
+| GET | `/api/heatmap?window=24h\|7d\|30d` | weighted points plus a "needs attention" ranking |
+| GET | `/api/risk-signals` | Early Warning signals (always label them "signal, not prediction") |
+| POST | `/api/ask` | `{"question": "..."}` returns an answer built only from stored incidents, with citations. Rate-limited per IP |
 
-### POST /api/scans
+### POST /api/scans (admin only)
 
-Request: `{"mode": "demo" | "live" | "record", "categories": ["water_disruption","electricity_outage","road_closure"]}` (both optional).
+Request: `{"categories": ["water_disruption","electricity_outage","road_closure"]}` (optional). Header: `X-Admin-Token`.
 
 ```json
 // 202
-{"scan_id": 1, "mode": "demo", "stream_url": "/api/scans/1/stream?mode=demo", "events_url": "/api/scans/1/events?mode=demo"}
-// 409: a scan is already running; open its stream instead
-{"detail": "A scan is already running; attach to its stream.", "scan_id": 1, "mode": "demo", "stream_url": "/api/scans/1/stream?mode=demo"}
-// 401: live or record scan without a valid X-Admin-Token
-{"detail": "Live and record scans need the X-Admin-Token header (set ADMIN_TOKEN in .env)."}
+{"scan_id": 7, "stream_url": "/api/scans/7/stream", "events_url": "/api/scans/7/events"}
+// 409: a scan is already running (possibly in the collector); open its stream instead
+{"detail": "A scan is already running; attach to its stream.", "scan_id": 7, "stream_url": "/api/scans/7/stream"}
+// 401: no valid X-Admin-Token
+{"detail": "Scans need the X-Admin-Token header (set ADMIN_TOKEN in .env). The collector (python -m app.collector) runs scans automatically."}
 ```
 
 ### Live feed (SSE)
@@ -64,7 +72,7 @@ Event names and payload keys:
 
 | event | payload keys |
 |---|---|
-| `orchestrator.scan_started` | mode, categories, clock_now, clock_frozen, scenario, synthetic |
+| `orchestrator.scan_started` | mode ("live"), categories, clock_now |
 | `discovery.queries` | category, queries[] |
 | `discovery.search_done` / `discovery.search_failed` | query, language, results / error |
 | `discovery.page_fetched` / `discovery.fetch_failed` | url, domain, chars, content_type / error |
@@ -186,7 +194,7 @@ Each point's weight is (severity / 100) × (verification / 100). Only verified a
 ### Ask
 
 ```json
-// POST /api/ask {"question": "Is there any electricity disruption near Vaishali Nagar?", "mode": "demo"}
+// POST /api/ask {"question": "Is there any electricity disruption near Vaishali Nagar?"}
 {"question": "…", "filters": {"category": "electricity_outage", "locality_ids": ["vaishali-nagar"], "when": "now", "parser": "rules"},
  "answer": "As of 30 Nov 2026, 09:30 AM, 1 matching report(s) for electricity outage in Vaishali Nagar:\nCIV-20261130-004: Power out in Vaishali Nagar since 6 am … (verified, verification 82.25).",
  "citations": [{"incident_id": "CIV-20261130-004", "source_url": "https://rajasthan-herald.example/…"}],

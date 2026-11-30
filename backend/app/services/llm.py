@@ -54,21 +54,53 @@ async def _gemini_call(system: str, prompt: str) -> str:
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
     }
 
-    async def once() -> str:
-        async with httpx.AsyncClient(timeout=settings.http_timeout_s) as client:
-            resp = await client.post(
-                GEMINI_URL.format(model=settings.gemini_model),
-                headers={"x-goog-api-key": settings.gemini_api_key},
-                json=body,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        try:
-            return data["candidates"][0]["content"]["parts"][0]["text"]
-        except (KeyError, IndexError, TypeError) as exc:
-            raise ExternalCallError("gemini: empty or blocked response") from exc
+    models = model_chain()
+    last_error: ExternalCallError | None = None
+    for i, model in enumerate(models):
+        final = i == len(models) - 1
 
-    return await with_retries(once, "gemini")
+        async def once(model: str = model) -> str:
+            async with httpx.AsyncClient(timeout=settings.http_timeout_s) as client:
+                resp = await client.post(GEMINI_URL.format(model=model),
+                                         headers={"x-goog-api-key": settings.gemini_api_key}, json=body)
+            if resp.status_code >= 400:
+                raise ExternalCallError(f"gemini {model}: HTTP {resp.status_code} {_reason(resp)}",
+                                        status=resp.status_code, retryable=resp.status_code in FALLBACK_STATUS)
+            try:
+                return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
+                raise ExternalCallError(f"gemini {model}: empty or blocked response") from exc
+
+        try:
+            # Busy or retired models cost one quick try; only the last model gets the full retries.
+            return await (with_retries(once, f"gemini {model}") if final else once())
+        except httpx.TimeoutException:
+            last_error = ExternalCallError(f"gemini {model}: timeout", retryable=True)
+        except httpx.TransportError as exc:
+            last_error = ExternalCallError(f"gemini {model}: network error {exc.__class__.__name__}", retryable=True)
+        except ExternalCallError as exc:
+            last_error = exc
+            if exc.status is not None and exc.status not in FALLBACK_STATUS:
+                raise  # 400/401/403: a request or key problem that another model will not fix
+    assert last_error is not None
+    raise last_error
+
+
+FALLBACK_STATUS = {404, 429, 500, 502, 503, 504}
+
+
+def model_chain() -> list[str]:
+    s = get_settings()
+    chain = [s.gemini_model] + [m.strip() for m in s.gemini_fallback_models.split(",") if m.strip()]
+    return list(dict.fromkeys(chain))
+
+
+def _reason(resp: httpx.Response) -> str:
+    """Google's own error message, shortened (it never contains the key: the key is sent as a header)."""
+    try:
+        return str(resp.json().get("error", {}).get("message", ""))[:160]
+    except ValueError:
+        return ""
 
 
 async def generate_json(
