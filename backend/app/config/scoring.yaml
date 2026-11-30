@@ -49,3 +49,4 @@ matching:
 risk:
   surge: {window_hours: 3, multiplier: 3.0, min_reports: 3, baseline_days: 7}
   recurrence: {days: 30, min_incidents: 3}
+  citywide: {window_hours: 48, multiplier: 2.0, min_reports: 4, baseline_days: 14}

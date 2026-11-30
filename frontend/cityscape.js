@@ -4,7 +4,10 @@ const ink = canvas.getContext("2d");
 const palette = {
   bulletin: ["#f6d8a4", "#ce795f", "#9b5142", "#fff0ce", "#344e48"],
   neighborhood: ["#f9cf91", "#949db9", "#596789", "#edeaf3", "#34476c"],
-  operations: ["#426e81", "#325163", "#223b4e", "#90c2cb", "#162c3e"]
+  operations: ["#426e81", "#325163", "#223b4e", "#90c2cb", "#162c3e"],
+  heatmap: ["#f7b267", "#b4533a", "#7b2f25", "#ffe3c4", "#2d1b18"],
+  ask: ["#f3d9a8", "#5d7f9a", "#3c566d", "#e7eef4", "#1f3343"],
+  warning: ["#f4c95d", "#a45a2a", "#6e3a1c", "#fff2d1", "#2b1d12"]
 };
 
 function drawCityscape() {

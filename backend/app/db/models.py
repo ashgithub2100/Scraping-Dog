@@ -139,6 +139,8 @@ class IncidentSnapshot(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     incident_id: str = Field(index=True, foreign_key="incident.id")
     ts: datetime
+    # per-area service status at this moment, e.g. {"jagatpura": "affected", "sitapura": "restored"}
+    area_status: Optional[dict] = Field(default=None, sa_column=Column(JSON))
     lifecycle: str
     verification_status: str
     verification_score: Optional[float] = None

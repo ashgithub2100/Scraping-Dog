@@ -26,7 +26,7 @@ from app.db.session import get_engine, reset_database
 from app.scoring import lifecycle as lc
 from app.scoring.matching import (MatchItem, confirms_notice, match_key, restoration_matches, same_incident,
                                   same_schedule)
-from app.scoring.risk import Report, detect_recurrence, detect_surges
+from app.scoring.risk import Report, detect_citywide, detect_recurrence, detect_surges
 from app.scoring.severity import score_severity
 from app.scoring.verification import Evidence, origin_key, score_verification
 from app.services.budget import ScanBudget
@@ -184,12 +184,14 @@ class ScanRunner:
         return f"{prefix}{int(n) + 1:03d}"
 
     def _snapshot(self, s: Session, inc: Incident, trigger: str) -> None:
-        locs = s.exec(select(IncidentLocality.locality_id).where(IncidentLocality.incident_id == inc.id)).all()
+        rows = s.exec(select(IncidentLocality).where(IncidentLocality.incident_id == inc.id)).all()
+        locs = [r.locality_id for r in rows]
+        area_status = {r.locality_id: r.status for r in rows}
         s.add(IncidentSnapshot(
             incident_id=inc.id, ts=to_naive_utc(self.now), lifecycle=inc.lifecycle,
             verification_status=inc.verification_status, verification_score=inc.verification_score,
             severity_score=inc.severity_score, affected_locality_ids=sorted(locs),
-            status_claim=inc.status_claim, trigger=trigger, scan_id=self.scan_id,
+            status_claim=inc.status_claim, trigger=trigger, scan_id=self.scan_id, area_status=area_status,
         ))
 
     def _match_item(self, s: Session, inc: Incident) -> MatchItem:
@@ -285,7 +287,9 @@ class ScanRunner:
         if not cand.localities:
             existing = s.exec(select(Source).where(Source.url == cand.page.url)).first()
             if existing:
-                return existing.incident_id, "attached"
+                owner = s.get(Incident, existing.incident_id)
+                # re-reading a page of a closed incident is not new evidence: never re-open it
+                return existing.incident_id, ("seen_closed" if owner and owner.lifecycle == lc.RESOLVED else "attached")
             inc = self._create_incident(s, cand)
             self._add_source(s, inc, cand.page, stance="origin", cand=cand)
             self._snapshot(s, inc, "detected (location unconfirmed)")
@@ -391,8 +395,8 @@ class ScanRunner:
     async def verify(self, inc_id: str, stage: str = "corroboration") -> None:
         with Session(self.engine, expire_on_commit=False) as s:
             inc = s.get(Incident, inc_id)
-            if inc is None or inc.locality_id is None:
-                return
+            if inc is None or inc.locality_id is None or inc.lifecycle == lc.RESOLVED:
+                return  # a closed incident is never re-opened by re-verification
             loc = self.gz.get(inc.locality_id)
             change = lc.start_verification(inc.lifecycle)
             if change.lifecycle != inc.lifecycle:
@@ -540,13 +544,14 @@ class ScanRunner:
     def risk_pass(self) -> list[dict]:
         with Session(self.engine) as s:
             rows = s.exec(select(Source, Incident).join(Incident, Source.incident_id == Incident.id)
-                          .where(Source.stance.in_(["origin", "supports"]), Source.syndicated_of.is_(None),
-                                 Incident.locality_id.is_not(None))).all()
-            reports = [Report(inc.category, inc.locality_id, from_db(src.published_at), inc.id)
-                       for src, inc in rows if src.published_at]
+                          .where(Source.stance.in_(["origin", "supports"]), Source.syndicated_of.is_(None))).all()
+            every = [Report(inc.category, inc.locality_id or "", from_db(src.published_at), inc.id)
+                     for src, inc in rows if src.published_at]
+            reports = [r for r in every if r.locality_id]
             incs = s.exec(select(Incident).where(Incident.locality_id.is_not(None))).all()
             history = [(i.id, i.category, i.locality_id, from_db(i.event_start or i.first_detected_at)) for i in incs]
-            signals = detect_surges(reports, self.now) + detect_recurrence(history, self.now)
+            signals = (detect_surges(reports, self.now) + detect_recurrence(history, self.now)
+                       + detect_citywide(every, self.now))
             for old in s.exec(select(RiskSignal).where(RiskSignal.active == True)).all():  # noqa: E712
                 old.active = False
             out = []
@@ -591,6 +596,8 @@ class ScanRunner:
                 "localities": [l.name_en for l in cand.localities] or cand.unresolved_names})
             if action == "unconfirmed":
                 self.unconfirmed.append(inc_id)
+            elif action == "seen_closed":
+                continue
             elif inc_id and inc_id not in self.touched:
                 self.touched.append(inc_id)
 
@@ -619,6 +626,12 @@ class ScanRunner:
             status = "partial"
             self.errors.append(f"scan deadline of {settings.scan_deadline_s:.0f}s reached")
             await self.emit("orchestrator", "deadline_reached", {"seconds": settings.scan_deadline_s})
+            # housekeeping is local and fast: still expire ended schedules and refresh signals
+            try:
+                self.stale_and_expiry_pass()
+                self.risk_pass()
+            except Exception as exc:  # noqa: BLE001
+                self.errors.append(f"housekeeping after deadline: {exc.__class__.__name__}: {exc}")
         except Exception as exc:  # noqa: BLE001 - report, never crash the server
             status = "failed"
             self.errors.append(f"{exc.__class__.__name__}: {exc}")

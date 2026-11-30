@@ -79,7 +79,9 @@ def test_heatmap_and_risk():
     assert hm["points"] and all(p["weight"] > 0 for p in hm["points"])
     assert all(p["incident_id"] for p in hm["points"])
     risk = client.get("/api/risk-signals").json()
-    assert {s["kind"] for s in risk["signals"]} == {"surge", "recurrence"}
+    assert {s["kind"] for s in risk["signals"]} == {"surge", "recurrence", "citywide_surge"}
+    city = next(s for s in risk["signals"] if s["kind"] == "citywide_surge")
+    assert city["locality_name"] == "All of Jaipur" and city["label"] == "signal, not prediction"
 
 
 def test_ask_uses_rule_fallback_without_llm_and_cites_incidents():

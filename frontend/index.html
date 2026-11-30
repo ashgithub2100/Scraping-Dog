@@ -17,16 +17,30 @@
       <a href="?view=bulletin" data-view="bulletin">Resident bulletin</a>
       <a href="?view=neighborhood" data-view="neighborhood">Jaipur Area Board</a>
       <a href="?view=operations" data-view="operations">Evidence Desk</a>
+      <a href="?view=heatmap" data-view="heatmap">Civic heatmap</a>
+      <a href="?view=ask" data-view="ask">Ask CivicPulse</a>
+      <a href="?view=warning" data-view="warning">Early warning</a>
     </nav>
     <main class="wrap">
       <section class="intro"><div class="intro-copy">
-        <span class="demo" id="badge" hidden></span><h1 id="title">Resident bulletin</h1>
-        <div class="story-controls"><button id="play" type="button">Run scan</button><span id="story-position"></span><span id="scan-status" role="status"></span></div>
+        <span class="live" id="freshness">Live</span><h1 id="title">Resident bulletin</h1>
+        <p id="subtitle"></p>
+        <div class="story-controls"><button id="refresh" type="button">Refresh</button><span id="story-position"></span><span id="scan-status" role="status"></span></div>
       </div><canvas class="cityscape" width="530" height="190" aria-hidden="true"></canvas></section>
-      <details id="feed" class="card" hidden><summary>Scan activity</summary><ol id="events"></ol></details>
-      <div class="picker"><label for="incident">Incident</label><select id="incident" disabled></select>
-        <label><input type="checkbox" id="past"> Include resolved incidents</label></div>
-      <p id="message" role="status"></p><div id="board" class="grid"></div>
+      <details id="feed" class="card" hidden><summary><strong>Live scan</strong><span id="feed-summary">Scanning Jaipur sources now…</span></summary><ol id="events"></ol></details>
+      <div id="incident-layout" class="incident-layout">
+        <section id="reports" class="reports" aria-label="Reports">
+          <div class="scope" role="group" aria-label="Show reports">
+            <button type="button" data-scope="open" aria-pressed="true">Open <b id="count-open">·</b></button>
+            <button type="button" data-scope="closed" aria-pressed="false">Closed <b id="count-closed">·</b></button>
+            <button type="button" data-scope="all" aria-pressed="false">All <b id="count-all">·</b></button>
+          </div>
+          <input id="report-search" type="search" placeholder="Filter by area, title or type" aria-label="Filter reports">
+          <ol id="report-list" class="report-list"></ol>
+        </section>
+        <div class="board-col"><p id="message" role="status"></p><div id="board" class="grid"></div></div>
+      </div>
+      <div id="tool" class="tool"></div>
     </main>
   </div>
 </body>

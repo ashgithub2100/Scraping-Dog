@@ -83,7 +83,9 @@ def incident_detail(s: Session, inc: Incident) -> dict:
                              "source_url": r.source_url} for r in recs],
         "timeline": [{"ts": iso(x.ts), "lifecycle": x.lifecycle, "verification_status": x.verification_status,
                       "verification_score": x.verification_score, "severity_score": x.severity_score,
-                      "affected_locality_ids": x.affected_locality_ids, "trigger": x.trigger, "scan_id": x.scan_id}
+                      "affected_locality_ids": x.affected_locality_ids, "trigger": x.trigger, "scan_id": x.scan_id,
+                      "area_status": x.area_status or {a: "affected" for a in (x.affected_locality_ids or [])},
+                      "status_claim": x.status_claim}
                      for x in snaps],
         "agent_events": [event_json(e) for e in events],
     }
@@ -105,7 +107,8 @@ def scan_json(scan: Scan) -> dict:
 
 def risk_json(r: RiskSignal) -> dict:
     loc = get_gazetteer().get(r.locality_id)
+    name = "All of Jaipur" if r.locality_id == "citywide" else (loc.name_en if loc else r.locality_id)
     return {"id": r.id, "kind": r.kind, "category": r.category, "locality_id": r.locality_id,
-            "locality_name": loc.name_en if loc else r.locality_id, "lat": loc.lat if loc else None,
+            "locality_name": name, "lat": loc.lat if loc else None,
             "lng": loc.lng if loc else None, "value": r.value, "baseline": r.baseline, "detail": r.detail,
             "incident_ids": r.incident_ids, "detected_at": iso(r.detected_at), "label": "signal, not prediction"}

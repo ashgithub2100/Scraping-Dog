@@ -7,6 +7,7 @@ The answer text is always built by code from database rows.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
 
 from sqlmodel import Session, select
@@ -108,3 +109,68 @@ def compose_answer(session: Session, incidents: list[Incident], filters: dict, n
         cites.append({"incident_id": inc.id, "source_url": src.url if src else None})
     head = f"As of {as_of}, {len(incidents)} matching report(s) for {what} in {where}:"
     return {"answer": head + "\n" + "\n".join(lines), "citations": cites}
+
+
+# ---------------------------------------------------------------- latest coverage (Scrapingdog)
+NEWS_TERM = {"electricity_outage": ("power cut", "बिजली कटौती"), "water_disruption": ("water supply", "पानी सप्लाई"),
+             "road_closure": ("traffic diversion", "ट्रैफिक डायवर्जन")}
+DEVANAGARI_RE = re.compile("[ऀ-ॿ]")
+
+
+def coverage_query(question: str, filters: dict, city: str, city_hi: str) -> tuple[str, str]:
+    """A Google News query for the question: city + area + category, last 7 days. Hindi if asked in Hindi."""
+    lang = "hi" if DEVANAGARI_RE.search(question) else "en"
+    gz = get_gazetteer()
+    area = " ".join((gz.get(i).name_hi if lang == "hi" else gz.get(i).name_en)
+                    for i in (filters.get("locality_ids") or [])[:2] if gz.get(i))
+    term = NEWS_TERM.get(filters.get("category") or "")
+    if term:
+        words = term[1] if lang == "hi" else term[0]
+    else:
+        words = "बिजली पानी सड़क" if lang == "hi" else "power cut water supply road"
+    city_word = city_hi if lang == "hi" else city
+    return " ".join(x for x in [city_word, area, words, "when:7d"] if x), lang
+
+
+async def latest_coverage(session: Session, question: str, filters: dict, clock: Clock) -> dict:
+    """Fresh Google News results (Scrapingdog) for the question, shown BELOW the evidence-based answer and
+    labeled unverified. 5 credits, written to the credit ledger (so it counts against the daily cap) and
+    limited to ask_news_per_day lookups."""
+    from app.agents.orchestrator import daily_credits_used
+    from app.config import get_settings, scoring_config
+    from app.db.models import CreditLedger
+    from app.services import scrapingdog
+    from app.services.transport import LiveTransport
+
+    s = get_settings()
+    out = {"label": "Latest news coverage. Not verified by CivicPulse.", "query": None, "items": [], "skipped": None}
+    if not s.scrapingdog_api_key or s.ask_news_per_day <= 0:
+        out["skipped"] = "news lookup disabled"
+        return out
+    day = clock.today_str()
+    asks_today = session.exec(select(CreditLedger).where(CreditLedger.day == day, CreditLedger.stage == "ask")).all()
+    daily_left = scoring_config()["budget"]["daily_credit_cap"] - daily_credits_used(session, day)
+    if len(asks_today) >= s.ask_news_per_day or daily_left < scrapingdog.NEWS_CREDITS:
+        out["skipped"] = "daily news lookup limit reached"
+        return out
+    query, lang = coverage_query(question, filters, s.city, queries_config().get("city_hi", ""))
+    out["query"] = query
+    ctx = ScanContext(mode="ask", transport=LiveTransport(), clock=clock,
+                      budget=ScanBudget(stage_credits={"ask": scrapingdog.NEWS_CREDITS}, daily_left=daily_left,
+                                        llm_calls_max=0))
+    try:
+        items = await scrapingdog.news(ctx, query, stage="ask", language=lang)
+    except (ExternalCallError, ReplayMiss) as exc:
+        out["skipped"] = f"news lookup failed: {str(exc)[:120]}"
+        return out
+    session.add(CreditLedger(day=day, scan_id=0, stage="ask", credits=scrapingdog.NEWS_CREDITS, mode="live"))
+    session.commit()
+    city_words = [s.city.lower(), queries_config().get("city_hi", "")]
+
+    def local(r: dict) -> bool:
+        return any(w and w in (r.get("title") or "").lower() for w in city_words)
+
+    ranked = sorted([r for r in items if local(r)] or items, key=lambda r: str(r.get("date") or ""), reverse=True)
+    out["items"] = [{"title": r["title"], "url": r["url"], "date": r.get("date"), "outlet": r.get("outlet") or r["domain"]}
+                    for r in ranked[:5]]
+    return out

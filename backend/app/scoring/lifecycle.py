@@ -87,7 +87,7 @@ def after_recommendations(current: str) -> StateChange:
 
 
 def expire_if_unsupported(current: str, last_support: datetime | None, now: datetime, hours: float) -> StateChange | None:
-    if current in (NEW, MONITORING) and last_support and now - last_support > timedelta(hours=hours):
+    if current in (NEW, VERIFYING, MONITORING) and last_support and now - last_support > timedelta(hours=hours):
         check(current, RESOLVED)
         return StateChange(RESOLVED, False, False, "no support for 72h", "expired_unverified")
     return None

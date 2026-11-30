@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     scan_deadline_s: float = 900.0  # live: each search waits up to ~75 s for Scrapingdog to release its links
 
     ask_rate_limit_per_minute: int = 20
+    ask_news_per_day: int = 40  # Ask's Google News lookups (5 credits each), on top of the scans' budget
 
     @property
     def cors_origin_list(self) -> list[str]:

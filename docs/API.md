@@ -37,12 +37,15 @@ what those scans stored. A `mode` query parameter from older code is ignored.
 | GET | `/api/scans/{id}` | one scan with its summary and counters |
 | GET | `/api/scans/{id}/stream?after=` | live agent feed over Server-Sent Events (also for scans the collector runs) |
 | GET | `/api/scans/{id}/events?after=` | the same events as JSON, for polling |
-| GET | `/api/incidents?category=&kind=&status=&lifecycle=&when=now\|tomorrow\|all&include_resolved=&include_unconfirmed=` | incident list. `when=tomorrow` feeds the "Tomorrow" map tab |
+| GET | `/api/incidents?scope=open\|closed\|all&category=&kind=&status=&lifecycle=&when=now\|tomorrow\|all&include_unconfirmed=` | incident list. `scope` picks open (not resolved), closed (resolved) or all; `when=tomorrow` feeds the "Tomorrow" map tab. The old `include_resolved=true` still works |
 | GET | `/api/incidents/{id}` | full Evidence Chain |
 | GET | `/api/unconfirmed` | reports whose locality could not be placed on the map |
-| GET | `/api/heatmap?window=24h\|7d\|30d` | weighted points plus a "needs attention" ranking |
-| GET | `/api/risk-signals` | Early Warning signals (always label them "signal, not prediction") |
-| POST | `/api/ask` | `{"question": "..."}` returns an answer built only from stored incidents, with citations. Rate-limited per IP |
+| GET | `/api/heatmap?window=24h\|7d\|30d&include_unconfirmed=` | weighted points (each with `verification_status`, `open`, `approximate`) plus a "needs attention" ranking with `open` / `total` counts per area. Verified and partly verified only, unless `include_unconfirmed=true` |
+| GET | `/api/risk-signals` | Early Warning signals (always label them "signal, not prediction"). `kind`: `surge` (one area), `recurrence` (one area, 30 days), `citywide_surge` (`locality_id: "citywide"`, name "All of Jaipur") |
+| POST | `/api/ask` | `{"question": "...", "latest_news": true}`: an answer built only from stored incidents, with citations, plus `latest_coverage` (Scrapingdog Google News results for the question, labeled unverified; 5 credits, at most `ASK_NEWS_PER_DAY` a day, counted against the daily cap). Rate-limited per IP |
+
+The Evidence Chain's `timeline` entries include `area_status` (each area: `affected` / `restored` at that
+moment), so the frontend can show how an incident's area changed from first detection to resolution.
 
 ### POST /api/scans (admin only)
 

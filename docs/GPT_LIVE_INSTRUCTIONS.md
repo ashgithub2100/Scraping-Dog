@@ -1,5 +1,10 @@
 # Instructions for GPT: remove demo mode, show live data
 
+> **Status, 30 Nov 2026: done.** The frontend in `frontend/` now follows every step below (live
+> freshness, scan feed from the collector, no demo requests, honest empty states). It also has the
+> Open / Closed / All report list, the evolution tracker, and the Civic heatmap, Ask CivicPulse and
+> Early warning boards. Use this file as the rules to keep when changing the frontend.
+
 For: whoever edits `frontend/` (ChatGPT). From: backend. Date: 30 Nov 2026.
 The backend is now **live-only**. Follow these steps in order, then open a PR (or push to `main`).
 

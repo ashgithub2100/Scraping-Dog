@@ -8,6 +8,18 @@ source sentence it came from.
 All data comes from the live web through **Scrapingdog**. Gemini reads the pages. Scores are
 computed in code, not by the AI.
 
+## What you can do with it
+
+| Board | What it shows |
+|---|---|
+| **Resident bulletin** | Open and closed reports as cards (Open / Closed / All, searchable). For each report: what's affected in your area, the sources and their exact quotes, and guidance a source states |
+| **Jaipur Area Board** | Every affected area of a report on a satellite map, each with its own status (affected or restored). Areas placed by Google Maps are marked approximate |
+| **Evidence Desk** | Every source, both score breakdowns, the agent trail and freshness |
+| **Incident evolution** (in every report) | How a report developed from first detection to closure: stages, dated steps, and which areas were added or restored at each step |
+| **Civic heatmap** | Where verified reports concentrate across Jaipur (24 h / 7 days / 30 days, optionally with unconfirmed reports), and a "needs attention" ranking of areas |
+| **Ask CivicPulse** | "Is there any electricity disruption near my area?" (English or Hindi). The answer comes only from stored, checked reports, with links. Latest Google News coverage from Scrapingdog is shown separately and labeled unverified |
+| **Early warning** | Report surges in an area, recurring disruptions, and citywide surges, each labeled a risk signal, not a prediction |
+
 ---
 
 ## How it works
@@ -55,7 +67,7 @@ All fetching goes through Scrapingdog. The only other external service is Gemini
 | Google Search `/google` | discovery and cross-check searches (Hindi and English), incl. `site:x.com` to find posts |
 | Google Goto `/google_goto` | turns Google redirect links into real article URLs (0 credits) |
 | Web Scraping `/scrape` | page text and the page's own publish date |
-| Google News v2 `/google_news/v2` | recent articles with real dates and direct links |
+| Google News v2 `/google_news/v2` | recent articles with real dates and direct links, in scans and for Ask CivicPulse's "latest coverage" (`ASK_NEWS_PER_DAY`, default 40) |
 | X Post `/x/post` | full text and time of X posts found by search |
 | Google Maps `/google_maps` | places area names the locality list doesn't know. A result is kept only inside Jaipur and when it is that area; each name is cached, so it costs credits once. These places are marked approximate |
 

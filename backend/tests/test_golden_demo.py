@@ -68,7 +68,7 @@ def test_demo_scan_outcome():
         assert all(r.source_url for r in instr)
 
         signals = {(r.kind, r.locality_id) for r in s.exec(select(RiskSignal).where(RiskSignal.active == True)).all()}  # noqa: E712
-        assert signals == {("surge", "malviya-nagar"), ("recurrence", "vaishali-nagar")}
+        assert signals == {("surge", "malviya-nagar"), ("recurrence", "vaishali-nagar"), ("citywide_surge", "citywide")}
 
 
 def test_demo_scan_is_repeatable():

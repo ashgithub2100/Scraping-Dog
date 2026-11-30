@@ -169,12 +169,16 @@ def list_incidents(
     when: Literal["now", "tomorrow", "all"] = "all",
     include_resolved: bool = False,
     include_unconfirmed: bool = False,
+    scope: Optional[Literal["open", "closed", "all"]] = Query(
+        None, description="open = not resolved, closed = resolved, all = both (overrides include_resolved)"),
 ) -> dict:
     now = Clock().now()
     with Session(get_engine(DB)) as s:
         stmt = select(Incident)
-        if not include_resolved:
+        if scope == "open" or (scope is None and not include_resolved):
             stmt = stmt.where(Incident.lifecycle != RESOLVED)
+        elif scope == "closed":
+            stmt = stmt.where(Incident.lifecycle == RESOLVED)
         if not include_unconfirmed:
             stmt = stmt.where(Incident.locality_id.is_not(None))
         if category:
@@ -212,16 +216,19 @@ def unconfirmed() -> dict:
 
 
 @router.get("/heatmap")
-def heatmap(window: Literal["24h", "7d", "30d"] = "7d") -> dict:
-    """Points weighted by severity x verification confidence; verified/partially verified only."""
+def heatmap(window: Literal["24h", "7d", "30d"] = "7d", include_unconfirmed: bool = False) -> dict:
+    """Points weighted by severity x verification confidence. Verified / partially verified only, unless
+    include_unconfirmed (adds needs_investigation and unverified; their low scores keep them faint)."""
+    statuses = ["verified", "partially_verified"] + (["needs_investigation", "unverified"] if include_unconfirmed else [])
     now = Clock().now()
     span = {"24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta(days=30)}[window]
     from app.services.gazetteer import get_gazetteer
     gz = get_gazetteer()
     with Session(get_engine(DB)) as s:
-        rows = s.exec(select(Incident).where(Incident.verification_status.in_(["verified", "partially_verified"]),
+        rows = s.exec(select(Incident).where(Incident.verification_status.in_(statuses),
                                              Incident.locality_id.is_not(None))).all()
         points, ranking = [], defaultdict(float)
+        counts: dict = defaultdict(lambda: {"open": 0, "total": 0})
         for inc in rows:
             at = from_db(inc.event_start or inc.first_detected_at)
             if not at or at < now - span or at > now + timedelta(days=2):
@@ -232,12 +239,17 @@ def heatmap(window: Literal["24h", "7d", "30d"] = "7d") -> dict:
                 loc = gz.get(lid)
                 if loc:
                     points.append({"lat": loc.lat, "lng": loc.lng, "weight": w, "incident_id": inc.id,
-                                   "locality_id": lid, "category": inc.category})
+                                   "locality_id": lid, "category": inc.category,
+                                   "verification_status": inc.verification_status,
+                                   "open": inc.lifecycle != RESOLVED, "approximate": loc.source != "list"})
                     ranking[lid] += w
+                    counts[lid]["total"] += 1
+                    counts[lid]["open"] += int(inc.lifecycle != RESOLVED)
         top = sorted(ranking.items(), key=lambda kv: -kv[1])[:10]
-        return {"as_of": now.isoformat(), "window": window, "points": points,
+        return {"as_of": now.isoformat(), "window": window, "include_unconfirmed": include_unconfirmed,
+                "points": points,
                 "needs_attention": [{"locality_id": k, "name": gz.get(k).name_en if gz.get(k) else k,
-                                     "score": round(v, 3)} for k, v in top]}
+                                     "score": round(v, 3), **counts[k]} for k, v in top]}
 
 
 @router.get("/risk-signals")
@@ -251,6 +263,7 @@ def risk_signals() -> dict:
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=2, max_length=500)
+    latest_news: bool = True  # also look up fresh Google News coverage via Scrapingdog (5 credits)
 
 
 _ask_hits: dict[str, deque] = defaultdict(deque)
@@ -278,4 +291,6 @@ async def ask(body: AskRequest, request: Request) -> dict:
     with Session(get_engine(DB)) as s:
         found = ask_service.find_incidents(s, filters, clock.now())
         answer = ask_service.compose_answer(s, found, filters, clock.now())
-    return {"question": body.question, "filters": filters, **answer, "as_of": clock.now().isoformat()}
+        coverage = await ask_service.latest_coverage(s, body.question, filters, clock) if body.latest_news else None
+    return {"question": body.question, "filters": filters, **answer, "as_of": clock.now().isoformat(),
+            "latest_coverage": coverage}
