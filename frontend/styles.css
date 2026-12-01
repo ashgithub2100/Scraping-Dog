@@ -313,6 +313,16 @@ body[data-concept="warning"] { --hero: #3a2708; --glow: #8a5a12; --light: #ffe7a
 #scan-status { font-size: .9rem; opacity: .9; }
 #feed > summary span { font-family: ui-monospace, monospace; font-size: .85rem; }
 #events li { font-family: ui-monospace, monospace; font-size: .82rem; padding: .15rem 0; border-bottom: 1px dashed #8a9a9a44; }
+.scan-results { margin-bottom: 1rem; }
+.scan-disclaimer, .scan-metrics { margin: .65rem 0; }
+.scan-disclaimer { font-size: .9rem; }
+.scan-metrics { font-size: .85rem; font-weight: 650; }
+.scan-candidates { display: grid; gap: .65rem; margin: .75rem 0 0; padding-left: 1.4rem; }
+.scan-candidates li { display: grid; gap: .2rem; padding: .7rem .85rem; border: 1px solid #d6e0d8; border-radius: 10px; background: #f8faf9; }
+.scan-candidates li > span { font-size: .9rem; }
+.scan-candidates a { width: fit-content; font-size: .9rem; font-weight: 650; }
+[data-concept="operations"] .scan-candidates li { background: #132230; border-color: #364b60; }
+[data-concept="operations"] .scan-disclaimer, [data-concept="operations"] .scan-metrics { color: #b6cada; }
 
 /* chips used across reports, timeline and signals */
 .chip { display: inline-flex; align-items: center; gap: .3rem; border-radius: 100px; padding: .05rem .6rem; font-size: .78rem; font-weight: 700;

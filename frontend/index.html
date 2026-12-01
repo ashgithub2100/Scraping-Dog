@@ -28,6 +28,12 @@
         <div class="story-controls"><button id="refresh" type="button">Refresh</button><span id="story-position"></span><span id="scan-status" role="status"></span></div>
       </div><canvas class="cityscape" width="530" height="190" aria-hidden="true"></canvas></section>
       <details id="feed" class="card" hidden><summary><strong>Live scan</strong><span id="feed-summary">Scanning Jaipur sources now…</span></summary><ol id="events"></ol></details>
+      <details id="scan-results" class="card scan-results" hidden>
+        <summary><strong>Latest source scan</strong><span id="scan-results-summary"></span></summary>
+        <p class="scan-disclaimer">Unconfirmed source leads from the latest scan. These are not verified active disruptions.</p>
+        <p id="scan-metrics" class="scan-metrics"></p>
+        <ol id="scan-candidates" class="scan-candidates"></ol>
+      </details>
       <div id="incident-layout" class="incident-layout">
         <section id="reports" class="reports" aria-label="Reports">
           <div class="scope" role="group" aria-label="Show reports">

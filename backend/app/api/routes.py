@@ -33,9 +33,9 @@ DB = "live"
 
 
 def last_scans(s: Session) -> dict:
-    latest = s.exec(select(Scan).where(Scan.city == current().slug).order_by(Scan.id.desc())).first()
+    latest = s.exec(select(Scan).where(Scan.city == current().slug).order_by(Scan.started_at.desc(), Scan.id.desc())).first()
     done = s.exec(select(Scan).where(Scan.city == current().slug, Scan.status.in_(["completed", "partial"]))
-                  .order_by(Scan.id.desc())).first()
+                  .order_by(Scan.started_at.desc(), Scan.id.desc())).first()
     return {"latest_scan": ser.scan_json(latest) if latest else None,
             "last_updated_at": ser.iso(done.finished_at) if done else None}
 
@@ -66,7 +66,9 @@ def meta() -> dict:
     c = current()
     return {"mode": "live", "now": ser.iso(Clock().now()), "categories": list(CATEGORIES), "city": c.name,
             "city_slug": c.slug, "state": c.state, "center": {"lat": c.lat, "lng": c.lng},
-            "scan_interval_minutes": s.scheduler_interval_minutes, **scans}
+            "scan_interval_minutes": s.scheduler_interval_minutes,
+            "manual_scan_enabled": bool(s.admin_token and s.scrapingdog_api_key and s.gemini_api_key),
+            **scans}
 
 
 @router.get("/localities")
@@ -83,11 +85,23 @@ def cities() -> dict:
         counts = {c: (int(o or 0), int(t or 0)) for c, o, t in s.exec(
             select(Incident.city, func.sum(case((Incident.lifecycle != RESOLVED, 1), else_=0)), func.count())
             .group_by(Incident.city)).all()}
-        scanned = dict(s.exec(select(Scan.city, func.max(Scan.finished_at)).group_by(Scan.city)).all())
+        ranked = select(Scan.id, func.row_number().over(
+            partition_by=Scan.city, order_by=(Scan.started_at.desc(), Scan.id.desc())
+        ).label("rank"))
+        latest = ranked.subquery()
+        finished = ranked.where(Scan.status.in_(["completed", "partial"])).subquery()
+        latest_by_city = {scan.city: scan for scan in s.exec(
+            select(Scan).join(latest, Scan.id == latest.c.id).where(latest.c.rank == 1))}
+        latest_finished_by_city = {scan.city: scan for scan in s.exec(
+            select(Scan).join(finished, Scan.id == finished.c.id).where(finished.c.rank == 1))}
     states: dict[str, list[dict]] = defaultdict(list)
     for c in all_cities().values():
         o, t = counts.get(c.slug, (0, 0))
-        states[c.state].append({**c.as_dict(), "open": o, "total": t, "last_scan_at": ser.iso(scanned.get(c.slug))})
+        latest = latest_by_city.get(c.slug)
+        finished = latest_finished_by_city.get(c.slug)
+        states[c.state].append({**c.as_dict(), "open": o, "total": t,
+                                "last_scan_at": ser.iso(finished.finished_at) if finished else None,
+                                "last_scan_status": latest.status if latest else None})
     return {"default": "jaipur",
             "states": [{"state": st, "cities": sorted(rows, key=lambda r: r["name"])} for st, rows in sorted(states.items())]}
 
@@ -121,7 +135,7 @@ async def create_scan(body: ScanRequest, x_admin_token: str | None = Header(defa
 @router.get("/scans")
 def list_scans(limit: int = Query(20, le=100)) -> list[dict]:
     with Session(get_engine(DB)) as s:
-        rows = s.exec(select(Scan).where(Scan.city == current().slug).order_by(Scan.id.desc()).limit(limit)).all()
+        rows = s.exec(select(Scan).where(Scan.city == current().slug).order_by(Scan.started_at.desc(), Scan.id.desc()).limit(limit)).all()
         return [ser.scan_json(r) for r in rows]
 
 
@@ -129,7 +143,7 @@ def list_scans(limit: int = Query(20, le=100)) -> list[dict]:
 def get_scan(scan_id: int) -> dict:
     with Session(get_engine(DB)) as s:
         scan = s.get(Scan, scan_id)
-        if not scan:
+        if not scan or scan.city != current().slug:
             raise HTTPException(404, "scan not found")
         return ser.scan_json(scan)
 
@@ -139,7 +153,7 @@ def scan_events(scan_id: int, after: int = 0) -> dict:
     """Polling alternative to the SSE stream: events with seq > after."""
     with Session(get_engine(DB)) as s:
         scan = s.get(Scan, scan_id)
-        if not scan:
+        if not scan or scan.city != current().slug:
             raise HTTPException(404, "scan not found")
         rows = s.exec(select(AgentEvent).where(AgentEvent.scan_id == scan_id, AgentEvent.seq > after)
                       .order_by(AgentEvent.seq)).all()
@@ -152,7 +166,8 @@ async def scan_stream(scan_id: int, request: Request, after: int = 0):
     Works for scans the collector runs too (it reads the shared database)."""
     engine = get_engine(DB)
     with Session(engine) as s:
-        if not s.get(Scan, scan_id):
+        scan = s.get(Scan, scan_id)
+        if not scan or scan.city != current().slug:
             raise HTTPException(404, "scan not found")
 
     async def gen():
@@ -165,7 +180,9 @@ async def scan_stream(scan_id: int, request: Request, after: int = 0):
                 rows = s.exec(select(AgentEvent).where(AgentEvent.scan_id == scan_id, AgentEvent.seq > last)
                               .order_by(AgentEvent.seq)).all()
                 scan = s.get(Scan, scan_id)
-                finished = scan is None or scan.status != "running"
+                if scan is None or scan.city != current().slug:
+                    return
+                finished = scan.status != "running"
             for e in rows:
                 last = e.seq
                 yield {"event": f"{e.agent}.{e.step}", "id": str(e.seq),

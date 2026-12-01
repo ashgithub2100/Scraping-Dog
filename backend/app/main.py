@@ -11,9 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.agents import orchestrator
 from app.api.routes import router
+from app.collector import check_ready, cycle
 from app.config import APP_DIR, BACKEND_DIR, get_settings
+from app.services.city import all_cities
+from app.services.scrapingdog import all_keys
 
 log = logging.getLogger("civicpulse")
 # httpx logs request URLs at INFO and Scrapingdog URLs carry the API key: keep them out of server logs.
@@ -24,12 +26,11 @@ for _name in ("httpx", "httpcore"):
 async def _scheduler() -> None:
     """Optional interval live scans (off by default; review R11)."""
     s = get_settings()
+    stop = asyncio.Event()
     while True:
-        await asyncio.sleep(s.scheduler_interval_minutes * 60)
+        await asyncio.sleep(max(30, s.scheduler_interval_minutes) * 60)
         try:
-            await orchestrator.start_scan("live")
-        except orchestrator.ScanBusy:
-            log.info("scheduled scan skipped: another scan is running")
+            await cycle(list(all_cities()), None, min(4, len(all_keys())), stop)
         except Exception as exc:  # noqa: BLE001
             log.warning("scheduled scan failed to start: %s", exc)
 
@@ -38,7 +39,7 @@ async def _scheduler() -> None:
 async def lifespan(app: FastAPI):
     task = None
     s = get_settings()
-    if s.scheduler_enabled and s.scrapingdog_api_key:
+    if s.scheduler_enabled and not check_ready():
         task = asyncio.create_task(_scheduler())
     yield
     if task:

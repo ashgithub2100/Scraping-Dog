@@ -108,7 +108,7 @@ function renderFreshness() {
   if (!meta) return;
   $("freshness").textContent = meta.last_updated_at ? "Live · Updated " + stamp(meta.last_updated_at) : "Live · Waiting for the first scan";
   const scan = meta.latest_scan;
-  if (scan?.status === "running") { $("scan-status").textContent = "Scanning Jaipur sources now…"; return; }
+  if (scan?.status === "running") { $("scan-status").textContent = "Scanning " + meta.city + " sources now…"; return; }
   const started = Date.parse(scan?.started_at), now = Date.parse(meta.now);
   if (Number.isFinite(started) && Number.isFinite(now)) {
     const left = Math.round((started + meta.scan_interval_minutes * 60000 - now) / 60000);
@@ -133,12 +133,49 @@ const feedText = {
   "verification.scored": p => "Scored · " + (verification[p.status] || p.status || "") + " " + (p.score ?? ""),
   "orchestrator.scan_finished": p => "Scan finished · " + p.status + " · " + p.credits + " credits"
 };
-let watching = null, feedStream = null;
+let watching = null, feedStream = null, scanResultsKey = null;
+async function renderScanResults(scan, city) {
+  const box = $("scan-results");
+  if (!scan || !["completed", "partial"].includes(scan.status)) { box.hidden = true; return; }
+  const key = city + ":" + scan.id;
+  box.hidden = false;
+  if (scanResultsKey === key) return;
+  scanResultsKey = key;
+  $("scan-results-summary").textContent = (scan.status === "partial" ? "Partial scan" : "Scan complete") + " · " + stamp(scan.finished_at);
+  $("scan-metrics").textContent = "Loading scan summary…";
+  $("scan-candidates").replaceChildren();
+  try {
+    const result = await get("/api/scans/" + scan.id + "/events");
+    if (scanResultsKey !== key || citySlug !== city) return;
+    const counters = scan.summary?.counters || {};
+    const candidates = result.events.filter(e => e.agent === "discovery" && e.step === "candidate");
+    const stats = [
+      `${counters.searches || 0} searches`, `${counters.scrapes || 0} pages read`,
+      `${candidates.length} source leads`, `${scan.credits_used || 0} Scrapingdog credits`
+    ];
+    if (counters.fetch_failed) stats.push(`${counters.fetch_failed} fetch failures`);
+    $("scan-metrics").textContent = stats.join(" · ");
+    for (const event of candidates) {
+      const item = element("li");
+      const payload = event.payload || {};
+      const areas = [...(payload.localities || []), ...(payload.unresolved || [])];
+      const heading = `${category[payload.category] || payload.category || "Civic issue"} · ${payload.kind || "reported"}`;
+      item.append(element("strong", heading));
+      if (areas.length) item.append(element("span", "Areas mentioned: " + [...new Set(areas)].join(", ")));
+      if (payload.event_start) item.append(element("span", "Event time: " + stamp(payload.event_start)));
+      item.append(link(payload.url, "Open source"));
+      $("scan-candidates").append(item);
+    }
+    if (!candidates.length) $("scan-candidates").append(element("li", "No source leads were extracted in this scan."));
+  } catch {
+    if (scanResultsKey === key) $("scan-metrics").textContent = "Scan details are temporarily unavailable.";
+  }
+}
 function watchScan(id) {
   watching = id;
   $("events").replaceChildren(); $("feed").hidden = false;
   feedStream?.close();
-  const stream = feedStream = new EventSource("/api/scans/" + id + "/stream");
+  const stream = feedStream = new EventSource(withCity("/api/scans/" + id + "/stream"));
   let last = 0;
   const line = name => event => {
     const e = JSON.parse(event.data);
@@ -203,6 +240,7 @@ async function load() {
   try {
     meta = await get("/api/meta");
     renderFreshness();
+    void renderScanResults(meta.latest_scan, citySlug);
     if (meta.latest_scan?.status === "running" && watching !== meta.latest_scan.id) watchScan(meta.latest_scan.id);
     if (!incidentViews.has(view)) return tools[view]();
     const [list, locs] = await Promise.all([
@@ -216,7 +254,7 @@ async function load() {
     initialId = null;
     if (want && !shown.includes(want)) { scope = "all"; renderList(); }
     if (want || shown[0]) await selectIncident((want || shown[0]).id);
-    else { clearBoard(); $("message").textContent = meta.last_updated_at ? "No current disruptions found in Jaipur sources. Last checked " + stamp(meta.last_updated_at) + "." : "Collecting data. The first live scan is running or starting soon."; }
+    else { clearBoard(); $("message").textContent = meta.last_updated_at ? `No incident reports are currently stored for ${meta.city}. Last scanned ${stamp(meta.last_updated_at)}. Latest source leads, if any, are listed above for review.` : `No incident reports are stored for ${meta.city} yet. The first live scan is running or starting soon.`; }
   } catch (error) { if (request === revision) $("message").textContent = error.message; }
 }
 function clearBoard() {
@@ -613,7 +651,14 @@ async function setupCityPicker() {
   cityList = data.states.flatMap(s => s.cities);
   if (!cityList.some(c => c.slug === citySlug)) citySlug = data.default;
   const stateSel = $("state-select"), citySel = $("city-select");
-  const label = c => c.name + (c.open ? " · " + c.open + " open" : c.total ? "" : " · not scanned yet");
+  const label = c => {
+    if (c.last_scan_status === "running") return c.name + (c.total ? ` · scanning · ${c.total} reports` : " · scanning");
+    if (!c.last_scan_at) return c.name + (c.last_scan_status === "failed" ? " · scan failed" : " · not scanned yet");
+    const reports = `${c.total} report${c.total === 1 ? "" : "s"}`;
+    const open = c.open ? ` · ${c.open} open` : "";
+    const status = c.last_scan_status === "partial" ? " · partial scan" : c.last_scan_status === "failed" ? " · last scan failed" : "";
+    return `${c.name} · ${reports}${open}${status}`;
+  };
   function fillCities(state) {
     const rows = data.states.find(s => s.state === state)?.cities || [];
     citySel.replaceChildren(...rows.map(c => new Option(label(c), c.slug)));
@@ -639,6 +684,35 @@ async function setupCityPicker() {
 // ---------------------------------------------------------------- wire up
 document.querySelectorAll("[data-scope]").forEach(b => b.onclick = () => { scope = b.dataset.scope; const list = renderList(); navigation(); if (list.length && !list.some(i => i.id === detail?.id)) selectIncident(list[0].id); });
 $("report-search").oninput = () => renderList();
-$("refresh").onclick = () => load();
+$("refresh").onclick = async () => {
+  const city = citySlug;
+  const button = $("refresh");
+  if (!meta?.manual_scan_enabled || meta.latest_scan?.status === "running") {
+    await load();
+    return;
+  }
+  const token = window.prompt("Enter the admin token to scan this city. Cancel to refresh saved results.");
+  if (!token) {
+    await load();
+    return;
+  }
+  button.disabled = true;
+  try {
+    const response = await fetch(withCity("/api/scans"), {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-Admin-Token": token},
+      body: "{}"
+    });
+    if (!response.ok && response.status !== 409) {
+      const result = await response.json();
+      throw new Error(typeof result.detail === "string" ? result.detail : "Could not start the scan.");
+    }
+    if (citySlug === city) await load();
+  } catch (error) {
+    if (citySlug === city) $("scan-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
 setupCityPicker().then(() => { navigation(); load(); });
 setInterval(checkScan, 90000);

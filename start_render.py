@@ -25,12 +25,11 @@ def main() -> None:
         connection.close()
 
     os.environ["LIVE_DB_PATH"] = str(database)
-    os.environ["SCHEDULER_ENABLED"] = "false"
+    os.environ.setdefault("SCHEDULER_ENABLED", "false")
     os.environ["ASK_NEWS_PER_DAY"] = "0"
-    os.environ["ADMIN_TOKEN"] = ""
     for key in ("SCRAPINGDOG_API_KEY", "SCRAPINGDOG_API_KEY_2", "SCRAPINGDOG_API_KEY_3",
                 "SCRAPINGDOG_API_KEY_4", "GEMINI_API_KEY"):
-        os.environ[key] = ""
+        os.environ.setdefault(key, "")
 
     os.chdir(root / "backend")
     port = os.environ.get("PORT", "10000")
